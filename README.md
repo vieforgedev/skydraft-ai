@@ -3,7 +3,7 @@
 > **Category 2 Submission (League of Legends — Macro Scouting & Draft Management)** for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (+ opt-in **Best AI-Powered Workflow Story**).
 >
 > - **Live HTTPS Demo:** https://skydraft-ai.onrender.com
-> - **Public Demo Video (< 2 min):** https://youtu.be/ZqwDFugSvP4 *(Full HD 1080p studio walkthrough, 1:36)*
+> - **Public Demo Video (< 2 min):** https://youtu.be/ENTGEsS-0ZE *(Full HD 1080p v5.0 walkthrough, 1:40, Kokoro-82M Apache 2.0 narration)*
 > - **AI-Powered Workflow Story:** [AI_SHOWCASE.md](AI_SHOWCASE.md)
 
 SkyDraft AI replaces pre-match spreadsheet chaos with an **evidence-locked, statistically calibrated, zero-hallucination Bo3/Bo5 Fearless Draft War Room** engineered in **100% Python standard library** and vanilla web technologies, built with **JetBrains PyCharm / JetBrains Air / Junie** guardrails and zero third-party runtime dependencies.
@@ -67,6 +67,6 @@ python scripts/verify_ui_3viewports.py
 
 ## License & Legal Notice
 
-Codebase released under the [MIT License](LICENSE). **Zero raw GRID data, `.zst` feeds, or starter CSV files are committed to this repository.** Only MIT-safe aggregate model weights, aggregate spatial jungle density hotspots, and aggregate player summary statistics are included, consistent with the starter repository guidelines. No Riot Games image assets are bundled; champion portraits load dynamically from Riot Data Dragon CDN at runtime with built-in Hextech SVG fallbacks.
+Codebase released under the [MIT License](LICENSE). **Zero raw GRID data, `.zst` feeds, or starter CSV files are committed to this repository.** Only MIT-safe aggregate model weights, aggregate spatial jungle density hotspots, and aggregate player summary statistics are included, consistent with the starter repository guidelines. No Riot Games image assets are bundled; champion portraits load dynamically from Riot Data Dragon CDN at runtime with built-in Hextech SVG fallbacks. Demo video voiceover synthesized locally with **Kokoro-82M (`Apache 2.0` open-source TTS, voice `am_michael`)**.
 
 > SkyDraft AI isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
