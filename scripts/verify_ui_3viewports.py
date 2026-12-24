@@ -75,14 +75,19 @@ def main() -> int:
                         page.click("#runWhatIfBtn")
                         page.wait_for_timeout(300)
                         whatif_ran = "Simulated:" in (page.locator("#whatIfOutput").text_content() or "")
-                        # Verify 3v4 Mid-Draft (7/10) preset + Comp Radar tab
+                        # Verify v5.0 Calibration Reliability SVG & WCAG Skip Link on Tab 1
+                        has_rel_svg = page.locator("#reliabilityChartWrap svg").count() == 1
+                        has_skip = page.locator("a.skip-link").count() == 1
+                        # Verify 3v4 Mid-Draft (7/10) preset + Comp Radar + Spatial Jungle Heatmaps + Pinch Meter
                         page.click("#demoMidDraftBtn")
                         page.wait_for_timeout(450)
                         turn_txt = page.locator("#activeTurnLabel").text_content() or ""
                         page.click('button.deck-tab[data-tab="comp"]')
-                        page.wait_for_timeout(200)
+                        page.wait_for_timeout(250)
                         has_radar = page.locator("#compRadarContainer svg").count() == 1
-                        mid_draft_ok = ("7/10 LOCKED" in turn_txt) and has_radar
+                        has_spatial = page.locator("#spatialHeatmapRow svg").count() == 2
+                        has_pinch = "Pinch Index" in (page.locator("#pinchMeterBox").text_content() or "")
+                        mid_draft_ok = ("7/10 LOCKED" in turn_txt) and has_radar and has_rel_svg and has_spatial and has_pinch and has_skip
 
                     overflow_px = int(
                         page.evaluate("Math.max(0, document.documentElement.scrollWidth - window.innerWidth)")

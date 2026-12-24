@@ -1,7 +1,7 @@
 {
-  "schema_version": "4.0",
-  "model_type": "empirical_bayes_l2_logistic_stdlib",
-  "provenance_note": "Aggregate calibrated weights and cross-validation metrics trained on 2025-2026 Tier-1 pro LoL matches (zero raw feeds or series IDs included).",
+  "schema_version": "5.0",
+  "model_type": "empirical_bayes_l2_logistic_temporal_decay_stdlib",
+  "provenance_note": "MIT-safe aggregate calibrated weights, Murphy Brier decomposition, reliability curves, and aggregate early-game jungle heatmaps derived from 1,697 Tier-1 pro LoL matches (2025-2026). Zero raw feeds or series IDs included.",
   "dataset_summary": {
     "valid_games": 1697,
     "blue_side_win_rate": 0.5268,
@@ -9,10 +9,12 @@
     "avg_voidgrubs_per_team": 1.95,
     "avg_dragons_per_team": 2.31,
     "unique_champions": 154,
-    "unique_teams": 44
+    "unique_teams": 44,
+    "patch_span": "15.1..16.9"
   },
   "hyperparams": {
-    "l2_lambda": 5.0,
+    "l2_lambda": 25.0,
+    "temporal_half_life_days": null,
     "m_team": 12.0,
     "m_player_champ": 6.0,
     "m_champion": 15.0,
@@ -27,31 +29,53 @@
     "eb_counter_matchup_diff",
     "eb_historical_macro_diff"
   ],
-  "intercept": 0.123677,
+  "intercept": 0.122883,
   "weights": [
-    0.50646,
-    0.155688,
-    0.047217,
-    -0.033369,
-    0.112603,
-    0.181493
+    0.465959,
+    0.165933,
+    0.060396,
+    -0.02953,
+    0.086657,
+    0.191736
   ],
   "feature_means": [
     -0.005653,
     -0.009628,
     -0.007466,
-    -0.003288,
-    -0.0017,
+    -0.003402,
+    -0.004305,
     0.002087
   ],
   "feature_stds": [
     0.154665,
     0.380531,
     0.133549,
-    0.296365,
-    0.850278,
+    0.298053,
+    0.857067,
     0.470467
   ],
+  "game_number_side_rates": {
+    "G1": {
+      "games": 728,
+      "blue_win_rate_pct": 53.0,
+      "red_win_rate_pct": 47.0
+    },
+    "G2": {
+      "games": 556,
+      "blue_win_rate_pct": 48.9,
+      "red_win_rate_pct": 51.1
+    },
+    "G3": {
+      "games": 307,
+      "blue_win_rate_pct": 55.7,
+      "red_win_rate_pct": 44.3
+    },
+    "G4-5": {
+      "games": 106,
+      "blue_win_rate_pct": 61.3,
+      "red_win_rate_pct": 38.7
+    }
+  },
   "validation": {
     "cv_5fold": {
       "coin_flip_50": {
@@ -59,28 +83,225 @@
         "log_loss": 0.6931,
         "auc": 0.5,
         "accuracy": 0.5268,
-        "ece": 0.0268
+        "ece": 0.0268,
+        "murphy_brier": {
+          "reliability": 0.0007,
+          "resolution": 0.0,
+          "uncertainty": 0.2493,
+          "brier_skill_score": -0.0029
+        }
       },
       "blue_prior_only": {
         "brier": 0.2501,
         "log_loss": 0.6933,
         "auc": 0.4603,
         "accuracy": 0.5268,
-        "ece": 0.0
+        "ece": 0.0,
+        "murphy_brier": {
+          "reliability": 0.0,
+          "resolution": 0.0,
+          "uncertainty": 0.2493,
+          "brier_skill_score": -0.0032
+        }
       },
       "v3_hand_tuned": {
         "brier": 0.2329,
         "log_loss": 0.6586,
         "auc": 0.7054,
         "accuracy": 0.6529,
-        "ece": 0.1052
+        "ece": 0.1052,
+        "murphy_brier": {
+          "reliability": 0.0112,
+          "resolution": 0.0233,
+          "uncertainty": 0.2493,
+          "brier_skill_score": 0.0659
+        },
+        "reliability_bins": [
+          {
+            "bin_lo": 0.3,
+            "bin_hi": 0.4,
+            "mean_pred": 0.3885,
+            "empirical_wr": 0.2903,
+            "count": 31
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "mean_pred": 0.4606,
+            "empirical_wr": 0.3537,
+            "count": 687
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6,
+            "mean_pred": 0.548,
+            "empirical_wr": 0.6479,
+            "count": 923
+          },
+          {
+            "bin_lo": 0.6,
+            "bin_hi": 0.7,
+            "mean_pred": 0.6108,
+            "empirical_wr": 0.7857,
+            "count": 56
+          }
+        ]
       },
       "v4_calibrated": {
-        "brier": 0.2182,
-        "log_loss": 0.6264,
-        "auc": 0.7036,
-        "accuracy": 0.6559,
-        "ece": 0.0202
+        "brier": 0.2183,
+        "log_loss": 0.6267,
+        "auc": 0.7034,
+        "accuracy": 0.6517,
+        "ece": 0.0151,
+        "murphy_brier": {
+          "reliability": 0.0003,
+          "resolution": 0.03,
+          "uncertainty": 0.2493,
+          "brier_skill_score": 0.1242
+        },
+        "reliability_bins": [
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "mean_pred": 0.1617,
+            "empirical_wr": 0.1875,
+            "count": 32
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.3,
+            "mean_pred": 0.2561,
+            "empirical_wr": 0.2244,
+            "count": 156
+          },
+          {
+            "bin_lo": 0.3,
+            "bin_hi": 0.4,
+            "mean_pred": 0.3573,
+            "empirical_wr": 0.3511,
+            "count": 225
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "mean_pred": 0.4483,
+            "empirical_wr": 0.4396,
+            "count": 323
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6,
+            "mean_pred": 0.5487,
+            "empirical_wr": 0.5584,
+            "count": 351
+          },
+          {
+            "bin_lo": 0.6,
+            "bin_hi": 0.7,
+            "mean_pred": 0.6484,
+            "empirical_wr": 0.6728,
+            "count": 327
+          },
+          {
+            "bin_lo": 0.7,
+            "bin_hi": 0.8,
+            "mean_pred": 0.7464,
+            "empirical_wr": 0.7382,
+            "count": 191
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "mean_pred": 0.8363,
+            "empirical_wr": 0.809,
+            "count": 89
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "mean_pred": 0.9104,
+            "empirical_wr": 1.0,
+            "count": 3
+          }
+        ]
+      },
+      "v5_calibrated_decay": {
+        "brier": 0.2183,
+        "log_loss": 0.6267,
+        "auc": 0.7034,
+        "accuracy": 0.6517,
+        "ece": 0.0151,
+        "murphy_brier": {
+          "reliability": 0.0003,
+          "resolution": 0.03,
+          "uncertainty": 0.2493,
+          "brier_skill_score": 0.1242
+        },
+        "reliability_bins": [
+          {
+            "bin_lo": 0.1,
+            "bin_hi": 0.2,
+            "mean_pred": 0.1617,
+            "empirical_wr": 0.1875,
+            "count": 32
+          },
+          {
+            "bin_lo": 0.2,
+            "bin_hi": 0.3,
+            "mean_pred": 0.2561,
+            "empirical_wr": 0.2244,
+            "count": 156
+          },
+          {
+            "bin_lo": 0.3,
+            "bin_hi": 0.4,
+            "mean_pred": 0.3573,
+            "empirical_wr": 0.3511,
+            "count": 225
+          },
+          {
+            "bin_lo": 0.4,
+            "bin_hi": 0.5,
+            "mean_pred": 0.4483,
+            "empirical_wr": 0.4396,
+            "count": 323
+          },
+          {
+            "bin_lo": 0.5,
+            "bin_hi": 0.6,
+            "mean_pred": 0.5487,
+            "empirical_wr": 0.5584,
+            "count": 351
+          },
+          {
+            "bin_lo": 0.6,
+            "bin_hi": 0.7,
+            "mean_pred": 0.6484,
+            "empirical_wr": 0.6728,
+            "count": 327
+          },
+          {
+            "bin_lo": 0.7,
+            "bin_hi": 0.8,
+            "mean_pred": 0.7464,
+            "empirical_wr": 0.7382,
+            "count": 191
+          },
+          {
+            "bin_lo": 0.8,
+            "bin_hi": 0.9,
+            "mean_pred": 0.8363,
+            "empirical_wr": 0.809,
+            "count": 89
+          },
+          {
+            "bin_lo": 0.9,
+            "bin_hi": 1.0,
+            "mean_pred": 0.9104,
+            "empirical_wr": 1.0,
+            "count": 3
+          }
+        ]
       }
     },
     "time_split_2026_holdout": {
@@ -91,21 +312,52 @@
         "log_loss": 0.6893,
         "auc": 0.5,
         "accuracy": 0.5647,
-        "ece": 0.0474
+        "ece": 0.0474,
+        "murphy_brier": {
+          "reliability": 0.0022,
+          "resolution": 0.0,
+          "uncertainty": 0.2458,
+          "brier_skill_score": -0.0091
+        }
       },
       "v3_hand_tuned": {
         "brier": 0.242,
         "log_loss": 0.677,
         "auc": 0.6018,
         "accuracy": 0.5882,
-        "ece": 0.0593
+        "ece": 0.0593,
+        "murphy_brier": {
+          "reliability": 0.0044,
+          "resolution": 0.0074,
+          "uncertainty": 0.2458,
+          "brier_skill_score": 0.0157
+        }
       },
       "v4_calibrated": {
-        "brier": 0.2448,
-        "log_loss": 0.6859,
-        "auc": 0.625,
-        "accuracy": 0.6147,
-        "ece": 0.1099
+        "brier": 0.243,
+        "log_loss": 0.6811,
+        "auc": 0.6258,
+        "accuracy": 0.6118,
+        "ece": 0.0957,
+        "murphy_brier": {
+          "reliability": 0.014,
+          "resolution": 0.0161,
+          "uncertainty": 0.2458,
+          "brier_skill_score": 0.0116
+        }
+      },
+      "v5_calibrated_decay": {
+        "brier": 0.243,
+        "log_loss": 0.6811,
+        "auc": 0.6258,
+        "accuracy": 0.6118,
+        "ece": 0.0957,
+        "murphy_brier": {
+          "reliability": 0.014,
+          "resolution": 0.0161,
+          "uncertainty": 0.2458,
+          "brier_skill_score": 0.0116
+        }
       }
     }
   },
@@ -113,67 +365,67 @@
     "Aatrox": {
       "games": 157,
       "wins": 77,
-      "eb_wr": 0.4913
+      "eb_wr": 0.5008
     },
     "Ahri": {
       "games": 265,
       "wins": 120,
-      "eb_wr": 0.4554
+      "eb_wr": 0.4566
     },
     "Akali": {
       "games": 115,
       "wins": 50,
-      "eb_wr": 0.4423
+      "eb_wr": 0.4547
     },
     "Alistar": {
       "games": 384,
       "wins": 206,
-      "eb_wr": 0.5351
+      "eb_wr": 0.5337
     },
     "Ambessa": {
       "games": 370,
       "wins": 179,
-      "eb_wr": 0.4844
+      "eb_wr": 0.4893
     },
     "Amumu": {
       "games": 5,
       "wins": 2,
-      "eb_wr": 0.475
+      "eb_wr": 0.4735
     },
     "Anivia": {
       "games": 62,
       "wins": 33,
-      "eb_wr": 0.526
+      "eb_wr": 0.525
     },
     "Annie": {
       "games": 165,
       "wins": 83,
-      "eb_wr": 0.5028
+      "eb_wr": 0.5015
     },
     "Aphelios": {
       "games": 67,
       "wins": 29,
-      "eb_wr": 0.4451
+      "eb_wr": 0.445
     },
     "Ashe": {
       "games": 187,
       "wins": 104,
-      "eb_wr": 0.552
+      "eb_wr": 0.5592
     },
     "Aurelion Sol": {
       "games": 13,
       "wins": 9,
-      "eb_wr": 0.5893
+      "eb_wr": 0.5573
     },
     "Aurora": {
       "games": 283,
       "wins": 141,
-      "eb_wr": 0.4983
+      "eb_wr": 0.4974
     },
     "Azir": {
       "games": 394,
       "wins": 189,
-      "eb_wr": 0.4804
+      "eb_wr": 0.4772
     },
     "Bard": {
       "games": 203,
@@ -183,1544 +435,1544 @@
     "Blitzcrank": {
       "games": 32,
       "wins": 17,
-      "eb_wr": 0.5213
+      "eb_wr": 0.5208
     },
     "Brand": {
       "games": 9,
       "wins": 2,
-      "eb_wr": 0.3958
+      "eb_wr": 0.4214
     },
     "Braum": {
       "games": 221,
       "wins": 106,
-      "eb_wr": 0.4809
+      "eb_wr": 0.4791
     },
     "Caitlyn": {
       "games": 116,
       "wins": 67,
-      "eb_wr": 0.5687
+      "eb_wr": 0.5655
     },
     "Camille": {
       "games": 61,
       "wins": 37,
-      "eb_wr": 0.5855
+      "eb_wr": 0.5593
     },
     "Cassiopeia": {
       "games": 77,
       "wins": 38,
-      "eb_wr": 0.4946
+      "eb_wr": 0.4816
     },
     "Cho'Gath": {
       "games": 38,
       "wins": 20,
-      "eb_wr": 0.5189
+      "eb_wr": 0.5187
     },
     "Corki": {
       "games": 403,
       "wins": 173,
-      "eb_wr": 0.4318
+      "eb_wr": 0.4367
     },
     "Diana": {
       "games": 6,
       "wins": 0,
-      "eb_wr": 0.3571
+      "eb_wr": 0.4077
     },
     "Dr. Mundo": {
       "games": 48,
       "wins": 25,
-      "eb_wr": 0.5159
+      "eb_wr": 0.511
     },
     "Draven": {
       "games": 18,
       "wins": 10,
-      "eb_wr": 0.5303
+      "eb_wr": 0.5186
     },
     "Ekko": {
       "games": 2,
       "wins": 0,
-      "eb_wr": 0.4412
+      "eb_wr": 0.4538
     },
     "Elise": {
       "games": 53,
       "wins": 26,
-      "eb_wr": 0.4926
+      "eb_wr": 0.4939
     },
     "Ezreal": {
       "games": 413,
       "wins": 207,
-      "eb_wr": 0.5012
+      "eb_wr": 0.5058
     },
     "Fiddlesticks": {
       "games": 4,
       "wins": 3,
-      "eb_wr": 0.5526
+      "eb_wr": 0.5297
     },
     "Fiora": {
       "games": 5,
       "wins": 3,
-      "eb_wr": 0.525
+      "eb_wr": 0.5157
     },
     "Galio": {
       "games": 206,
       "wins": 96,
-      "eb_wr": 0.4683
+      "eb_wr": 0.4752
     },
     "Gangplank": {
       "games": 12,
       "wins": 6,
-      "eb_wr": 0.5
+      "eb_wr": 0.4943
     },
     "Garen": {
       "games": 8,
       "wins": 3,
-      "eb_wr": 0.4565
+      "eb_wr": 0.4839
     },
     "Gnar": {
       "games": 205,
       "wins": 110,
-      "eb_wr": 0.5341
+      "eb_wr": 0.5419
     },
     "Gragas": {
       "games": 63,
       "wins": 31,
-      "eb_wr": 0.4936
+      "eb_wr": 0.4889
     },
     "Gwen": {
       "games": 223,
       "wins": 109,
-      "eb_wr": 0.4895
+      "eb_wr": 0.4806
     },
     "Hecarim": {
       "games": 1,
       "wins": 1,
-      "eb_wr": 0.5312
+      "eb_wr": 0.5186
     },
     "Hwei": {
       "games": 58,
       "wins": 27,
-      "eb_wr": 0.4726
+      "eb_wr": 0.4757
     },
     "Irelia": {
       "games": 9,
       "wins": 4,
-      "eb_wr": 0.4792
+      "eb_wr": 0.4904
     },
     "Ivern": {
       "games": 34,
       "wins": 19,
-      "eb_wr": 0.5408
+      "eb_wr": 0.5354
     },
     "Janna": {
       "games": 3,
       "wins": 2,
-      "eb_wr": 0.5278
+      "eb_wr": 0.5143
     },
     "Jarvan IV": {
       "games": 206,
       "wins": 104,
-      "eb_wr": 0.5045
+      "eb_wr": 0.4967
     },
     "Jax": {
       "games": 158,
       "wins": 85,
-      "eb_wr": 0.5347
+      "eb_wr": 0.5243
     },
     "Jayce": {
       "games": 272,
       "wins": 122,
-      "eb_wr": 0.4512
+      "eb_wr": 0.4478
     },
     "Jhin": {
       "games": 264,
       "wins": 115,
-      "eb_wr": 0.4391
+      "eb_wr": 0.4349
     },
     "Jinx": {
       "games": 56,
       "wins": 27,
-      "eb_wr": 0.4859
+      "eb_wr": 0.4984
     },
     "K'Sante": {
       "games": 304,
       "wins": 135,
-      "eb_wr": 0.4467
+      "eb_wr": 0.4479
     },
     "Kai'Sa": {
       "games": 282,
       "wins": 149,
-      "eb_wr": 0.5269
+      "eb_wr": 0.5222
     },
     "Kalista": {
       "games": 120,
       "wins": 68,
-      "eb_wr": 0.5593
+      "eb_wr": 0.5599
     },
     "Karma": {
       "games": 135,
       "wins": 63,
-      "eb_wr": 0.47
+      "eb_wr": 0.4726
     },
     "Karthus": {
       "games": 2,
       "wins": 2,
-      "eb_wr": 0.5588
+      "eb_wr": 0.5291
     },
     "Kassadin": {
       "games": 1,
       "wins": 1,
-      "eb_wr": 0.5312
+      "eb_wr": 0.5171
     },
     "Kennen": {
       "games": 22,
       "wins": 12,
-      "eb_wr": 0.527
+      "eb_wr": 0.519
     },
     "Kha'Zix": {
       "games": 7,
       "wins": 5,
-      "eb_wr": 0.5682
+      "eb_wr": 0.5626
     },
     "Kindred": {
       "games": 6,
       "wins": 2,
-      "eb_wr": 0.4524
+      "eb_wr": 0.4668
     },
     "Kled": {
       "games": 14,
       "wins": 8,
-      "eb_wr": 0.5345
+      "eb_wr": 0.5401
     },
     "Kog'Maw": {
       "games": 6,
       "wins": 2,
-      "eb_wr": 0.4524
+      "eb_wr": 0.4564
     },
     "LeBlanc": {
       "games": 30,
       "wins": 14,
-      "eb_wr": 0.4778
+      "eb_wr": 0.4934
     },
     "Lee Sin": {
       "games": 69,
       "wins": 35,
-      "eb_wr": 0.506
+      "eb_wr": 0.5107
     },
     "Leona": {
       "games": 227,
       "wins": 99,
-      "eb_wr": 0.4401
+      "eb_wr": 0.4484
     },
     "Lillia": {
       "games": 63,
       "wins": 34,
-      "eb_wr": 0.5321
+      "eb_wr": 0.5227
     },
     "Lissandra": {
       "games": 8,
       "wins": 5,
-      "eb_wr": 0.5435
+      "eb_wr": 0.5402
     },
     "Locke": {
       "games": 7,
       "wins": 5,
-      "eb_wr": 0.5682
+      "eb_wr": 0.5645
     },
     "Lucian": {
       "games": 200,
       "wins": 90,
-      "eb_wr": 0.4535
+      "eb_wr": 0.4576
     },
     "Lulu": {
       "games": 138,
       "wins": 67,
-      "eb_wr": 0.4869
+      "eb_wr": 0.4894
     },
     "Lux": {
       "games": 4,
       "wins": 3,
-      "eb_wr": 0.5526
+      "eb_wr": 0.5442
     },
     "Malphite": {
       "games": 15,
       "wins": 6,
-      "eb_wr": 0.45
+      "eb_wr": 0.4666
     },
     "Malzahar": {
       "games": 2,
       "wins": 0,
-      "eb_wr": 0.4412
+      "eb_wr": 0.4646
     },
     "Maokai": {
       "games": 161,
       "wins": 91,
-      "eb_wr": 0.5597
+      "eb_wr": 0.55
     },
     "Mel": {
       "games": 24,
       "wins": 5,
-      "eb_wr": 0.3205
+      "eb_wr": 0.3373
     },
     "Milio": {
       "games": 55,
       "wins": 22,
-      "eb_wr": 0.4214
+      "eb_wr": 0.4406
     },
     "Miss Fortune": {
       "games": 198,
       "wins": 94,
-      "eb_wr": 0.4765
+      "eb_wr": 0.4687
     },
     "Mordekaiser": {
       "games": 3,
       "wins": 1,
-      "eb_wr": 0.4722
+      "eb_wr": 0.4803
     },
     "Morgana": {
       "games": 6,
       "wins": 3,
-      "eb_wr": 0.5
+      "eb_wr": 0.4996
     },
     "Naafiri": {
       "games": 147,
       "wins": 76,
-      "eb_wr": 0.5154
+      "eb_wr": 0.5254
     },
     "Nami": {
       "games": 124,
       "wins": 62,
-      "eb_wr": 0.5
+      "eb_wr": 0.5028
     },
     "Nasus": {
       "games": 3,
       "wins": 3,
-      "eb_wr": 0.5833
+      "eb_wr": 0.5692
     },
     "Nautilus": {
       "games": 308,
       "wins": 136,
-      "eb_wr": 0.4443
+      "eb_wr": 0.4466
     },
     "Neeko": {
       "games": 264,
       "wins": 141,
-      "eb_wr": 0.5323
+      "eb_wr": 0.5309
     },
     "Nidalee": {
       "games": 78,
       "wins": 45,
-      "eb_wr": 0.5645
+      "eb_wr": 0.5438
     },
     "Nilah": {
       "games": 2,
       "wins": 1,
-      "eb_wr": 0.5
+      "eb_wr": 0.4976
     },
     "Nocturne": {
       "games": 149,
       "wins": 67,
-      "eb_wr": 0.4543
+      "eb_wr": 0.4497
     },
     "Olaf": {
       "games": 31,
       "wins": 16,
-      "eb_wr": 0.5109
+      "eb_wr": 0.5127
     },
     "Orianna": {
       "games": 248,
       "wins": 131,
-      "eb_wr": 0.5266
+      "eb_wr": 0.5278
     },
     "Ornn": {
       "games": 100,
       "wins": 54,
-      "eb_wr": 0.5348
+      "eb_wr": 0.5337
     },
     "Pantheon": {
       "games": 297,
       "wins": 145,
-      "eb_wr": 0.4888
+      "eb_wr": 0.4903
     },
     "Poppy": {
       "games": 216,
       "wins": 123,
-      "eb_wr": 0.5649
+      "eb_wr": 0.5522
     },
     "Pyke": {
       "games": 19,
       "wins": 11,
-      "eb_wr": 0.5441
+      "eb_wr": 0.5191
     },
     "Qiyana": {
       "games": 19,
       "wins": 9,
-      "eb_wr": 0.4853
+      "eb_wr": 0.5069
     },
     "Quinn": {
       "games": 2,
       "wins": 2,
-      "eb_wr": 0.5588
+      "eb_wr": 0.549
     },
     "Rakan": {
       "games": 378,
       "wins": 207,
-      "eb_wr": 0.5458
+      "eb_wr": 0.5519
     },
     "Rammus": {
       "games": 1,
       "wins": 0,
-      "eb_wr": 0.4688
+      "eb_wr": 0.4806
     },
     "Rek'Sai": {
       "games": 20,
       "wins": 11,
-      "eb_wr": 0.5286
+      "eb_wr": 0.519
     },
     "Rell": {
       "games": 380,
       "wins": 188,
-      "eb_wr": 0.4949
+      "eb_wr": 0.4858
     },
     "Renata Glasc": {
       "games": 119,
       "wins": 60,
-      "eb_wr": 0.5037
+      "eb_wr": 0.515
     },
     "Renekton": {
       "games": 232,
       "wins": 126,
-      "eb_wr": 0.5405
+      "eb_wr": 0.5268
     },
     "Riven": {
       "games": 3,
       "wins": 2,
-      "eb_wr": 0.5278
+      "eb_wr": 0.5145
     },
     "Rumble": {
       "games": 467,
       "wins": 250,
-      "eb_wr": 0.5342
+      "eb_wr": 0.5345
     },
     "Ryze": {
       "games": 308,
       "wins": 153,
-      "eb_wr": 0.4969
+      "eb_wr": 0.4966
     },
     "Sejuani": {
       "games": 279,
       "wins": 134,
-      "eb_wr": 0.4813
+      "eb_wr": 0.4892
     },
     "Senna": {
       "games": 91,
       "wins": 50,
-      "eb_wr": 0.5425
+      "eb_wr": 0.5483
     },
     "Seraphine": {
       "games": 91,
       "wins": 51,
-      "eb_wr": 0.5519
+      "eb_wr": 0.5541
     },
     "Sett": {
       "games": 8,
       "wins": 7,
-      "eb_wr": 0.6304
+      "eb_wr": 0.5837
     },
     "Shen": {
       "games": 41,
       "wins": 23,
-      "eb_wr": 0.5446
+      "eb_wr": 0.5689
     },
     "Shyvana": {
       "games": 8,
       "wins": 4,
-      "eb_wr": 0.5
+      "eb_wr": 0.4966
     },
     "Singed": {
       "games": 1,
       "wins": 1,
-      "eb_wr": 0.5312
+      "eb_wr": 0.5187
     },
     "Sion": {
       "games": 295,
       "wins": 142,
-      "eb_wr": 0.4823
+      "eb_wr": 0.4822
     },
     "Sivir": {
       "games": 156,
       "wins": 86,
-      "eb_wr": 0.5468
+      "eb_wr": 0.5481
     },
     "Skarner": {
       "games": 214,
       "wins": 98,
-      "eb_wr": 0.4607
+      "eb_wr": 0.4595
     },
     "Smolder": {
       "games": 46,
       "wins": 17,
-      "eb_wr": 0.4016
+      "eb_wr": 0.4065
     },
     "Sona": {
       "games": 2,
       "wins": 0,
-      "eb_wr": 0.4412
+      "eb_wr": 0.4525
     },
     "Soraka": {
       "games": 5,
       "wins": 4,
-      "eb_wr": 0.575
+      "eb_wr": 0.561
     },
     "Swain": {
       "games": 10,
       "wins": 6,
-      "eb_wr": 0.54
+      "eb_wr": 0.5289
     },
     "Sylas": {
       "games": 141,
       "wins": 73,
-      "eb_wr": 0.516
+      "eb_wr": 0.5268
     },
     "Syndra": {
       "games": 42,
       "wins": 22,
-      "eb_wr": 0.5175
+      "eb_wr": 0.5097
     },
     "Tahm Kench": {
       "games": 14,
       "wins": 5,
-      "eb_wr": 0.431
+      "eb_wr": 0.4424
     },
     "Taliyah": {
       "games": 368,
       "wins": 209,
-      "eb_wr": 0.5653
+      "eb_wr": 0.5598
     },
     "Talon": {
       "games": 1,
       "wins": 1,
-      "eb_wr": 0.5312
+      "eb_wr": 0.5166
     },
     "Taric": {
       "games": 6,
       "wins": 3,
-      "eb_wr": 0.5
+      "eb_wr": 0.5035
     },
     "Thresh": {
       "games": 21,
       "wins": 8,
-      "eb_wr": 0.4306
+      "eb_wr": 0.4454
     },
     "Tristana": {
       "games": 51,
       "wins": 26,
-      "eb_wr": 0.5076
+      "eb_wr": 0.5113
     },
     "Trundle": {
       "games": 151,
       "wins": 69,
-      "eb_wr": 0.4608
+      "eb_wr": 0.4707
     },
     "Tryndamere": {
       "games": 3,
       "wins": 2,
-      "eb_wr": 0.5278
+      "eb_wr": 0.5134
     },
     "Twisted Fate": {
       "games": 40,
       "wins": 19,
-      "eb_wr": 0.4818
+      "eb_wr": 0.4926
     },
     "Twitch": {
       "games": 2,
       "wins": 1,
-      "eb_wr": 0.5
+      "eb_wr": 0.5043
     },
     "Udyr": {
       "games": 3,
       "wins": 1,
-      "eb_wr": 0.4722
+      "eb_wr": 0.486
     },
     "Urgot": {
       "games": 7,
       "wins": 2,
-      "eb_wr": 0.4318
+      "eb_wr": 0.4657
     },
     "Varus": {
       "games": 350,
       "wins": 187,
-      "eb_wr": 0.5329
+      "eb_wr": 0.5354
     },
     "Vayne": {
       "games": 15,
       "wins": 9,
-      "eb_wr": 0.55
+      "eb_wr": 0.5482
     },
     "Veigar": {
       "games": 3,
       "wins": 2,
-      "eb_wr": 0.5278
+      "eb_wr": 0.5244
     },
     "Vex": {
       "games": 5,
       "wins": 2,
-      "eb_wr": 0.475
+      "eb_wr": 0.4671
     },
     "Vi": {
       "games": 344,
       "wins": 167,
-      "eb_wr": 0.4861
+      "eb_wr": 0.4842
     },
     "Viego": {
       "games": 57,
       "wins": 24,
-      "eb_wr": 0.4375
+      "eb_wr": 0.448
     },
     "Viktor": {
       "games": 262,
       "wins": 117,
-      "eb_wr": 0.4495
+      "eb_wr": 0.4537
     },
     "Vladimir": {
       "games": 9,
       "wins": 3,
-      "eb_wr": 0.4375
+      "eb_wr": 0.4598
     },
     "Volibear": {
       "games": 17,
       "wins": 10,
-      "eb_wr": 0.5469
+      "eb_wr": 0.5244
     },
     "Warwick": {
       "games": 4,
       "wins": 3,
-      "eb_wr": 0.5526
+      "eb_wr": 0.5269
     },
     "Wukong": {
       "games": 334,
       "wins": 175,
-      "eb_wr": 0.5229
+      "eb_wr": 0.5243
     },
     "Xayah": {
       "games": 180,
       "wins": 102,
-      "eb_wr": 0.5615
+      "eb_wr": 0.5558
     },
     "Xerath": {
       "games": 7,
       "wins": 3,
-      "eb_wr": 0.4773
+      "eb_wr": 0.4971
     },
     "Xin Zhao": {
       "games": 487,
       "wins": 245,
-      "eb_wr": 0.503
+      "eb_wr": 0.4991
     },
     "Yasuo": {
       "games": 19,
       "wins": 8,
-      "eb_wr": 0.4559
+      "eb_wr": 0.4782
     },
     "Yone": {
       "games": 217,
       "wins": 122,
-      "eb_wr": 0.5582
+      "eb_wr": 0.5493
     },
     "Yorick": {
       "games": 97,
       "wins": 39,
-      "eb_wr": 0.4152
+      "eb_wr": 0.422
     },
     "Yunara": {
       "games": 175,
       "wins": 91,
-      "eb_wr": 0.5184
+      "eb_wr": 0.5108
     },
     "Yuumi": {
       "games": 6,
       "wins": 2,
-      "eb_wr": 0.4524
+      "eb_wr": 0.4394
     },
     "Zaahen": {
       "games": 32,
       "wins": 17,
-      "eb_wr": 0.5213
+      "eb_wr": 0.5115
     },
     "Zac": {
       "games": 3,
       "wins": 2,
-      "eb_wr": 0.5278
+      "eb_wr": 0.5096
     },
     "Zed": {
       "games": 17,
       "wins": 11,
-      "eb_wr": 0.5781
+      "eb_wr": 0.5519
     },
     "Zeri": {
       "games": 98,
       "wins": 43,
-      "eb_wr": 0.4469
+      "eb_wr": 0.4442
     },
     "Ziggs": {
       "games": 84,
       "wins": 47,
-      "eb_wr": 0.5505
+      "eb_wr": 0.5496
     },
     "Zilean": {
       "games": 3,
       "wins": 1,
-      "eb_wr": 0.4722
+      "eb_wr": 0.4852
     },
     "Zoe": {
       "games": 14,
       "wins": 8,
-      "eb_wr": 0.5345
+      "eb_wr": 0.5289
     },
     "Zyra": {
       "games": 56,
       "wins": 26,
-      "eb_wr": 0.4718
+      "eb_wr": 0.4734
     }
   },
   "synergy_priors": [
     {
-      "a": "Gnar",
-      "b": "Yone",
-      "games": 8,
-      "wins": 8,
-      "eb_wr": 0.7222
-    },
-    {
-      "a": "Gnar",
-      "b": "Poppy",
-      "games": 11,
-      "wins": 10,
-      "eb_wr": 0.7143
+      "a": "Seraphine",
+      "b": "Viktor",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6681
     },
     {
       "a": "Annie",
       "b": "Wukong",
       "games": 28,
       "wins": 22,
-      "eb_wr": 0.7105
-    },
-    {
-      "a": "Jax",
-      "b": "Maokai",
-      "games": 10,
-      "wins": 9,
-      "eb_wr": 0.7
-    },
-    {
-      "a": "Ashe",
-      "b": "Ryze",
-      "games": 13,
-      "wins": 11,
-      "eb_wr": 0.6957
-    },
-    {
-      "a": "Annie",
-      "b": "Rakan",
-      "games": 16,
-      "wins": 13,
-      "eb_wr": 0.6923
-    },
-    {
-      "a": "Seraphine",
-      "b": "Viktor",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6875
-    },
-    {
-      "a": "Poppy",
-      "b": "Xayah",
-      "games": 9,
-      "wins": 8,
-      "eb_wr": 0.6842
-    },
-    {
-      "a": "Lulu",
-      "b": "Pantheon",
-      "games": 12,
-      "wins": 10,
-      "eb_wr": 0.6818
-    },
-    {
-      "a": "Rakan",
-      "b": "Yone",
-      "games": 23,
-      "wins": 17,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Miss Fortune",
-      "b": "Taliyah",
-      "games": 20,
-      "wins": 15,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Senna",
-      "b": "Xin Zhao",
-      "games": 17,
-      "wins": 13,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Gwen",
-      "b": "Miss Fortune",
-      "games": 14,
-      "wins": 11,
-      "eb_wr": 0.6667
+      "eb_wr": 0.6607
     },
     {
       "a": "Gnar",
       "b": "Orianna",
       "games": 11,
       "wins": 9,
-      "eb_wr": 0.6667
+      "eb_wr": 0.6545
     },
     {
-      "a": "Karma",
-      "b": "Skarner",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6667
+      "a": "Lulu",
+      "b": "Pantheon",
+      "games": 12,
+      "wins": 10,
+      "eb_wr": 0.654
     },
     {
-      "a": "Lucian",
-      "b": "Renekton",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6667
+      "a": "Lulu",
+      "b": "Sivir",
+      "games": 15,
+      "wins": 11,
+      "eb_wr": 0.6508
     },
     {
-      "a": "Kai'Sa",
-      "b": "Nidalee",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.6667
+      "a": "Annie",
+      "b": "Rakan",
+      "games": 16,
+      "wins": 13,
+      "eb_wr": 0.6501
     },
     {
-      "a": "Caitlyn",
+      "a": "Ashe",
+      "b": "Ryze",
+      "games": 13,
+      "wins": 11,
+      "eb_wr": 0.6493
+    },
+    {
+      "a": "Gnar",
       "b": "Yone",
       "games": 8,
-      "wins": 7,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Jayce",
-      "b": "Orianna",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Camille",
-      "b": "Miss Fortune",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.6667
-    },
-    {
-      "a": "Kai'Sa",
-      "b": "Taliyah",
-      "games": 40,
-      "wins": 28,
-      "eb_wr": 0.66
-    },
-    {
-      "a": "Ezreal",
-      "b": "Maokai",
-      "games": 22,
-      "wins": 16,
-      "eb_wr": 0.6562
-    },
-    {
-      "a": "Aatrox",
-      "b": "Ahri",
-      "games": 19,
-      "wins": 14,
-      "eb_wr": 0.6552
-    },
-    {
-      "a": "Ezreal",
-      "b": "Ornn",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6538
-    },
-    {
-      "a": "Sion",
-      "b": "Xayah",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6538
-    },
-    {
-      "a": "Ambessa",
-      "b": "Yone",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.6522
-    },
-    {
-      "a": "Maokai",
-      "b": "Nautilus",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.6522
-    },
-    {
-      "a": "Camille",
-      "b": "Galio",
-      "games": 10,
       "wins": 8,
-      "eb_wr": 0.65
-    },
-    {
-      "a": "Akali",
-      "b": "Gnar",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.65
-    },
-    {
-      "a": "Orianna",
-      "b": "Skarner",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.65
-    },
-    {
-      "a": "Azir",
-      "b": "Naafiri",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.65
-    },
-    {
-      "a": "Sion",
-      "b": "Ziggs",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.65
-    },
-    {
-      "a": "Naafiri",
-      "b": "Taliyah",
-      "games": 27,
-      "wins": 19,
-      "eb_wr": 0.6486
-    },
-    {
-      "a": "Azir",
-      "b": "Xayah",
-      "games": 24,
-      "wins": 17,
-      "eb_wr": 0.6471
-    },
-    {
-      "a": "Jarvan IV",
-      "b": "Sion",
-      "games": 24,
-      "wins": 17,
-      "eb_wr": 0.6471
-    },
-    {
-      "a": "Gragas",
-      "b": "Kalista",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
-    },
-    {
-      "a": "Alistar",
-      "b": "Sylas",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
+      "eb_wr": 0.6481
     },
     {
       "a": "Gnar",
       "b": "Milio",
       "games": 7,
       "wins": 6,
-      "eb_wr": 0.6471
+      "eb_wr": 0.6476
+    },
+    {
+      "a": "Caitlyn",
+      "b": "Yone",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6467
+    },
+    {
+      "a": "Pantheon",
+      "b": "Seraphine",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6428
     },
     {
       "a": "Gnar",
-      "b": "Seraphine",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
+      "b": "Poppy",
+      "games": 11,
+      "wins": 10,
+      "eb_wr": 0.6427
     },
     {
-      "a": "Ezreal",
-      "b": "Twisted Fate",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
+      "a": "Karma",
+      "b": "Skarner",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.6419
     },
     {
-      "a": "Lee Sin",
-      "b": "Sion",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
+      "a": "Aatrox",
+      "b": "Ahri",
+      "games": 19,
+      "wins": 14,
+      "eb_wr": 0.637
     },
     {
-      "a": "Ambessa",
-      "b": "Seraphine",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6471
-    },
-    {
-      "a": "Neeko",
-      "b": "Orianna",
-      "games": 21,
-      "wins": 15,
-      "eb_wr": 0.6452
-    },
-    {
-      "a": "Bard",
-      "b": "Orianna",
-      "games": 35,
-      "wins": 24,
-      "eb_wr": 0.6444
-    },
-    {
-      "a": "Nocturne",
-      "b": "Renekton",
-      "games": 18,
+      "a": "Senna",
+      "b": "Xin Zhao",
+      "games": 17,
       "wins": 13,
-      "eb_wr": 0.6429
-    },
-    {
-      "a": "Alistar",
-      "b": "Varus",
-      "games": 54,
-      "wins": 36,
-      "eb_wr": 0.6406
-    },
-    {
-      "a": "Alistar",
-      "b": "Jax",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.64
-    },
-    {
-      "a": "Neeko",
-      "b": "Renekton",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.64
-    },
-    {
-      "a": "Ahri",
-      "b": "Ashe",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.64
-    },
-    {
-      "a": "Lulu",
-      "b": "Sivir",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.64
-    },
-    {
-      "a": "Ahri",
-      "b": "Xayah",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.64
+      "eb_wr": 0.6362
     },
     {
       "a": "Azir",
       "b": "Rakan",
       "games": 51,
       "wins": 34,
-      "eb_wr": 0.6393
-    },
-    {
-      "a": "Rumble",
-      "b": "Yunara",
-      "games": 23,
-      "wins": 16,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Renata Glasc",
-      "b": "Viktor",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Ornn",
-      "b": "Wukong",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Blitzcrank",
-      "b": "Maokai",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Pantheon",
-      "b": "Seraphine",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Neeko",
-      "b": "Ornn",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Ornn",
-      "b": "Ryze",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Ambessa",
-      "b": "Senna",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Orianna",
-      "b": "Poppy",
-      "games": 12,
-      "wins": 9,
-      "eb_wr": 0.6364
-    },
-    {
-      "a": "Ezreal",
-      "b": "Yone",
-      "games": 31,
-      "wins": 21,
-      "eb_wr": 0.6341
-    },
-    {
-      "a": "Bard",
-      "b": "Sion",
-      "games": 20,
-      "wins": 14,
-      "eb_wr": 0.6333
-    },
-    {
-      "a": "Kai'Sa",
-      "b": "Poppy",
-      "games": 28,
-      "wins": 19,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Ashe",
-      "b": "Jax",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Rell",
-      "b": "Ziggs",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Aatrox",
-      "b": "Maokai",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Alistar",
-      "b": "Camille",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Annie",
-      "b": "Yorick",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "K'Sante",
-      "b": "Trundle",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Aatrox",
-      "b": "Yunara",
-      "games": 9,
-      "wins": 7,
-      "eb_wr": 0.6316
-    },
-    {
-      "a": "Alistar",
-      "b": "Rumble",
-      "games": 74,
-      "wins": 48,
-      "eb_wr": 0.631
-    },
-    {
-      "a": "Ashe",
-      "b": "Renekton",
-      "games": 17,
-      "wins": 12,
-      "eb_wr": 0.6296
-    },
-    {
-      "a": "Poppy",
-      "b": "Xin Zhao",
-      "games": 25,
-      "wins": 17,
-      "eb_wr": 0.6286
-    },
-    {
-      "a": "Rakan",
-      "b": "Rumble",
-      "games": 57,
-      "wins": 37,
-      "eb_wr": 0.6269
-    },
-    {
-      "a": "Gwen",
-      "b": "Rakan",
-      "games": 22,
-      "wins": 15,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Maokai",
-      "b": "Miss Fortune",
-      "games": 14,
-      "wins": 10,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Pantheon",
-      "b": "Sivir",
-      "games": 14,
-      "wins": 10,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Gnar",
-      "b": "Lulu",
-      "games": 14,
-      "wins": 10,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Ashe",
-      "b": "Lee Sin",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Maokai",
-      "b": "Poppy",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Ashe",
-      "b": "Cassiopeia",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Camille",
-      "b": "Varus",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Camille",
-      "b": "Xin Zhao",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Ezreal",
-      "b": "Shen",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Galio",
-      "b": "Skarner",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Karma",
-      "b": "Yone",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Anivia",
-      "b": "Caitlyn",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Cho'Gath",
-      "b": "Xin Zhao",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Gragas",
-      "b": "Kai'Sa",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Azir",
-      "b": "Seraphine",
-      "games": 6,
-      "wins": 5,
-      "eb_wr": 0.625
-    },
-    {
-      "a": "Sejuani",
-      "b": "Yone",
-      "games": 59,
-      "wins": 38,
-      "eb_wr": 0.6232
-    },
-    {
-      "a": "Kai'Sa",
-      "b": "Yone",
-      "games": 27,
-      "wins": 18,
-      "eb_wr": 0.6216
-    },
-    {
-      "a": "Nocturne",
-      "b": "Rakan",
-      "games": 19,
-      "wins": 13,
-      "eb_wr": 0.6207
-    },
-    {
-      "a": "Gwen",
-      "b": "Taliyah",
-      "games": 32,
-      "wins": 21,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Braum",
-      "b": "Renekton",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Renekton",
-      "b": "Yone",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Jax",
-      "b": "Miss Fortune",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Xayah",
-      "b": "Yone",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Pantheon",
-      "b": "Poppy",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Ashe",
-      "b": "Jayce",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Naafiri",
-      "b": "Neeko",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
-    },
-    {
-      "a": "Renekton",
-      "b": "Trundle",
-      "games": 11,
-      "wins": 8,
-      "eb_wr": 0.619
+      "eb_wr": 0.6348
     },
     {
       "a": "Ashe",
       "b": "Pantheon",
       "games": 16,
       "wins": 11,
-      "eb_wr": 0.6154
+      "eb_wr": 0.6335
+    },
+    {
+      "a": "Gnar",
+      "b": "Seraphine",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6329
+    },
+    {
+      "a": "Rakan",
+      "b": "Yone",
+      "games": 23,
+      "wins": 17,
+      "eb_wr": 0.6325
+    },
+    {
+      "a": "Jarvan IV",
+      "b": "Sion",
+      "games": 24,
+      "wins": 17,
+      "eb_wr": 0.6309
+    },
+    {
+      "a": "Ezreal",
+      "b": "Twisted Fate",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6301
+    },
+    {
+      "a": "Jax",
+      "b": "Maokai",
+      "games": 10,
+      "wins": 9,
+      "eb_wr": 0.6295
+    },
+    {
+      "a": "Ambessa",
+      "b": "Seraphine",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6277
+    },
+    {
+      "a": "Alistar",
+      "b": "Rumble",
+      "games": 74,
+      "wins": 48,
+      "eb_wr": 0.6274
+    },
+    {
+      "a": "Alistar",
+      "b": "Varus",
+      "games": 54,
+      "wins": 36,
+      "eb_wr": 0.6274
+    },
+    {
+      "a": "Azir",
+      "b": "Xayah",
+      "games": 24,
+      "wins": 17,
+      "eb_wr": 0.6268
+    },
+    {
+      "a": "Bard",
+      "b": "Orianna",
+      "games": 35,
+      "wins": 24,
+      "eb_wr": 0.6258
+    },
+    {
+      "a": "Neeko",
+      "b": "Orianna",
+      "games": 21,
+      "wins": 15,
+      "eb_wr": 0.6258
+    },
+    {
+      "a": "Jayce",
+      "b": "Orianna",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6255
+    },
+    {
+      "a": "Ezreal",
+      "b": "Ornn",
+      "games": 16,
+      "wins": 12,
+      "eb_wr": 0.6251
+    },
+    {
+      "a": "Azir",
+      "b": "Seraphine",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.6248
+    },
+    {
+      "a": "Ahri",
+      "b": "Xayah",
+      "games": 15,
+      "wins": 11,
+      "eb_wr": 0.6237
+    },
+    {
+      "a": "Ashe",
+      "b": "Viktor",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.6224
+    },
+    {
+      "a": "Sion",
+      "b": "Xayah",
+      "games": 16,
+      "wins": 12,
+      "eb_wr": 0.6213
+    },
+    {
+      "a": "Bard",
+      "b": "Sion",
+      "games": 20,
+      "wins": 14,
+      "eb_wr": 0.6207
+    },
+    {
+      "a": "Poppy",
+      "b": "Xayah",
+      "games": 9,
+      "wins": 8,
+      "eb_wr": 0.6194
+    },
+    {
+      "a": "Kai'Sa",
+      "b": "Taliyah",
+      "games": 40,
+      "wins": 28,
+      "eb_wr": 0.6182
+    },
+    {
+      "a": "Camille",
+      "b": "Galio",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.618
+    },
+    {
+      "a": "Jarvan IV",
+      "b": "Rakan",
+      "games": 28,
+      "wins": 18,
+      "eb_wr": 0.6176
+    },
+    {
+      "a": "Orianna",
+      "b": "Skarner",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.6175
+    },
+    {
+      "a": "Sejuani",
+      "b": "Yone",
+      "games": 59,
+      "wins": 38,
+      "eb_wr": 0.6174
+    },
+    {
+      "a": "Lucian",
+      "b": "Renekton",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.6171
+    },
+    {
+      "a": "Naafiri",
+      "b": "Taliyah",
+      "games": 27,
+      "wins": 19,
+      "eb_wr": 0.6167
+    },
+    {
+      "a": "Rakan",
+      "b": "Rumble",
+      "games": 57,
+      "wins": 37,
+      "eb_wr": 0.6166
+    },
+    {
+      "a": "Maokai",
+      "b": "Nautilus",
+      "games": 13,
+      "wins": 10,
+      "eb_wr": 0.6164
+    },
+    {
+      "a": "Ambessa",
+      "b": "Yone",
+      "games": 13,
+      "wins": 10,
+      "eb_wr": 0.6163
+    },
+    {
+      "a": "Ezreal",
+      "b": "Maokai",
+      "games": 22,
+      "wins": 16,
+      "eb_wr": 0.6156
+    },
+    {
+      "a": "Aatrox",
+      "b": "Yunara",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.6147
+    },
+    {
+      "a": "Naafiri",
+      "b": "Neeko",
+      "games": 11,
+      "wins": 8,
+      "eb_wr": 0.6144
+    },
+    {
+      "a": "Gnar",
+      "b": "Lulu",
+      "games": 14,
+      "wins": 10,
+      "eb_wr": 0.6134
+    },
+    {
+      "a": "Miss Fortune",
+      "b": "Taliyah",
+      "games": 20,
+      "wins": 15,
+      "eb_wr": 0.6123
+    },
+    {
+      "a": "Gwen",
+      "b": "Miss Fortune",
+      "games": 14,
+      "wins": 11,
+      "eb_wr": 0.6117
+    },
+    {
+      "a": "Camille",
+      "b": "Miss Fortune",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6097
+    },
+    {
+      "a": "Lee Sin",
+      "b": "Sion",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6097
     },
     {
       "a": "Caitlyn",
       "b": "Neeko",
       "games": 16,
       "wins": 11,
-      "eb_wr": 0.6154
+      "eb_wr": 0.6086
     },
     {
-      "a": "Galio",
-      "b": "Nautilus",
-      "games": 16,
-      "wins": 11,
-      "eb_wr": 0.6154
+      "a": "Rumble",
+      "b": "Yunara",
+      "games": 23,
+      "wins": 16,
+      "eb_wr": 0.6077
     },
     {
-      "a": "Jarvan IV",
-      "b": "Neeko",
-      "games": 16,
-      "wins": 11,
-      "eb_wr": 0.6154
-    },
-    {
-      "a": "Ezreal",
-      "b": "Rumble",
-      "games": 52,
-      "wins": 33,
-      "eb_wr": 0.6129
-    },
-    {
-      "a": "Miss Fortune",
-      "b": "Yone",
-      "games": 21,
-      "wins": 14,
-      "eb_wr": 0.6129
-    },
-    {
-      "a": "Nautilus",
+      "a": "Nocturne",
       "b": "Renekton",
-      "games": 26,
-      "wins": 17,
-      "eb_wr": 0.6111
+      "games": 18,
+      "wins": 13,
+      "eb_wr": 0.6077
     },
     {
-      "a": "Poppy",
-      "b": "Taliyah",
-      "games": 26,
-      "wins": 17,
-      "eb_wr": 0.6111
-    },
-    {
-      "a": "Azir",
-      "b": "Neeko",
-      "games": 26,
-      "wins": 17,
-      "eb_wr": 0.6111
+      "a": "Renata Glasc",
+      "b": "Viktor",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6077
     },
     {
       "a": "Ezreal",
       "b": "Orianna",
       "games": 26,
       "wins": 17,
-      "eb_wr": 0.6111
+      "eb_wr": 0.6076
     },
     {
-      "a": "Azir",
-      "b": "Jarvan IV",
-      "games": 26,
-      "wins": 17,
-      "eb_wr": 0.6111
+      "a": "Akali",
+      "b": "Gnar",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.6075
     },
     {
-      "a": "Braum",
-      "b": "Sylas",
+      "a": "Kai'Sa",
+      "b": "Nidalee",
       "games": 8,
-      "wins": 6,
-      "eb_wr": 0.6111
+      "wins": 7,
+      "eb_wr": 0.6075
+    },
+    {
+      "a": "Poppy",
+      "b": "Xin Zhao",
+      "games": 25,
+      "wins": 17,
+      "eb_wr": 0.6068
+    },
+    {
+      "a": "Orianna",
+      "b": "Poppy",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6067
     },
     {
       "a": "Pantheon",
-      "b": "Zeri",
-      "games": 8,
-      "wins": 6,
-      "eb_wr": 0.6111
+      "b": "Rumble",
+      "games": 36,
+      "wins": 23,
+      "eb_wr": 0.6063
+    },
+    {
+      "a": "Nocturne",
+      "b": "Rakan",
+      "games": 19,
+      "wins": 13,
+      "eb_wr": 0.6056
+    },
+    {
+      "a": "Neeko",
+      "b": "Ornn",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6043
+    },
+    {
+      "a": "Gwen",
+      "b": "Taliyah",
+      "games": 32,
+      "wins": 21,
+      "eb_wr": 0.6042
+    },
+    {
+      "a": "Galio",
+      "b": "Nautilus",
+      "games": 16,
+      "wins": 11,
+      "eb_wr": 0.6039
+    },
+    {
+      "a": "Blitzcrank",
+      "b": "Maokai",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6039
+    },
+    {
+      "a": "Pantheon",
+      "b": "Sivir",
+      "games": 14,
+      "wins": 10,
+      "eb_wr": 0.6029
+    },
+    {
+      "a": "Gwen",
+      "b": "Rakan",
+      "games": 22,
+      "wins": 15,
+      "eb_wr": 0.6025
+    },
+    {
+      "a": "Rakan",
+      "b": "Varus",
+      "games": 32,
+      "wins": 20,
+      "eb_wr": 0.602
+    },
+    {
+      "a": "Kai'Sa",
+      "b": "Yone",
+      "games": 27,
+      "wins": 18,
+      "eb_wr": 0.6018
+    },
+    {
+      "a": "Anivia",
+      "b": "Caitlyn",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.6015
+    },
+    {
+      "a": "Ambessa",
+      "b": "Senna",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.5999
+    },
+    {
+      "a": "Ashe",
+      "b": "Cassiopeia",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.5998
+    },
+    {
+      "a": "Sion",
+      "b": "Ziggs",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.5993
+    },
+    {
+      "a": "Ahri",
+      "b": "Ashe",
+      "games": 15,
+      "wins": 11,
+      "eb_wr": 0.5991
+    },
+    {
+      "a": "Ambessa",
+      "b": "Ashe",
+      "games": 15,
+      "wins": 10,
+      "eb_wr": 0.5989
+    },
+    {
+      "a": "Kai'Sa",
+      "b": "Poppy",
+      "games": 28,
+      "wins": 19,
+      "eb_wr": 0.5988
+    },
+    {
+      "a": "Kai'Sa",
+      "b": "Neeko",
+      "games": 62,
+      "wins": 38,
+      "eb_wr": 0.5987
+    },
+    {
+      "a": "Ornn",
+      "b": "Wukong",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.5986
+    },
+    {
+      "a": "Jax",
+      "b": "Vi",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.5983
+    },
+    {
+      "a": "Caitlyn",
+      "b": "Rumble",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.598
+    },
+    {
+      "a": "Kai'Sa",
+      "b": "Rumble",
+      "games": 41,
+      "wins": 26,
+      "eb_wr": 0.5979
+    },
+    {
+      "a": "Ezreal",
+      "b": "Wukong",
+      "games": 35,
+      "wins": 21,
+      "eb_wr": 0.5977
     },
     {
       "a": "Caitlyn",
       "b": "Wukong",
       "games": 8,
       "wins": 6,
-      "eb_wr": 0.6111
+      "eb_wr": 0.5977
     },
     {
-      "a": "Dr. Mundo",
+      "a": "Bard",
+      "b": "Sivir",
+      "games": 15,
+      "wins": 10,
+      "eb_wr": 0.5976
+    },
+    {
+      "a": "Annie",
+      "b": "Yorick",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.5971
+    },
+    {
+      "a": "Rumble",
       "b": "Varus",
-      "games": 8,
-      "wins": 6,
-      "eb_wr": 0.6111
+      "games": 45,
+      "wins": 28,
+      "eb_wr": 0.5964
     },
     {
-      "a": "Naafiri",
-      "b": "Poppy",
-      "games": 8,
-      "wins": 6,
-      "eb_wr": 0.6111
+      "a": "Neeko",
+      "b": "Renekton",
+      "games": 15,
+      "wins": 11,
+      "eb_wr": 0.5962
+    },
+    {
+      "a": "Ambessa",
+      "b": "Wukong",
+      "games": 25,
+      "wins": 16,
+      "eb_wr": 0.5958
+    },
+    {
+      "a": "Galio",
+      "b": "Skarner",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.5958
+    },
+    {
+      "a": "Ashe",
+      "b": "Jayce",
+      "games": 11,
+      "wins": 8,
+      "eb_wr": 0.5957
     },
     {
       "a": "Alistar",
-      "b": "Cassiopeia",
+      "b": "Jax",
+      "games": 15,
+      "wins": 11,
+      "eb_wr": 0.5956
+    },
+    {
+      "a": "Alistar",
+      "b": "Sylas",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.5953
+    },
+    {
+      "a": "Kalista",
+      "b": "Sylas",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.5947
+    },
+    {
+      "a": "Jarvan IV",
+      "b": "Neeko",
+      "games": 16,
+      "wins": 11,
+      "eb_wr": 0.594
+    },
+    {
+      "a": "Ezreal",
+      "b": "Shen",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.594
+    },
+    {
+      "a": "Aurora",
+      "b": "Rell",
+      "games": 18,
+      "wins": 12,
+      "eb_wr": 0.5932
+    },
+    {
+      "a": "Azir",
+      "b": "Jarvan IV",
+      "games": 26,
+      "wins": 17,
+      "eb_wr": 0.5929
+    },
+    {
+      "a": "Aurora",
+      "b": "Trundle",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.5929
+    },
+    {
+      "a": "Ashe",
+      "b": "Gnar",
+      "games": 16,
+      "wins": 10,
+      "eb_wr": 0.5927
+    },
+    {
+      "a": "K'Sante",
+      "b": "Trundle",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.5927
+    },
+    {
+      "a": "Ashe",
+      "b": "Seraphine",
+      "games": 73,
+      "wins": 44,
+      "eb_wr": 0.5925
+    },
+    {
+      "a": "Ornn",
+      "b": "Ryze",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.5925
+    },
+    {
+      "a": "Ezreal",
+      "b": "Rell",
+      "games": 43,
+      "wins": 27,
+      "eb_wr": 0.5924
+    },
+    {
+      "a": "Annie",
+      "b": "Nami",
+      "games": 12,
+      "wins": 8,
+      "eb_wr": 0.5918
+    },
+    {
+      "a": "Rakan",
+      "b": "Xayah",
+      "games": 119,
+      "wins": 72,
+      "eb_wr": 0.5911
+    },
+    {
+      "a": "Aatrox",
+      "b": "Maokai",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.591
+    },
+    {
+      "a": "Ezreal",
+      "b": "Rumble",
+      "games": 52,
+      "wins": 33,
+      "eb_wr": 0.5907
+    },
+    {
+      "a": "Gragas",
+      "b": "Kalista",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.5907
+    },
+    {
+      "a": "Anivia",
+      "b": "Kai'Sa",
+      "games": 7,
+      "wins": 5,
+      "eb_wr": 0.5904
+    },
+    {
+      "a": "Azir",
+      "b": "Naafiri",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.5903
+    },
+    {
+      "a": "Gnar",
+      "b": "Vi",
+      "games": 21,
+      "wins": 13,
+      "eb_wr": 0.5893
+    },
+    {
+      "a": "Pantheon",
+      "b": "Zeri",
       "games": 8,
       "wins": 6,
-      "eb_wr": 0.6111
+      "eb_wr": 0.5893
+    },
+    {
+      "a": "Jax",
+      "b": "Kai'Sa",
+      "games": 13,
+      "wins": 9,
+      "eb_wr": 0.5892
+    },
+    {
+      "a": "Poppy",
+      "b": "Taliyah",
+      "games": 26,
+      "wins": 17,
+      "eb_wr": 0.5885
+    },
+    {
+      "a": "Caitlyn",
+      "b": "Vi",
+      "games": 11,
+      "wins": 7,
+      "eb_wr": 0.5883
+    },
+    {
+      "a": "Poppy",
+      "b": "Sivir",
+      "games": 8,
+      "wins": 6,
+      "eb_wr": 0.5882
     }
   ],
   "counter_priors": [
@@ -1729,1120 +1981,840 @@
       "target": "Viktor",
       "games": 10,
       "wins": 10,
-      "eb_wr": 0.7273
-    },
-    {
-      "counter": "Xayah",
-      "target": "Nautilus",
-      "games": 23,
-      "wins": 19,
-      "eb_wr": 0.7143
+      "eb_wr": 0.6809
     },
     {
       "counter": "Poppy",
       "target": "K'Sante",
       "games": 26,
       "wins": 21,
-      "eb_wr": 0.7105
+      "eb_wr": 0.6687
     },
     {
-      "counter": "Sivir",
-      "target": "Ahri",
-      "games": 12,
-      "wins": 11,
-      "eb_wr": 0.7083
-    },
-    {
-      "counter": "Rakan",
-      "target": "Ambessa",
-      "games": 32,
-      "wins": 25,
-      "eb_wr": 0.7045
-    },
-    {
-      "counter": "Renekton",
-      "target": "Sylas",
-      "games": 8,
-      "wins": 8,
-      "eb_wr": 0.7
-    },
-    {
-      "counter": "Lucian",
-      "target": "Nocturne",
-      "games": 8,
-      "wins": 8,
-      "eb_wr": 0.7
+      "counter": "Xayah",
+      "target": "Nautilus",
+      "games": 23,
+      "wins": 19,
+      "eb_wr": 0.6682
     },
     {
       "counter": "Nami",
       "target": "Nocturne",
       "games": 8,
       "wins": 8,
-      "eb_wr": 0.7
+      "eb_wr": 0.6664
     },
     {
-      "counter": "Rumble",
-      "target": "Trundle",
-      "games": 21,
-      "wins": 17,
-      "eb_wr": 0.697
+      "counter": "Caitlyn",
+      "target": "Ryze",
+      "games": 13,
+      "wins": 11,
+      "eb_wr": 0.6629
     },
     {
-      "counter": "Ryze",
-      "target": "Nautilus",
-      "games": 30,
-      "wins": 23,
-      "eb_wr": 0.6905
+      "counter": "Rakan",
+      "target": "Ambessa",
+      "games": 32,
+      "wins": 25,
+      "eb_wr": 0.6623
     },
     {
       "counter": "Rumble",
       "target": "Lulu",
       "games": 17,
       "wins": 14,
-      "eb_wr": 0.6897
+      "eb_wr": 0.6614
     },
     {
-      "counter": "Yone",
-      "target": "Sejuani",
-      "games": 20,
-      "wins": 16,
-      "eb_wr": 0.6875
-    },
-    {
-      "counter": "Neeko",
-      "target": "Jayce",
-      "games": 20,
-      "wins": 16,
-      "eb_wr": 0.6875
-    },
-    {
-      "counter": "Varus",
-      "target": "Miss Fortune",
-      "games": 23,
-      "wins": 18,
-      "eb_wr": 0.6857
-    },
-    {
-      "counter": "Maokai",
-      "target": "Galio",
-      "games": 7,
-      "wins": 7,
-      "eb_wr": 0.6842
-    },
-    {
-      "counter": "Viktor",
-      "target": "Jinx",
-      "games": 7,
-      "wins": 7,
-      "eb_wr": 0.6842
-    },
-    {
-      "counter": "Ahri",
-      "target": "Zeri",
-      "games": 10,
-      "wins": 9,
-      "eb_wr": 0.6818
-    },
-    {
-      "counter": "Sylas",
-      "target": "Miss Fortune",
-      "games": 10,
-      "wins": 9,
-      "eb_wr": 0.6818
-    },
-    {
-      "counter": "Annie",
-      "target": "Nautilus",
-      "games": 10,
-      "wins": 9,
-      "eb_wr": 0.6818
-    },
-    {
-      "counter": "Sion",
-      "target": "Aphelios",
-      "games": 10,
-      "wins": 9,
-      "eb_wr": 0.6818
-    },
-    {
-      "counter": "Pantheon",
-      "target": "Galio",
-      "games": 13,
-      "wins": 11,
-      "eb_wr": 0.68
-    },
-    {
-      "counter": "Caitlyn",
-      "target": "Ryze",
-      "games": 13,
-      "wins": 11,
-      "eb_wr": 0.68
-    },
-    {
-      "counter": "Neeko",
-      "target": "Trundle",
-      "games": 13,
-      "wins": 11,
-      "eb_wr": 0.68
-    },
-    {
-      "counter": "Varus",
-      "target": "Trundle",
-      "games": 13,
-      "wins": 11,
-      "eb_wr": 0.68
-    },
-    {
-      "counter": "Gnar",
-      "target": "Rell",
-      "games": 16,
-      "wins": 13,
-      "eb_wr": 0.6786
-    },
-    {
-      "counter": "Maokai",
-      "target": "Azir",
-      "games": 22,
-      "wins": 17,
-      "eb_wr": 0.6765
-    },
-    {
-      "counter": "Sejuani",
+      "counter": "Sivir",
       "target": "Ahri",
-      "games": 22,
-      "wins": 17,
-      "eb_wr": 0.6765
+      "games": 12,
+      "wins": 11,
+      "eb_wr": 0.6564
+    },
+    {
+      "counter": "Ryze",
+      "target": "Nautilus",
+      "games": 30,
+      "wins": 23,
+      "eb_wr": 0.6533
     },
     {
       "counter": "Orianna",
       "target": "Gwen",
       "games": 22,
       "wins": 17,
-      "eb_wr": 0.6765
-    },
-    {
-      "counter": "Sivir",
-      "target": "Nautilus",
-      "games": 28,
-      "wins": 21,
-      "eb_wr": 0.675
-    },
-    {
-      "counter": "Poppy",
-      "target": "Ahri",
-      "games": 27,
-      "wins": 20,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Alistar",
-      "target": "Galio",
-      "games": 24,
-      "wins": 18,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Renekton",
-      "target": "Wukong",
-      "games": 21,
-      "wins": 16,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Maokai",
-      "target": "Rell",
-      "games": 18,
-      "wins": 14,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Camille",
-      "target": "Ambessa",
-      "games": 18,
-      "wins": 14,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Poppy",
-      "target": "Jhin",
-      "games": 15,
-      "wins": 12,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Nami",
-      "target": "Sion",
-      "games": 15,
-      "wins": 12,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Yunara",
-      "target": "Ambessa",
-      "games": 15,
-      "wins": 12,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Rakan",
-      "target": "Zeri",
-      "games": 12,
-      "wins": 10,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Ezreal",
-      "target": "Yunara",
-      "games": 12,
-      "wins": 10,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Sivir",
-      "target": "Viktor",
-      "games": 9,
-      "wins": 8,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Aatrox",
-      "target": "Annie",
-      "games": 9,
-      "wins": 8,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Kalista",
-      "target": "Aurora",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Camille",
-      "target": "Wukong",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Gnar",
-      "target": "Camille",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Poppy",
-      "target": "Bard",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Aurora",
-      "target": "Mel",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Poppy",
-      "target": "Aatrox",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Rakan",
-      "target": "Karma",
-      "games": 6,
-      "wins": 6,
-      "eb_wr": 0.6667
-    },
-    {
-      "counter": "Rell",
-      "target": "Jayce",
-      "games": 35,
-      "wins": 25,
-      "eb_wr": 0.6596
-    },
-    {
-      "counter": "Jax",
-      "target": "Corki",
-      "games": 23,
-      "wins": 17,
-      "eb_wr": 0.6571
-    },
-    {
-      "counter": "Yone",
-      "target": "Ahri",
-      "games": 23,
-      "wins": 17,
-      "eb_wr": 0.6571
-    },
-    {
-      "counter": "Rell",
-      "target": "Skarner",
-      "games": 23,
-      "wins": 17,
-      "eb_wr": 0.6571
-    },
-    {
-      "counter": "Jarvan IV",
-      "target": "Lucian",
-      "games": 23,
-      "wins": 17,
-      "eb_wr": 0.6571
-    },
-    {
-      "counter": "Skarner",
-      "target": "Jayce",
-      "games": 20,
-      "wins": 15,
-      "eb_wr": 0.6562
+      "eb_wr": 0.6523
     },
     {
       "counter": "Ambessa",
       "target": "Skarner",
       "games": 20,
       "wins": 15,
-      "eb_wr": 0.6562
+      "eb_wr": 0.6509
     },
     {
-      "counter": "Jax",
-      "target": "Gwen",
-      "games": 20,
-      "wins": 15,
-      "eb_wr": 0.6562
-    },
-    {
-      "counter": "Neeko",
-      "target": "Lucian",
-      "games": 17,
-      "wins": 13,
-      "eb_wr": 0.6552
-    },
-    {
-      "counter": "Azir",
-      "target": "Akali",
-      "games": 14,
-      "wins": 11,
-      "eb_wr": 0.6538
-    },
-    {
-      "counter": "Nocturne",
-      "target": "Jhin",
-      "games": 14,
-      "wins": 11,
-      "eb_wr": 0.6538
-    },
-    {
-      "counter": "Aurora",
-      "target": "Nami",
-      "games": 14,
-      "wins": 11,
-      "eb_wr": 0.6538
-    },
-    {
-      "counter": "Aurora",
+      "counter": "Lucian",
       "target": "Nocturne",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
+      "games": 8,
+      "wins": 8,
+      "eb_wr": 0.6504
     },
     {
-      "counter": "Lillia",
-      "target": "Ezreal",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Rakan",
-      "target": "Akali",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Xayah",
-      "target": "Rakan",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Trundle",
+      "counter": "Sivir",
       "target": "Nautilus",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Jarvan IV",
-      "target": "Gwen",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Seraphine",
-      "target": "Jarvan IV",
-      "games": 11,
-      "wins": 9,
-      "eb_wr": 0.6522
-    },
-    {
-      "counter": "Xayah",
-      "target": "Kai'Sa",
-      "games": 31,
-      "wins": 22,
-      "eb_wr": 0.6512
-    },
-    {
-      "counter": "Alistar",
-      "target": "Viktor",
-      "games": 31,
-      "wins": 22,
-      "eb_wr": 0.6512
-    },
-    {
-      "counter": "Orianna",
-      "target": "Ryze",
-      "games": 31,
-      "wins": 22,
-      "eb_wr": 0.6512
-    },
-    {
-      "counter": "Sejuani",
-      "target": "Wukong",
       "games": 28,
-      "wins": 20,
-      "eb_wr": 0.65
+      "wins": 21,
+      "eb_wr": 0.6499
     },
     {
-      "counter": "Xin Zhao",
-      "target": "Tristana",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
+      "counter": "Varus",
+      "target": "Trundle",
+      "games": 13,
+      "wins": 11,
+      "eb_wr": 0.6489
     },
     {
-      "counter": "Vi",
-      "target": "Zeri",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Naafiri",
-      "target": "K'Sante",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Ziggs",
-      "target": "Jayce",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Nautilus",
-      "target": "Zeri",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Senna",
-      "target": "Sion",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Nocturne",
-      "target": "Karma",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Yunara",
-      "target": "Jayce",
-      "games": 8,
-      "wins": 7,
-      "eb_wr": 0.65
-    },
-    {
-      "counter": "Kalista",
-      "target": "Varus",
-      "games": 25,
-      "wins": 18,
-      "eb_wr": 0.6486
-    },
-    {
-      "counter": "Maokai",
-      "target": "Corki",
-      "games": 22,
-      "wins": 16,
-      "eb_wr": 0.6471
-    },
-    {
-      "counter": "Ashe",
-      "target": "Ryze",
-      "games": 19,
-      "wins": 14,
-      "eb_wr": 0.6452
-    },
-    {
-      "counter": "Gnar",
-      "target": "Ryze",
-      "games": 19,
-      "wins": 14,
-      "eb_wr": 0.6452
-    },
-    {
-      "counter": "Annie",
-      "target": "Gwen",
-      "games": 19,
-      "wins": 14,
-      "eb_wr": 0.6452
+      "counter": "Ezreal",
+      "target": "Yunara",
+      "games": 12,
+      "wins": 10,
+      "eb_wr": 0.6475
     },
     {
       "counter": "Rumble",
-      "target": "Ahri",
-      "games": 47,
-      "wins": 32,
-      "eb_wr": 0.6441
-    },
-    {
-      "counter": "Alistar",
-      "target": "Zeri",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6429
-    },
-    {
-      "counter": "Nocturne",
-      "target": "Ezreal",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6429
-    },
-    {
-      "counter": "Yone",
-      "target": "Lucian",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6429
-    },
-    {
-      "counter": "Jarvan IV",
       "target": "Trundle",
-      "games": 16,
-      "wins": 12,
-      "eb_wr": 0.6429
+      "games": 21,
+      "wins": 17,
+      "eb_wr": 0.6458
     },
     {
-      "counter": "Kai'Sa",
-      "target": "Ezreal",
-      "games": 55,
-      "wins": 37,
-      "eb_wr": 0.6418
+      "counter": "Annie",
+      "target": "Nautilus",
+      "games": 10,
+      "wins": 9,
+      "eb_wr": 0.6426
+    },
+    {
+      "counter": "Sion",
+      "target": "Aphelios",
+      "games": 10,
+      "wins": 9,
+      "eb_wr": 0.6409
+    },
+    {
+      "counter": "Sejuani",
+      "target": "Ahri",
+      "games": 22,
+      "wins": 17,
+      "eb_wr": 0.6395
+    },
+    {
+      "counter": "Rakan",
+      "target": "Karma",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6382
     },
     {
       "counter": "Rumble",
       "target": "Jhin",
       "games": 41,
       "wins": 28,
-      "eb_wr": 0.6415
+      "eb_wr": 0.6379
+    },
+    {
+      "counter": "Renekton",
+      "target": "Sylas",
+      "games": 8,
+      "wins": 8,
+      "eb_wr": 0.6376
+    },
+    {
+      "counter": "Nami",
+      "target": "Sion",
+      "games": 15,
+      "wins": 12,
+      "eb_wr": 0.6374
+    },
+    {
+      "counter": "Neeko",
+      "target": "Trundle",
+      "games": 13,
+      "wins": 11,
+      "eb_wr": 0.6373
+    },
+    {
+      "counter": "Maokai",
+      "target": "Azir",
+      "games": 22,
+      "wins": 17,
+      "eb_wr": 0.6367
+    },
+    {
+      "counter": "Gnar",
+      "target": "Rell",
+      "games": 16,
+      "wins": 13,
+      "eb_wr": 0.6363
+    },
+    {
+      "counter": "Yone",
+      "target": "Sejuani",
+      "games": 20,
+      "wins": 16,
+      "eb_wr": 0.6361
+    },
+    {
+      "counter": "Seraphine",
+      "target": "Jarvan IV",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.6355
+    },
+    {
+      "counter": "Varus",
+      "target": "Miss Fortune",
+      "games": 23,
+      "wins": 18,
+      "eb_wr": 0.6352
+    },
+    {
+      "counter": "Sejuani",
+      "target": "Wukong",
+      "games": 28,
+      "wins": 20,
+      "eb_wr": 0.6351
+    },
+    {
+      "counter": "Neeko",
+      "target": "Jayce",
+      "games": 20,
+      "wins": 16,
+      "eb_wr": 0.6348
+    },
+    {
+      "counter": "Kai'Sa",
+      "target": "Ezreal",
+      "games": 55,
+      "wins": 37,
+      "eb_wr": 0.6347
+    },
+    {
+      "counter": "Aurora",
+      "target": "Nami",
+      "games": 14,
+      "wins": 11,
+      "eb_wr": 0.6333
+    },
+    {
+      "counter": "Gnar",
+      "target": "Camille",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6332
+    },
+    {
+      "counter": "Yunara",
+      "target": "Ambessa",
+      "games": 15,
+      "wins": 12,
+      "eb_wr": 0.6321
     },
     {
       "counter": "Poppy",
-      "target": "Xin Zhao",
+      "target": "Ahri",
       "games": 27,
-      "wins": 19,
-      "eb_wr": 0.641
+      "wins": 20,
+      "eb_wr": 0.6313
+    },
+    {
+      "counter": "Rumble",
+      "target": "Ahri",
+      "games": 47,
+      "wins": 32,
+      "eb_wr": 0.6311
+    },
+    {
+      "counter": "Yone",
+      "target": "Ahri",
+      "games": 23,
+      "wins": 17,
+      "eb_wr": 0.6303
+    },
+    {
+      "counter": "Sivir",
+      "target": "Viktor",
+      "games": 9,
+      "wins": 8,
+      "eb_wr": 0.6298
+    },
+    {
+      "counter": "Orianna",
+      "target": "Ryze",
+      "games": 31,
+      "wins": 22,
+      "eb_wr": 0.6293
     },
     {
       "counter": "Wukong",
       "target": "Corki",
       "games": 38,
       "wins": 26,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Xayah",
-      "target": "Gnar",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Orianna",
-      "target": "Karma",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Naafiri",
-      "target": "Leona",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Sion",
-      "target": "Leona",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Xayah",
-      "target": "Annie",
-      "games": 13,
-      "wins": 10,
-      "eb_wr": 0.64
-    },
-    {
-      "counter": "Annie",
-      "target": "Corki",
-      "games": 24,
-      "wins": 17,
-      "eb_wr": 0.6389
-    },
-    {
-      "counter": "Taliyah",
-      "target": "Jayce",
-      "games": 32,
-      "wins": 22,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Rakan",
-      "target": "Nautilus",
-      "games": 32,
-      "wins": 22,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Lillia",
-      "target": "Sejuani",
-      "games": 21,
-      "wins": 15,
-      "eb_wr": 0.6364
+      "eb_wr": 0.6292
     },
     {
       "counter": "Gnar",
-      "target": "Vi",
-      "games": 21,
-      "wins": 15,
-      "eb_wr": 0.6364
+      "target": "Ryze",
+      "games": 19,
+      "wins": 14,
+      "eb_wr": 0.6292
     },
     {
-      "counter": "Kai'Sa",
-      "target": "Ahri",
-      "games": 21,
-      "wins": 15,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Wukong",
-      "target": "Lucian",
-      "games": 21,
-      "wins": 15,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Kalista",
-      "target": "Alistar",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Caitlyn",
-      "target": "K'Sante",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Sion",
-      "target": "Galio",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Akali",
-      "target": "Wukong",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Kalista",
-      "target": "Lucian",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Kai'Sa",
-      "target": "Karma",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Ahri",
-      "target": "Annie",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Alistar",
-      "target": "Aphelios",
-      "games": 10,
-      "wins": 8,
-      "eb_wr": 0.6364
-    },
-    {
-      "counter": "Renekton",
-      "target": "Bard",
-      "games": 18,
-      "wins": 13,
-      "eb_wr": 0.6333
-    },
-    {
-      "counter": "Xayah",
-      "target": "Ambessa",
-      "games": 18,
-      "wins": 13,
-      "eb_wr": 0.6333
-    },
-    {
-      "counter": "Gnar",
-      "target": "Corki",
-      "games": 26,
-      "wins": 18,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Jax",
-      "target": "Jarvan IV",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Lulu",
-      "target": "Akali",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Ashe",
-      "target": "Zyra",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Caitlyn",
-      "target": "Lucian",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Tristana",
-      "target": "Vi",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
+      "counter": "Rumble",
+      "target": "Nocturne",
+      "games": 35,
+      "wins": 23,
+      "eb_wr": 0.6286
     },
     {
       "counter": "Rell",
-      "target": "Lee Sin",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
+      "target": "Skarner",
+      "games": 23,
+      "wins": 17,
+      "eb_wr": 0.6283
     },
     {
       "counter": "Vi",
       "target": "Anivia",
       "games": 7,
       "wins": 6,
-      "eb_wr": 0.6316
+      "eb_wr": 0.6283
     },
     {
-      "counter": "Ziggs",
-      "target": "Sion",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
+      "counter": "Aatrox",
+      "target": "Annie",
+      "games": 9,
+      "wins": 8,
+      "eb_wr": 0.6274
     },
     {
-      "counter": "Rumble",
-      "target": "Elise",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Sivir",
-      "target": "Jax",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Yone",
-      "target": "Tristana",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Ornn",
-      "target": "Nami",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Tristana",
-      "target": "Viktor",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Nocturne",
-      "target": "Viego",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
+      "counter": "Alistar",
+      "target": "Galio",
+      "games": 24,
+      "wins": 18,
+      "eb_wr": 0.6273
     },
     {
       "counter": "Ahri",
-      "target": "Yorick",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Cassiopeia",
-      "target": "Rumble",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Kalista",
-      "target": "Jhin",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Gnar",
-      "target": "Yorick",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Nami",
-      "target": "Xayah",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Sejuani",
-      "target": "Milio",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Trundle",
-      "target": "Leona",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Senna",
-      "target": "Viktor",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Lee Sin",
       "target": "Annie",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.6256
     },
     {
-      "counter": "Kai'Sa",
-      "target": "Nami",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Annie",
-      "target": "Ashe",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Wukong",
-      "target": "Twisted Fate",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Jinx",
-      "target": "Aphelios",
-      "games": 7,
-      "wins": 6,
-      "eb_wr": 0.6316
-    },
-    {
-      "counter": "Maokai",
-      "target": "Aurora",
-      "games": 15,
+      "counter": "Pantheon",
+      "target": "Galio",
+      "games": 13,
       "wins": 11,
-      "eb_wr": 0.6296
+      "eb_wr": 0.6254
     },
     {
       "counter": "Renekton",
-      "target": "Jhin",
-      "games": 15,
-      "wins": 11,
-      "eb_wr": 0.6296
+      "target": "Wukong",
+      "games": 21,
+      "wins": 16,
+      "eb_wr": 0.625
     },
     {
-      "counter": "Senna",
+      "counter": "Ashe",
+      "target": "Ryze",
+      "games": 19,
+      "wins": 14,
+      "eb_wr": 0.6249
+    },
+    {
+      "counter": "Yunara",
+      "target": "Jayce",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6249
+    },
+    {
+      "counter": "Xayah",
+      "target": "Kai'Sa",
+      "games": 31,
+      "wins": 22,
+      "eb_wr": 0.6247
+    },
+    {
+      "counter": "Alistar",
+      "target": "Viktor",
+      "games": 31,
+      "wins": 22,
+      "eb_wr": 0.6242
+    },
+    {
+      "counter": "Rakan",
+      "target": "Zeri",
+      "games": 12,
+      "wins": 10,
+      "eb_wr": 0.6239
+    },
+    {
+      "counter": "Taliyah",
+      "target": "Jayce",
+      "games": 32,
+      "wins": 22,
+      "eb_wr": 0.6238
+    },
+    {
+      "counter": "Jarvan IV",
       "target": "Lucian",
+      "games": 23,
+      "wins": 17,
+      "eb_wr": 0.6235
+    },
+    {
+      "counter": "Kalista",
+      "target": "Varus",
+      "games": 25,
+      "wins": 18,
+      "eb_wr": 0.6234
+    },
+    {
+      "counter": "Caitlyn",
+      "target": "K'Sante",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.623
+    },
+    {
+      "counter": "Poppy",
+      "target": "Jhin",
       "games": 15,
+      "wins": 12,
+      "eb_wr": 0.6227
+    },
+    {
+      "counter": "Jax",
+      "target": "Corki",
+      "games": 23,
+      "wins": 17,
+      "eb_wr": 0.6226
+    },
+    {
+      "counter": "Maokai",
+      "target": "Rell",
+      "games": 18,
+      "wins": 14,
+      "eb_wr": 0.6219
+    },
+    {
+      "counter": "Viktor",
+      "target": "Jinx",
+      "games": 7,
+      "wins": 7,
+      "eb_wr": 0.6213
+    },
+    {
+      "counter": "Azir",
+      "target": "Akali",
+      "games": 14,
       "wins": 11,
-      "eb_wr": 0.6296
+      "eb_wr": 0.6211
+    },
+    {
+      "counter": "Nocturne",
+      "target": "Karma",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6211
+    },
+    {
+      "counter": "Gnar",
+      "target": "Vi",
+      "games": 21,
+      "wins": 15,
+      "eb_wr": 0.621
+    },
+    {
+      "counter": "Aurora",
+      "target": "Nocturne",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.621
+    },
+    {
+      "counter": "Poppy",
+      "target": "Bard",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6204
+    },
+    {
+      "counter": "Sylas",
+      "target": "Miss Fortune",
+      "games": 10,
+      "wins": 9,
+      "eb_wr": 0.6201
+    },
+    {
+      "counter": "Neeko",
+      "target": "Lucian",
+      "games": 17,
+      "wins": 13,
+      "eb_wr": 0.6198
+    },
+    {
+      "counter": "Rell",
+      "target": "Jayce",
+      "games": 35,
+      "wins": 25,
+      "eb_wr": 0.6194
+    },
+    {
+      "counter": "Ahri",
+      "target": "Zeri",
+      "games": 10,
+      "wins": 9,
+      "eb_wr": 0.6194
+    },
+    {
+      "counter": "Wukong",
+      "target": "Jarvan IV",
+      "games": 22,
+      "wins": 15,
+      "eb_wr": 0.6192
+    },
+    {
+      "counter": "Trundle",
+      "target": "Nautilus",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.619
+    },
+    {
+      "counter": "Naafiri",
+      "target": "K'Sante",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6189
+    },
+    {
+      "counter": "Aurora",
+      "target": "Mel",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6184
+    },
+    {
+      "counter": "Rakan",
+      "target": "Nautilus",
+      "games": 32,
+      "wins": 22,
+      "eb_wr": 0.618
     },
     {
       "counter": "Bard",
       "target": "Annie",
       "games": 15,
       "wins": 11,
-      "eb_wr": 0.6296
+      "eb_wr": 0.6177
     },
     {
-      "counter": "Poppy",
-      "target": "Varus",
-      "games": 23,
-      "wins": 16,
-      "eb_wr": 0.6286
+      "counter": "Wukong",
+      "target": "Rell",
+      "games": 46,
+      "wins": 30,
+      "eb_wr": 0.6171
+    },
+    {
+      "counter": "Nocturne",
+      "target": "Jhin",
+      "games": 14,
+      "wins": 11,
+      "eb_wr": 0.6167
+    },
+    {
+      "counter": "Sion",
+      "target": "Leona",
+      "games": 13,
+      "wins": 10,
+      "eb_wr": 0.6165
+    },
+    {
+      "counter": "Skarner",
+      "target": "Jayce",
+      "games": 20,
+      "wins": 15,
+      "eb_wr": 0.6162
     },
     {
       "counter": "Rakan",
       "target": "Gnar",
       "games": 23,
       "wins": 16,
-      "eb_wr": 0.6286
-    },
-    {
-      "counter": "Miss Fortune",
-      "target": "Braum",
-      "games": 23,
-      "wins": 16,
-      "eb_wr": 0.6286
-    },
-    {
-      "counter": "Kai'Sa",
-      "target": "Leona",
-      "games": 31,
-      "wins": 21,
-      "eb_wr": 0.6279
-    },
-    {
-      "counter": "Sion",
-      "target": "Pantheon",
-      "games": 31,
-      "wins": 21,
-      "eb_wr": 0.6279
+      "eb_wr": 0.6161
     },
     {
       "counter": "Taliyah",
-      "target": "Rell",
-      "games": 39,
-      "wins": 26,
-      "eb_wr": 0.6275
-    },
-    {
-      "counter": "Yone",
-      "target": "Vi",
-      "games": 28,
-      "wins": 19,
-      "eb_wr": 0.625
-    },
-    {
-      "counter": "Azir",
-      "target": "Leona",
-      "games": 20,
-      "wins": 14,
-      "eb_wr": 0.625
-    },
-    {
-      "counter": "Maokai",
       "target": "Xin Zhao",
-      "games": 20,
-      "wins": 14,
-      "eb_wr": 0.625
+      "games": 57,
+      "wins": 37,
+      "eb_wr": 0.6158
     },
     {
-      "counter": "Rell",
-      "target": "Trundle",
+      "counter": "Jax",
+      "target": "Gwen",
       "games": 20,
-      "wins": 14,
-      "eb_wr": 0.625
+      "wins": 15,
+      "eb_wr": 0.6158
+    },
+    {
+      "counter": "Alistar",
+      "target": "Aphelios",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.6152
+    },
+    {
+      "counter": "Jarvan IV",
+      "target": "Gwen",
+      "games": 11,
+      "wins": 9,
+      "eb_wr": 0.6149
+    },
+    {
+      "counter": "Viktor",
+      "target": "Ahri",
+      "games": 11,
+      "wins": 8,
+      "eb_wr": 0.6144
+    },
+    {
+      "counter": "Varus",
+      "target": "Yunara",
+      "games": 12,
+      "wins": 9,
+      "eb_wr": 0.6142
+    },
+    {
+      "counter": "Senna",
+      "target": "Sion",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6142
+    },
+    {
+      "counter": "Camille",
+      "target": "Wukong",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6123
     },
     {
       "counter": "Yunara",
       "target": "Kai'Sa",
       "games": 20,
       "wins": 14,
-      "eb_wr": 0.625
+      "eb_wr": 0.6122
     },
     {
-      "counter": "Nidalee",
-      "target": "Braum",
-      "games": 12,
+      "counter": "Gnar",
+      "target": "Jarvan IV",
+      "games": 14,
+      "wins": 10,
+      "eb_wr": 0.6121
+    },
+    {
+      "counter": "Akali",
+      "target": "K'Sante",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.6117
+    },
+    {
+      "counter": "Poppy",
+      "target": "Xin Zhao",
+      "games": 27,
+      "wins": 19,
+      "eb_wr": 0.611
+    },
+    {
+      "counter": "Gnar",
+      "target": "Corki",
+      "games": 26,
+      "wins": 18,
+      "eb_wr": 0.6108
+    },
+    {
+      "counter": "Ziggs",
+      "target": "Jayce",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6108
+    },
+    {
+      "counter": "Maokai",
+      "target": "Galio",
+      "games": 7,
+      "wins": 7,
+      "eb_wr": 0.6104
+    },
+    {
+      "counter": "Nautilus",
+      "target": "Zeri",
+      "games": 8,
+      "wins": 7,
+      "eb_wr": 0.6102
+    },
+    {
+      "counter": "Annie",
+      "target": "Ashe",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6093
+    },
+    {
+      "counter": "Neeko",
+      "target": "Rumble",
+      "games": 30,
+      "wins": 20,
+      "eb_wr": 0.6091
+    },
+    {
+      "counter": "Camille",
+      "target": "Ambessa",
+      "games": 18,
+      "wins": 14,
+      "eb_wr": 0.6091
+    },
+    {
+      "counter": "Poppy",
+      "target": "Aatrox",
+      "games": 6,
+      "wins": 6,
+      "eb_wr": 0.6082
+    },
+    {
+      "counter": "Nocturne",
+      "target": "Ezreal",
+      "games": 16,
+      "wins": 12,
+      "eb_wr": 0.6079
+    },
+    {
+      "counter": "Xayah",
+      "target": "Annie",
+      "games": 13,
+      "wins": 10,
+      "eb_wr": 0.6078
+    },
+    {
+      "counter": "Ashe",
+      "target": "Mel",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.6078
+    },
+    {
+      "counter": "Rakan",
+      "target": "Akali",
+      "games": 11,
       "wins": 9,
-      "eb_wr": 0.625
+      "eb_wr": 0.6077
     },
     {
       "counter": "Sion",
-      "target": "Smolder",
+      "target": "Galio",
+      "games": 10,
+      "wins": 8,
+      "eb_wr": 0.607
+    },
+    {
+      "counter": "Annie",
+      "target": "Corki",
+      "games": 24,
+      "wins": 17,
+      "eb_wr": 0.6064
+    },
+    {
+      "counter": "Wukong",
+      "target": "Lucian",
+      "games": 21,
+      "wins": 15,
+      "eb_wr": 0.606
+    },
+    {
+      "counter": "Lulu",
+      "target": "Bard",
       "games": 12,
       "wins": 9,
-      "eb_wr": 0.625
+      "eb_wr": 0.606
+    },
+    {
+      "counter": "Lucian",
+      "target": "Vi",
+      "games": 21,
+      "wins": 14,
+      "eb_wr": 0.6059
+    },
+    {
+      "counter": "Ezreal",
+      "target": "Milio",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.6058
+    },
+    {
+      "counter": "Kai'Sa",
+      "target": "Nami",
+      "games": 7,
+      "wins": 6,
+      "eb_wr": 0.6058
+    },
+    {
+      "counter": "Lucian",
+      "target": "Seraphine",
+      "games": 6,
+      "wins": 5,
+      "eb_wr": 0.6058
+    },
+    {
+      "counter": "Taliyah",
+      "target": "Rell",
+      "games": 39,
+      "wins": 26,
+      "eb_wr": 0.6055
+    },
+    {
+      "counter": "Renekton",
+      "target": "Bard",
+      "games": 18,
+      "wins": 13,
+      "eb_wr": 0.6055
+    },
+    {
+      "counter": "Yunara",
+      "target": "Bard",
+      "games": 17,
+      "wins": 12,
+      "eb_wr": 0.6053
+    },
+    {
+      "counter": "Yone",
+      "target": "Lucian",
+      "games": 16,
+      "wins": 12,
+      "eb_wr": 0.6053
+    },
+    {
+      "counter": "Gnar",
+      "target": "Nami",
+      "games": 9,
+      "wins": 7,
+      "eb_wr": 0.6052
     }
   ],
   "team_priors": {
@@ -2850,21 +2822,21 @@
       "team_id": "106",
       "games": 29,
       "wins": 6,
-      "eb_wr": 0.2927,
-      "avg_gd15": -662.0,
-      "first_tower_rate": 0.4828,
-      "first_blood_rate": 0.4828,
-      "avg_voidgrubs": 2.79,
-      "avg_dragons": 2.31
+      "eb_wr": 0.3432,
+      "avg_gd15": -668.0,
+      "first_tower_rate": 0.4794,
+      "first_blood_rate": 0.4829,
+      "avg_voidgrubs": 2.76,
+      "avg_dragons": 2.32
     },
     "Maryville University": {
       "team_id": "20484",
       "games": 14,
       "wins": 9,
-      "eb_wr": 0.5769,
-      "avg_gd15": 655.0,
-      "first_tower_rate": 0.6429,
-      "first_blood_rate": 0.6429,
+      "eb_wr": 0.5763,
+      "avg_gd15": 650.0,
+      "first_tower_rate": 0.6421,
+      "first_blood_rate": 0.6427,
       "avg_voidgrubs": 1.5,
       "avg_dragons": 2.36
     },
@@ -2872,84 +2844,84 @@
       "team_id": "3389",
       "games": 62,
       "wins": 33,
-      "eb_wr": 0.527,
-      "avg_gd15": -93.0,
-      "first_tower_rate": 0.5968,
-      "first_blood_rate": 0.4355,
-      "avg_voidgrubs": 1.82,
-      "avg_dragons": 2.61
+      "eb_wr": 0.5171,
+      "avg_gd15": -138.0,
+      "first_tower_rate": 0.5955,
+      "first_blood_rate": 0.4336,
+      "avg_voidgrubs": 1.76,
+      "avg_dragons": 2.58
     },
     "FlyQuest": {
       "team_id": "340",
       "games": 113,
       "wins": 75,
-      "eb_wr": 0.648,
-      "avg_gd15": 316.0,
-      "first_tower_rate": 0.6372,
-      "first_blood_rate": 0.469,
-      "avg_voidgrubs": 1.9,
-      "avg_dragons": 2.56
+      "eb_wr": 0.613,
+      "avg_gd15": 253.0,
+      "first_tower_rate": 0.6006,
+      "first_blood_rate": 0.4506,
+      "avg_voidgrubs": 1.81,
+      "avg_dragons": 2.49
     },
     "DN FREECS": {
       "team_id": "3483",
       "games": 88,
       "wins": 21,
-      "eb_wr": 0.27,
-      "avg_gd15": -154.0,
-      "first_tower_rate": 0.4205,
-      "first_blood_rate": 0.4773,
-      "avg_voidgrubs": 2.02,
-      "avg_dragons": 1.66
+      "eb_wr": 0.2949,
+      "avg_gd15": -140.0,
+      "first_tower_rate": 0.4283,
+      "first_blood_rate": 0.4795,
+      "avg_voidgrubs": 1.96,
+      "avg_dragons": 1.68
     },
     "SK Gaming": {
       "team_id": "353",
       "games": 66,
       "wins": 17,
-      "eb_wr": 0.2949,
-      "avg_gd15": -849.0,
-      "first_tower_rate": 0.3788,
-      "first_blood_rate": 0.4697,
-      "avg_voidgrubs": 1.94,
-      "avg_dragons": 1.79
+      "eb_wr": 0.3206,
+      "avg_gd15": -804.0,
+      "first_tower_rate": 0.3919,
+      "first_blood_rate": 0.4816,
+      "avg_voidgrubs": 1.85,
+      "avg_dragons": 1.81
     },
     "BNK FearX": {
       "team_id": "4035",
       "games": 102,
       "wins": 44,
-      "eb_wr": 0.4386,
-      "avg_gd15": -264.0,
-      "first_tower_rate": 0.4804,
+      "eb_wr": 0.452,
+      "avg_gd15": -235.0,
+      "first_tower_rate": 0.4777,
       "first_blood_rate": 0.5294,
-      "avg_voidgrubs": 2.25,
-      "avg_dragons": 2.21
+      "avg_voidgrubs": 2.21,
+      "avg_dragons": 2.23
     },
     "Hanwha Life Esports": {
       "team_id": "406",
       "games": 113,
       "wins": 71,
-      "eb_wr": 0.616,
-      "avg_gd15": 354.0,
-      "first_tower_rate": 0.6903,
-      "first_blood_rate": 0.4956,
-      "avg_voidgrubs": 2.21,
-      "avg_dragons": 2.45
+      "eb_wr": 0.6045,
+      "avg_gd15": 345.0,
+      "first_tower_rate": 0.6868,
+      "first_blood_rate": 0.4949,
+      "avg_voidgrubs": 2.15,
+      "avg_dragons": 2.46
     },
     "KT Rolster": {
       "team_id": "407",
       "games": 109,
       "wins": 53,
-      "eb_wr": 0.4876,
-      "avg_gd15": -270.0,
-      "first_tower_rate": 0.4771,
-      "first_blood_rate": 0.4679,
-      "avg_voidgrubs": 2.08,
-      "avg_dragons": 2.54
+      "eb_wr": 0.4852,
+      "avg_gd15": -263.0,
+      "first_tower_rate": 0.4757,
+      "first_blood_rate": 0.4721,
+      "avg_voidgrubs": 2.03,
+      "avg_dragons": 2.53
     },
     "Zeu5 Esports": {
       "team_id": "46113",
       "games": 4,
       "wins": 1,
-      "eb_wr": 0.4375,
+      "eb_wr": 0.4379,
       "avg_gd15": -3968.0,
       "first_tower_rate": 0.0,
       "first_blood_rate": 0.25,
@@ -2960,10 +2932,10 @@
       "team_id": "46230",
       "games": 6,
       "wins": 0,
-      "eb_wr": 0.3333,
-      "avg_gd15": -2578.0,
+      "eb_wr": 0.334,
+      "avg_gd15": -2580.0,
       "first_tower_rate": 0.0,
-      "first_blood_rate": 0.5,
+      "first_blood_rate": 0.5003,
       "avg_voidgrubs": 0.67,
       "avg_dragons": 1.33
     },
@@ -2971,175 +2943,175 @@
       "team_id": "47351",
       "games": 142,
       "wins": 90,
-      "eb_wr": 0.6234,
-      "avg_gd15": 629.0,
-      "first_tower_rate": 0.5282,
-      "first_blood_rate": 0.5634,
-      "avg_voidgrubs": 1.64,
-      "avg_dragons": 2.73
+      "eb_wr": 0.6082,
+      "avg_gd15": 636.0,
+      "first_tower_rate": 0.5351,
+      "first_blood_rate": 0.5641,
+      "avg_voidgrubs": 1.54,
+      "avg_dragons": 2.74
     },
     "Team Liquid Alienware": {
       "team_id": "47363",
       "games": 113,
       "wins": 64,
-      "eb_wr": 0.56,
-      "avg_gd15": 325.0,
-      "first_tower_rate": 0.6903,
-      "first_blood_rate": 0.5575,
-      "avg_voidgrubs": 2.0,
-      "avg_dragons": 2.42
+      "eb_wr": 0.5635,
+      "avg_gd15": 310.0,
+      "first_tower_rate": 0.688,
+      "first_blood_rate": 0.5509,
+      "avg_voidgrubs": 1.84,
+      "avg_dragons": 2.41
     },
     "Team Vitality": {
       "team_id": "47370",
       "games": 98,
       "wins": 50,
-      "eb_wr": 0.5091,
-      "avg_gd15": 159.0,
-      "first_tower_rate": 0.5918,
-      "first_blood_rate": 0.5408,
-      "avg_voidgrubs": 2.04,
-      "avg_dragons": 2.29
+      "eb_wr": 0.5187,
+      "avg_gd15": 256.0,
+      "first_tower_rate": 0.6037,
+      "first_blood_rate": 0.5419,
+      "avg_voidgrubs": 1.96,
+      "avg_dragons": 2.32
     },
     "Fnatic": {
       "team_id": "47376",
       "games": 116,
       "wins": 65,
-      "eb_wr": 0.5547,
-      "avg_gd15": -106.0,
-      "first_tower_rate": 0.4483,
-      "first_blood_rate": 0.5776,
-      "avg_voidgrubs": 1.66,
-      "avg_dragons": 2.44
+      "eb_wr": 0.5303,
+      "avg_gd15": -261.0,
+      "first_tower_rate": 0.4279,
+      "first_blood_rate": 0.5825,
+      "avg_voidgrubs": 1.51,
+      "avg_dragons": 2.42
     },
     "G2 Esports": {
       "team_id": "47380",
       "games": 117,
       "wins": 81,
-      "eb_wr": 0.6744,
-      "avg_gd15": 1184.0,
-      "first_tower_rate": 0.6838,
-      "first_blood_rate": 0.4872,
-      "avg_voidgrubs": 1.95,
-      "avg_dragons": 2.62
+      "eb_wr": 0.6679,
+      "avg_gd15": 1206.0,
+      "first_tower_rate": 0.6892,
+      "first_blood_rate": 0.4809,
+      "avg_voidgrubs": 1.85,
+      "avg_dragons": 2.61
     },
     "FURIA": {
       "team_id": "47389",
       "games": 54,
       "wins": 30,
-      "eb_wr": 0.5455,
-      "avg_gd15": 400.0,
-      "first_tower_rate": 0.6481,
-      "first_blood_rate": 0.5185,
-      "avg_voidgrubs": 2.69,
-      "avg_dragons": 2.28
+      "eb_wr": 0.5346,
+      "avg_gd15": 393.0,
+      "first_tower_rate": 0.6384,
+      "first_blood_rate": 0.5167,
+      "avg_voidgrubs": 2.64,
+      "avg_dragons": 2.27
     },
     "Team Heretics": {
       "team_id": "47435",
       "games": 86,
       "wins": 28,
-      "eb_wr": 0.3469,
-      "avg_gd15": -719.0,
-      "first_tower_rate": 0.3953,
-      "first_blood_rate": 0.4767,
-      "avg_voidgrubs": 2.06,
-      "avg_dragons": 2.01
+      "eb_wr": 0.3458,
+      "avg_gd15": -704.0,
+      "first_tower_rate": 0.393,
+      "first_blood_rate": 0.4868,
+      "avg_voidgrubs": 1.97,
+      "avg_dragons": 1.98
     },
     "T1": {
       "team_id": "47494",
       "games": 108,
       "wins": 69,
-      "eb_wr": 0.625,
-      "avg_gd15": 466.0,
-      "first_tower_rate": 0.5926,
-      "first_blood_rate": 0.5741,
-      "avg_voidgrubs": 1.81,
+      "eb_wr": 0.6118,
+      "avg_gd15": 446.0,
+      "first_tower_rate": 0.5945,
+      "first_blood_rate": 0.5649,
+      "avg_voidgrubs": 1.76,
       "avg_dragons": 2.27
     },
     "100 Thieves": {
       "team_id": "47497",
       "games": 69,
       "wins": 40,
-      "eb_wr": 0.5679,
-      "avg_gd15": -230.0,
-      "first_tower_rate": 0.5362,
-      "first_blood_rate": 0.4638,
-      "avg_voidgrubs": 1.78,
-      "avg_dragons": 2.55
+      "eb_wr": 0.5601,
+      "avg_gd15": -265.0,
+      "first_tower_rate": 0.5275,
+      "first_blood_rate": 0.4516,
+      "avg_voidgrubs": 1.72,
+      "avg_dragons": 2.58
     },
     "Dignitas": {
       "team_id": "47499",
       "games": 66,
       "wins": 16,
-      "eb_wr": 0.2821,
-      "avg_gd15": -867.0,
-      "first_tower_rate": 0.3182,
-      "first_blood_rate": 0.3636,
-      "avg_voidgrubs": 1.73,
-      "avg_dragons": 1.7
+      "eb_wr": 0.2963,
+      "avg_gd15": -1011.0,
+      "first_tower_rate": 0.2973,
+      "first_blood_rate": 0.3747,
+      "avg_voidgrubs": 1.59,
+      "avg_dragons": 1.66
     },
     "Gen.G Esports": {
       "team_id": "47558",
       "games": 115,
       "wins": 86,
-      "eb_wr": 0.7244,
-      "avg_gd15": 589.0,
-      "first_tower_rate": 0.6348,
-      "first_blood_rate": 0.4957,
-      "avg_voidgrubs": 2.48,
+      "eb_wr": 0.7091,
+      "avg_gd15": 594.0,
+      "first_tower_rate": 0.6239,
+      "first_blood_rate": 0.4972,
+      "avg_voidgrubs": 2.4,
       "avg_dragons": 2.61
     },
     "Movistar KOI": {
       "team_id": "47619",
       "games": 131,
       "wins": 75,
-      "eb_wr": 0.5664,
-      "avg_gd15": 37.0,
-      "first_tower_rate": 0.5344,
-      "first_blood_rate": 0.4733,
-      "avg_voidgrubs": 2.11,
-      "avg_dragons": 2.53
+      "eb_wr": 0.5603,
+      "avg_gd15": -51.0,
+      "first_tower_rate": 0.5271,
+      "first_blood_rate": 0.4507,
+      "avg_voidgrubs": 2.03,
+      "avg_dragons": 2.54
     },
-    "LEVIAT\u00c1N": {
+    "LEVIATÁN": {
       "team_id": "47757",
       "games": 39,
       "wins": 15,
-      "eb_wr": 0.4118,
-      "avg_gd15": -688.0,
-      "first_tower_rate": 0.3846,
-      "first_blood_rate": 0.5641,
-      "avg_voidgrubs": 2.26,
-      "avg_dragons": 1.51
+      "eb_wr": 0.4256,
+      "avg_gd15": -628.0,
+      "first_tower_rate": 0.382,
+      "first_blood_rate": 0.5614,
+      "avg_voidgrubs": 2.2,
+      "avg_dragons": 1.52
     },
     "LOUD": {
       "team_id": "47960",
       "games": 57,
       "wins": 30,
-      "eb_wr": 0.5217,
-      "avg_gd15": 218.0,
-      "first_tower_rate": 0.6842,
-      "first_blood_rate": 0.4386,
-      "avg_voidgrubs": 2.25,
-      "avg_dragons": 2.35
+      "eb_wr": 0.5225,
+      "avg_gd15": 236.0,
+      "first_tower_rate": 0.6885,
+      "first_blood_rate": 0.4329,
+      "avg_voidgrubs": 2.18,
+      "avg_dragons": 2.37
     },
     "DRX": {
       "team_id": "47961",
       "games": 95,
       "wins": 38,
-      "eb_wr": 0.4112,
-      "avg_gd15": -533.0,
-      "first_tower_rate": 0.4211,
-      "first_blood_rate": 0.4842,
-      "avg_voidgrubs": 2.0,
-      "avg_dragons": 2.04
+      "eb_wr": 0.4203,
+      "avg_gd15": -516.0,
+      "first_tower_rate": 0.4213,
+      "first_blood_rate": 0.4932,
+      "avg_voidgrubs": 1.97,
+      "avg_dragons": 2.06
     },
     "Karmine Corp Blue": {
       "team_id": "48007",
       "games": 11,
       "wins": 2,
-      "eb_wr": 0.3478,
-      "avg_gd15": -2043.0,
-      "first_tower_rate": 0.3636,
-      "first_blood_rate": 0.5455,
+      "eb_wr": 0.3737,
+      "avg_gd15": -2045.0,
+      "first_tower_rate": 0.3649,
+      "first_blood_rate": 0.5451,
       "avg_voidgrubs": 1.91,
       "avg_dragons": 1.82
     },
@@ -3147,188 +3119,1343 @@
       "team_id": "48070",
       "games": 30,
       "wins": 4,
-      "eb_wr": 0.2381,
-      "avg_gd15": -1024.0,
-      "first_tower_rate": 0.2333,
-      "first_blood_rate": 0.4333,
-      "avg_voidgrubs": 1.83,
-      "avg_dragons": 1.77
+      "eb_wr": 0.2928,
+      "avg_gd15": -1016.0,
+      "first_tower_rate": 0.2339,
+      "first_blood_rate": 0.4316,
+      "avg_voidgrubs": 1.82,
+      "avg_dragons": 1.78
     },
     "Vivo Keyd Stars": {
       "team_id": "48173",
       "games": 62,
       "wins": 34,
-      "eb_wr": 0.5405,
-      "avg_gd15": 197.0,
-      "first_tower_rate": 0.3387,
-      "first_blood_rate": 0.5161,
-      "avg_voidgrubs": 1.5,
+      "eb_wr": 0.5386,
+      "avg_gd15": 209.0,
+      "first_tower_rate": 0.3455,
+      "first_blood_rate": 0.5217,
+      "avg_voidgrubs": 1.49,
       "avg_dragons": 2.27
     },
     "Dplus KIA": {
       "team_id": "48179",
       "games": 129,
       "wins": 71,
-      "eb_wr": 0.5461,
-      "avg_gd15": 162.0,
-      "first_tower_rate": 0.4496,
-      "first_blood_rate": 0.4496,
-      "avg_voidgrubs": 1.93,
-      "avg_dragons": 2.37
+      "eb_wr": 0.5447,
+      "avg_gd15": 173.0,
+      "first_tower_rate": 0.455,
+      "first_blood_rate": 0.4546,
+      "avg_voidgrubs": 1.89,
+      "avg_dragons": 2.38
     },
     "Disguised": {
       "team_id": "52416",
       "games": 85,
       "wins": 32,
-      "eb_wr": 0.3918,
-      "avg_gd15": -91.0,
-      "first_tower_rate": 0.4824,
-      "first_blood_rate": 0.4353,
-      "avg_voidgrubs": 1.61,
-      "avg_dragons": 2.13
+      "eb_wr": 0.4286,
+      "avg_gd15": 11.0,
+      "first_tower_rate": 0.4849,
+      "first_blood_rate": 0.4464,
+      "avg_voidgrubs": 1.56,
+      "avg_dragons": 2.17
     },
     "RED Kalunga": {
       "team_id": "52573",
       "games": 63,
       "wins": 32,
-      "eb_wr": 0.5067,
-      "avg_gd15": 87.0,
-      "first_tower_rate": 0.4921,
-      "first_blood_rate": 0.619,
-      "avg_voidgrubs": 2.03,
-      "avg_dragons": 2.48
+      "eb_wr": 0.5068,
+      "avg_gd15": 90.0,
+      "first_tower_rate": 0.4898,
+      "first_blood_rate": 0.6308,
+      "avg_voidgrubs": 1.99,
+      "avg_dragons": 2.45
     },
     "Shifters": {
       "team_id": "52661",
       "games": 80,
       "wins": 28,
-      "eb_wr": 0.3696,
-      "avg_gd15": 58.0,
-      "first_tower_rate": 0.5625,
-      "first_blood_rate": 0.5625,
-      "avg_voidgrubs": 1.96,
-      "avg_dragons": 2.27
+      "eb_wr": 0.3732,
+      "avg_gd15": 74.0,
+      "first_tower_rate": 0.5741,
+      "first_blood_rate": 0.5666,
+      "avg_voidgrubs": 1.76,
+      "avg_dragons": 2.24
     },
     "NONGSHIM RED FORCE": {
       "team_id": "52747",
       "games": 115,
       "wins": 45,
-      "eb_wr": 0.4016,
-      "avg_gd15": -176.0,
-      "first_tower_rate": 0.513,
-      "first_blood_rate": 0.513,
-      "avg_voidgrubs": 2.49,
-      "avg_dragons": 1.59
+      "eb_wr": 0.3972,
+      "avg_gd15": -206.0,
+      "first_tower_rate": 0.5086,
+      "first_blood_rate": 0.5042,
+      "avg_voidgrubs": 2.39,
+      "avg_dragons": 1.54
     },
     "OKSavingsBank BRION": {
       "team_id": "52817",
       "games": 96,
       "wins": 37,
-      "eb_wr": 0.3981,
-      "avg_gd15": -399.0,
-      "first_tower_rate": 0.4375,
-      "first_blood_rate": 0.5312,
-      "avg_voidgrubs": 1.61,
-      "avg_dragons": 2.03
+      "eb_wr": 0.411,
+      "avg_gd15": -422.0,
+      "first_tower_rate": 0.433,
+      "first_blood_rate": 0.5261,
+      "avg_voidgrubs": 1.55,
+      "avg_dragons": 2.04
     },
     "Shopify Rebellion": {
       "team_id": "53073",
       "games": 93,
       "wins": 32,
-      "eb_wr": 0.3619,
-      "avg_gd15": -477.0,
-      "first_tower_rate": 0.3763,
-      "first_blood_rate": 0.4516,
-      "avg_voidgrubs": 1.85,
-      "avg_dragons": 2.09
+      "eb_wr": 0.3557,
+      "avg_gd15": -516.0,
+      "first_tower_rate": 0.3829,
+      "first_blood_rate": 0.4482,
+      "avg_voidgrubs": 1.82,
+      "avg_dragons": 2.1
     },
     "Karmine Corp": {
       "team_id": "53165",
       "games": 160,
       "wins": 103,
-      "eb_wr": 0.6337,
-      "avg_gd15": 270.0,
-      "first_tower_rate": 0.55,
-      "first_blood_rate": 0.4875,
-      "avg_voidgrubs": 1.72,
+      "eb_wr": 0.6274,
+      "avg_gd15": 318.0,
+      "first_tower_rate": 0.5354,
+      "first_blood_rate": 0.5021,
+      "avg_voidgrubs": 1.56,
       "avg_dragons": 2.88
     },
     "GIANTX": {
       "team_id": "53168",
       "games": 104,
       "wins": 49,
-      "eb_wr": 0.4741,
-      "avg_gd15": -272.0,
-      "first_tower_rate": 0.3846,
-      "first_blood_rate": 0.5,
-      "avg_voidgrubs": 2.18,
-      "avg_dragons": 2.19
+      "eb_wr": 0.4763,
+      "avg_gd15": -321.0,
+      "first_tower_rate": 0.3708,
+      "first_blood_rate": 0.5012,
+      "avg_voidgrubs": 2.06,
+      "avg_dragons": 2.22
     },
     "LYON": {
       "team_id": "54198",
       "games": 94,
       "wins": 53,
-      "eb_wr": 0.5566,
-      "avg_gd15": 103.0,
-      "first_tower_rate": 0.4787,
-      "first_blood_rate": 0.6064,
-      "avg_voidgrubs": 1.68,
-      "avg_dragons": 2.52
+      "eb_wr": 0.5818,
+      "avg_gd15": 161.0,
+      "first_tower_rate": 0.4954,
+      "first_blood_rate": 0.605,
+      "avg_voidgrubs": 1.7,
+      "avg_dragons": 2.55
     },
     "Isurus": {
       "team_id": "54284",
       "games": 50,
       "wins": 23,
-      "eb_wr": 0.4677,
-      "avg_gd15": -41.0,
-      "first_tower_rate": 0.44,
-      "first_blood_rate": 0.48,
-      "avg_voidgrubs": 1.76,
-      "avg_dragons": 2.2
+      "eb_wr": 0.4715,
+      "avg_gd15": -53.0,
+      "first_tower_rate": 0.441,
+      "first_blood_rate": 0.4764,
+      "avg_voidgrubs": 1.71,
+      "avg_dragons": 2.21
     },
     "Los Ratones": {
       "team_id": "54398",
       "games": 11,
       "wins": 5,
-      "eb_wr": 0.4783,
-      "avg_gd15": -946.0,
-      "first_tower_rate": 0.4545,
-      "first_blood_rate": 0.3636,
-      "avg_voidgrubs": 0.64,
-      "avg_dragons": 2.36
+      "eb_wr": 0.4826,
+      "avg_gd15": -938.0,
+      "first_tower_rate": 0.4569,
+      "first_blood_rate": 0.3633,
+      "avg_voidgrubs": 0.63,
+      "avg_dragons": 2.37
     },
     "Natus Vincere": {
       "team_id": "55749",
       "games": 47,
       "wins": 19,
-      "eb_wr": 0.4237,
-      "avg_gd15": 82.0,
-      "first_tower_rate": 0.5957,
-      "first_blood_rate": 0.383,
-      "avg_voidgrubs": 1.85,
-      "avg_dragons": 2.4
+      "eb_wr": 0.438,
+      "avg_gd15": 101.0,
+      "first_tower_rate": 0.5988,
+      "first_blood_rate": 0.3849,
+      "avg_voidgrubs": 1.89,
+      "avg_dragons": 2.42
     },
     "Sentinels": {
       "team_id": "56389",
       "games": 43,
       "wins": 18,
-      "eb_wr": 0.4364,
-      "avg_gd15": -409.0,
-      "first_tower_rate": 0.5116,
-      "first_blood_rate": 0.4419,
-      "avg_voidgrubs": 1.56,
-      "avg_dragons": 2.56
+      "eb_wr": 0.4355,
+      "avg_gd15": -407.0,
+      "first_tower_rate": 0.5076,
+      "first_blood_rate": 0.4348,
+      "avg_voidgrubs": 1.53,
+      "avg_dragons": 2.55
     },
     "Cupid Esports": {
       "team_id": "57774",
       "games": 9,
       "wins": 3,
-      "eb_wr": 0.4286,
-      "avg_gd15": 808.0,
-      "first_tower_rate": 0.5556,
-      "first_blood_rate": 0.5556,
+      "eb_wr": 0.4284,
+      "avg_gd15": 806.0,
+      "first_tower_rate": 0.5547,
+      "first_blood_rate": 0.5553,
       "avg_voidgrubs": 2.0,
       "avg_dragons": 2.0
+    }
+  },
+  "spatial_jungle_heatmaps": {
+    "coordinate_bounds": {
+      "max_x": 14870.0,
+      "max_y": 14980.0,
+      "window_sec": [
+        75,
+        600
+      ]
+    },
+    "total_samples": 3560,
+    "pro_baseline": {
+      "samples": 3560,
+      "topside_grubs_pct": 42.6,
+      "botside_drake_pct": 57.4,
+      "river_contest_pct": 70.7,
+      "invade_pct": 2.7,
+      "hotspots": [
+        {
+          "x": 0.68,
+          "y": 0.675,
+          "w": 1.0,
+          "share_pct": 38.5
+        },
+        {
+          "x": 0.315,
+          "y": 0.33,
+          "w": 0.425,
+          "share_pct": 16.4
+        }
+      ]
+    },
+    "teams": {
+      "Karmine Corp": {
+        "samples": 164,
+        "topside_grubs_pct": 35.4,
+        "botside_drake_pct": 64.6,
+        "river_contest_pct": 77.4,
+        "invade_pct": 1.8,
+        "hotspots": [
+          {
+            "x": 0.683,
+            "y": 0.671,
+            "w": 1.0,
+            "share_pct": 47.6
+          },
+          {
+            "x": 0.318,
+            "y": 0.343,
+            "w": 0.295,
+            "share_pct": 14.0
+          }
+        ]
+      },
+      "Cloud9 Kia": {
+        "samples": 148,
+        "topside_grubs_pct": 32.4,
+        "botside_drake_pct": 67.6,
+        "river_contest_pct": 73.6,
+        "invade_pct": 0.7,
+        "hotspots": [
+          {
+            "x": 0.68,
+            "y": 0.669,
+            "w": 1.0,
+            "share_pct": 47.3
+          },
+          {
+            "x": 0.315,
+            "y": 0.338,
+            "w": 0.257,
+            "share_pct": 12.2
+          }
+        ]
+      },
+      "Movistar KOI": {
+        "samples": 147,
+        "topside_grubs_pct": 44.9,
+        "botside_drake_pct": 55.1,
+        "river_contest_pct": 64.6,
+        "invade_pct": 0.7,
+        "hotspots": [
+          {
+            "x": 0.676,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 34.7
+          },
+          {
+            "x": 0.313,
+            "y": 0.332,
+            "w": 0.471,
+            "share_pct": 16.3
+          }
+        ]
+      },
+      "Dplus KIA": {
+        "samples": 141,
+        "topside_grubs_pct": 40.4,
+        "botside_drake_pct": 59.6,
+        "river_contest_pct": 73.0,
+        "invade_pct": 0.7,
+        "hotspots": [
+          {
+            "x": 0.672,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 41.1
+          },
+          {
+            "x": 0.313,
+            "y": 0.339,
+            "w": 0.448,
+            "share_pct": 18.4
+          }
+        ]
+      },
+      "Hanwha Life Esports": {
+        "samples": 132,
+        "topside_grubs_pct": 53.0,
+        "botside_drake_pct": 47.0,
+        "river_contest_pct": 72.7,
+        "invade_pct": 2.3,
+        "hotspots": [
+          {
+            "x": 0.681,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 31.8
+          },
+          {
+            "x": 0.314,
+            "y": 0.329,
+            "w": 0.833,
+            "share_pct": 26.5
+          }
+        ]
+      },
+      "Fnatic": {
+        "samples": 129,
+        "topside_grubs_pct": 42.6,
+        "botside_drake_pct": 57.4,
+        "river_contest_pct": 59.7,
+        "invade_pct": 6.2,
+        "hotspots": [
+          {
+            "x": 0.687,
+            "y": 0.673,
+            "w": 1.0,
+            "share_pct": 32.6
+          },
+          {
+            "x": 0.321,
+            "y": 0.326,
+            "w": 0.357,
+            "share_pct": 11.6
+          },
+          {
+            "x": 0.457,
+            "y": 0.206,
+            "w": 0.19,
+            "share_pct": 6.2
+          }
+        ]
+      },
+      "Gen.G Esports": {
+        "samples": 128,
+        "topside_grubs_pct": 46.1,
+        "botside_drake_pct": 53.9,
+        "river_contest_pct": 74.2,
+        "invade_pct": 5.5,
+        "hotspots": [
+          {
+            "x": 0.679,
+            "y": 0.672,
+            "w": 1.0,
+            "share_pct": 38.3
+          },
+          {
+            "x": 0.318,
+            "y": 0.325,
+            "w": 0.551,
+            "share_pct": 21.1
+          }
+        ]
+      },
+      "G2 Esports": {
+        "samples": 126,
+        "topside_grubs_pct": 42.1,
+        "botside_drake_pct": 57.9,
+        "river_contest_pct": 70.6,
+        "invade_pct": 3.2,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 37.3
+          },
+          {
+            "x": 0.324,
+            "y": 0.331,
+            "w": 0.404,
+            "share_pct": 15.1
+          }
+        ]
+      },
+      "Team Liquid Alienware": {
+        "samples": 118,
+        "topside_grubs_pct": 44.1,
+        "botside_drake_pct": 55.9,
+        "river_contest_pct": 75.4,
+        "invade_pct": 0.8,
+        "hotspots": [
+          {
+            "x": 0.675,
+            "y": 0.683,
+            "w": 1.0,
+            "share_pct": 38.1
+          },
+          {
+            "x": 0.314,
+            "y": 0.323,
+            "w": 0.489,
+            "share_pct": 18.6
+          }
+        ]
+      },
+      "GIANTX": {
+        "samples": 116,
+        "topside_grubs_pct": 43.1,
+        "botside_drake_pct": 56.9,
+        "river_contest_pct": 70.7,
+        "invade_pct": 4.3,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 37.9
+          },
+          {
+            "x": 0.315,
+            "y": 0.326,
+            "w": 0.364,
+            "share_pct": 13.8
+          }
+        ]
+      },
+      "FlyQuest": {
+        "samples": 111,
+        "topside_grubs_pct": 34.2,
+        "botside_drake_pct": 65.8,
+        "river_contest_pct": 65.8,
+        "invade_pct": 2.7,
+        "hotspots": [
+          {
+            "x": 0.683,
+            "y": 0.672,
+            "w": 1.0,
+            "share_pct": 45.0
+          },
+          {
+            "x": 0.307,
+            "y": 0.324,
+            "w": 0.22,
+            "share_pct": 9.9
+          }
+        ]
+      },
+      "NONGSHIM RED FORCE": {
+        "samples": 110,
+        "topside_grubs_pct": 60.0,
+        "botside_drake_pct": 40.0,
+        "river_contest_pct": 65.5,
+        "invade_pct": 2.7,
+        "hotspots": [
+          {
+            "x": 0.318,
+            "y": 0.333,
+            "w": 1.0,
+            "share_pct": 30.9
+          },
+          {
+            "x": 0.688,
+            "y": 0.688,
+            "w": 0.618,
+            "share_pct": 19.1
+          },
+          {
+            "x": 0.437,
+            "y": 0.679,
+            "w": 0.206,
+            "share_pct": 6.4
+          },
+          {
+            "x": 0.202,
+            "y": 0.447,
+            "w": 0.206,
+            "share_pct": 6.4
+          }
+        ]
+      },
+      "OKSavingsBank BRION": {
+        "samples": 108,
+        "topside_grubs_pct": 39.8,
+        "botside_drake_pct": 60.2,
+        "river_contest_pct": 69.4,
+        "invade_pct": 0.9,
+        "hotspots": [
+          {
+            "x": 0.679,
+            "y": 0.673,
+            "w": 1.0,
+            "share_pct": 42.6
+          },
+          {
+            "x": 0.32,
+            "y": 0.339,
+            "w": 0.239,
+            "share_pct": 10.2
+          }
+        ]
+      },
+      "KT Rolster": {
+        "samples": 108,
+        "topside_grubs_pct": 35.2,
+        "botside_drake_pct": 64.8,
+        "river_contest_pct": 75.9,
+        "invade_pct": 2.8,
+        "hotspots": [
+          {
+            "x": 0.684,
+            "y": 0.673,
+            "w": 1.0,
+            "share_pct": 50.9
+          },
+          {
+            "x": 0.314,
+            "y": 0.342,
+            "w": 0.236,
+            "share_pct": 12.0
+          }
+        ]
+      },
+      "T1": {
+        "samples": 106,
+        "topside_grubs_pct": 39.6,
+        "botside_drake_pct": 60.4,
+        "river_contest_pct": 79.2,
+        "invade_pct": 2.8,
+        "hotspots": [
+          {
+            "x": 0.683,
+            "y": 0.669,
+            "w": 1.0,
+            "share_pct": 43.4
+          },
+          {
+            "x": 0.318,
+            "y": 0.328,
+            "w": 0.478,
+            "share_pct": 20.8
+          }
+        ]
+      },
+      "BNK FearX": {
+        "samples": 104,
+        "topside_grubs_pct": 39.4,
+        "botside_drake_pct": 60.6,
+        "river_contest_pct": 76.0,
+        "invade_pct": 3.8,
+        "hotspots": [
+          {
+            "x": 0.678,
+            "y": 0.677,
+            "w": 1.0,
+            "share_pct": 43.3
+          },
+          {
+            "x": 0.309,
+            "y": 0.321,
+            "w": 0.378,
+            "share_pct": 16.3
+          }
+        ]
+      },
+      "DRX": {
+        "samples": 103,
+        "topside_grubs_pct": 47.6,
+        "botside_drake_pct": 52.4,
+        "river_contest_pct": 65.0,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.681,
+            "y": 0.672,
+            "w": 1.0,
+            "share_pct": 29.1
+          },
+          {
+            "x": 0.307,
+            "y": 0.329,
+            "w": 0.6,
+            "share_pct": 17.5
+          },
+          {
+            "x": 0.443,
+            "y": 0.676,
+            "w": 0.2,
+            "share_pct": 5.8
+          },
+          {
+            "x": 0.201,
+            "y": 0.44,
+            "w": 0.2,
+            "share_pct": 5.8
+          }
+        ]
+      },
+      "Team Vitality": {
+        "samples": 101,
+        "topside_grubs_pct": 54.5,
+        "botside_drake_pct": 45.5,
+        "river_contest_pct": 71.3,
+        "invade_pct": 6.9,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 33.7
+          },
+          {
+            "x": 0.313,
+            "y": 0.322,
+            "w": 0.471,
+            "share_pct": 15.8
+          },
+          {
+            "x": 0.443,
+            "y": 0.193,
+            "w": 0.235,
+            "share_pct": 7.9
+          },
+          {
+            "x": 0.19,
+            "y": 0.444,
+            "w": 0.206,
+            "share_pct": 6.9
+          }
+        ]
+      },
+      "LYON": {
+        "samples": 99,
+        "topside_grubs_pct": 37.4,
+        "botside_drake_pct": 62.6,
+        "river_contest_pct": 66.7,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.677,
+            "w": 1.0,
+            "share_pct": 41.4
+          },
+          {
+            "x": 0.317,
+            "y": 0.328,
+            "w": 0.268,
+            "share_pct": 11.1
+          }
+        ]
+      },
+      "Team Heretics": {
+        "samples": 92,
+        "topside_grubs_pct": 47.8,
+        "botside_drake_pct": 52.2,
+        "river_contest_pct": 72.8,
+        "invade_pct": 4.3,
+        "hotspots": [
+          {
+            "x": 0.685,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 39.1
+          },
+          {
+            "x": 0.315,
+            "y": 0.329,
+            "w": 0.417,
+            "share_pct": 16.3
+          }
+        ]
+      },
+      "Shifters": {
+        "samples": 91,
+        "topside_grubs_pct": 31.9,
+        "botside_drake_pct": 68.1,
+        "river_contest_pct": 79.1,
+        "invade_pct": 2.2,
+        "hotspots": [
+          {
+            "x": 0.682,
+            "y": 0.669,
+            "w": 1.0,
+            "share_pct": 41.8
+          },
+          {
+            "x": 0.314,
+            "y": 0.337,
+            "w": 0.447,
+            "share_pct": 18.7
+          }
+        ]
+      },
+      "DN FREECS": {
+        "samples": 89,
+        "topside_grubs_pct": 49.4,
+        "botside_drake_pct": 50.6,
+        "river_contest_pct": 61.8,
+        "invade_pct": 6.7,
+        "hotspots": [
+          {
+            "x": 0.316,
+            "y": 0.324,
+            "w": 1.0,
+            "share_pct": 24.7
+          },
+          {
+            "x": 0.685,
+            "y": 0.68,
+            "w": 0.636,
+            "share_pct": 15.7
+          },
+          {
+            "x": 0.661,
+            "y": 0.605,
+            "w": 0.273,
+            "share_pct": 6.7
+          },
+          {
+            "x": 0.445,
+            "y": 0.176,
+            "w": 0.273,
+            "share_pct": 6.7
+          }
+        ]
+      },
+      "Shopify Rebellion": {
+        "samples": 81,
+        "topside_grubs_pct": 40.7,
+        "botside_drake_pct": 59.3,
+        "river_contest_pct": 60.5,
+        "invade_pct": 3.7,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.677,
+            "w": 1.0,
+            "share_pct": 38.3
+          },
+          {
+            "x": 0.324,
+            "y": 0.322,
+            "w": 0.29,
+            "share_pct": 11.1
+          }
+        ]
+      },
+      "Disguised": {
+        "samples": 79,
+        "topside_grubs_pct": 40.5,
+        "botside_drake_pct": 59.5,
+        "river_contest_pct": 65.8,
+        "invade_pct": 2.5,
+        "hotspots": [
+          {
+            "x": 0.685,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 45.6
+          },
+          {
+            "x": 0.314,
+            "y": 0.319,
+            "w": 0.25,
+            "share_pct": 11.4
+          }
+        ]
+      },
+      "SK Gaming": {
+        "samples": 72,
+        "topside_grubs_pct": 48.6,
+        "botside_drake_pct": 51.4,
+        "river_contest_pct": 69.4,
+        "invade_pct": 5.6,
+        "hotspots": [
+          {
+            "x": 0.676,
+            "y": 0.667,
+            "w": 1.0,
+            "share_pct": 31.9
+          },
+          {
+            "x": 0.317,
+            "y": 0.331,
+            "w": 0.565,
+            "share_pct": 18.1
+          }
+        ]
+      },
+      "100 Thieves": {
+        "samples": 69,
+        "topside_grubs_pct": 44.9,
+        "botside_drake_pct": 55.1,
+        "river_contest_pct": 72.5,
+        "invade_pct": 2.9,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.685,
+            "w": 1.0,
+            "share_pct": 39.1
+          },
+          {
+            "x": 0.321,
+            "y": 0.334,
+            "w": 0.519,
+            "share_pct": 20.3
+          }
+        ]
+      },
+      "Pain Gaming": {
+        "samples": 67,
+        "topside_grubs_pct": 47.8,
+        "botside_drake_pct": 52.2,
+        "river_contest_pct": 73.1,
+        "invade_pct": 6.0,
+        "hotspots": [
+          {
+            "x": 0.68,
+            "y": 0.678,
+            "w": 1.0,
+            "share_pct": 37.3
+          },
+          {
+            "x": 0.318,
+            "y": 0.339,
+            "w": 0.56,
+            "share_pct": 20.9
+          }
+        ]
+      },
+      "Dignitas": {
+        "samples": 65,
+        "topside_grubs_pct": 49.2,
+        "botside_drake_pct": 50.8,
+        "river_contest_pct": 53.8,
+        "invade_pct": 3.1,
+        "hotspots": [
+          {
+            "x": 0.68,
+            "y": 0.678,
+            "w": 1.0,
+            "share_pct": 29.2
+          },
+          {
+            "x": 0.323,
+            "y": 0.316,
+            "w": 0.474,
+            "share_pct": 13.8
+          },
+          {
+            "x": 0.442,
+            "y": 0.188,
+            "w": 0.368,
+            "share_pct": 10.8
+          },
+          {
+            "x": 0.202,
+            "y": 0.436,
+            "w": 0.263,
+            "share_pct": 7.7
+          },
+          {
+            "x": 0.516,
+            "y": 0.335,
+            "w": 0.211,
+            "share_pct": 6.2
+          }
+        ]
+      },
+      "RED Kalunga": {
+        "samples": 63,
+        "topside_grubs_pct": 27.0,
+        "botside_drake_pct": 73.0,
+        "river_contest_pct": 82.5,
+        "invade_pct": 1.6,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.679,
+            "w": 1.0,
+            "share_pct": 55.6
+          },
+          {
+            "x": 0.311,
+            "y": 0.316,
+            "w": 0.286,
+            "share_pct": 15.9
+          }
+        ]
+      },
+      "LOUD": {
+        "samples": 62,
+        "topside_grubs_pct": 37.1,
+        "botside_drake_pct": 62.9,
+        "river_contest_pct": 71.0,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.671,
+            "y": 0.679,
+            "w": 1.0,
+            "share_pct": 41.9
+          },
+          {
+            "x": 0.32,
+            "y": 0.327,
+            "w": 0.269,
+            "share_pct": 11.3
+          }
+        ]
+      },
+      "Vivo Keyd Stars": {
+        "samples": 58,
+        "topside_grubs_pct": 36.2,
+        "botside_drake_pct": 63.8,
+        "river_contest_pct": 62.1,
+        "invade_pct": 1.7,
+        "hotspots": [
+          {
+            "x": 0.682,
+            "y": 0.668,
+            "w": 1.0,
+            "share_pct": 34.5
+          },
+          {
+            "x": 0.289,
+            "y": 0.319,
+            "w": 0.25,
+            "share_pct": 8.6
+          },
+          {
+            "x": 0.538,
+            "y": 0.815,
+            "w": 0.2,
+            "share_pct": 6.9
+          }
+        ]
+      },
+      "Isurus": {
+        "samples": 57,
+        "topside_grubs_pct": 52.6,
+        "botside_drake_pct": 47.4,
+        "river_contest_pct": 78.9,
+        "invade_pct": 1.8,
+        "hotspots": [
+          {
+            "x": 0.669,
+            "y": 0.676,
+            "w": 1.0,
+            "share_pct": 36.8
+          },
+          {
+            "x": 0.317,
+            "y": 0.334,
+            "w": 0.524,
+            "share_pct": 19.3
+          },
+          {
+            "x": 0.326,
+            "y": 0.421,
+            "w": 0.286,
+            "share_pct": 10.5
+          }
+        ]
+      },
+      "FURIA": {
+        "samples": 56,
+        "topside_grubs_pct": 50.0,
+        "botside_drake_pct": 50.0,
+        "river_contest_pct": 78.6,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.686,
+            "y": 0.673,
+            "w": 1.0,
+            "share_pct": 39.3
+          },
+          {
+            "x": 0.311,
+            "y": 0.324,
+            "w": 0.682,
+            "share_pct": 26.8
+          }
+        ]
+      },
+      "Natus Vincere": {
+        "samples": 44,
+        "topside_grubs_pct": 25.0,
+        "botside_drake_pct": 75.0,
+        "river_contest_pct": 77.3,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.688,
+            "y": 0.671,
+            "w": 1.0,
+            "share_pct": 50.0
+          }
+        ]
+      },
+      "LEVIATÁN": {
+        "samples": 42,
+        "topside_grubs_pct": 50.0,
+        "botside_drake_pct": 50.0,
+        "river_contest_pct": 66.7,
+        "invade_pct": 4.8,
+        "hotspots": [
+          {
+            "x": 0.673,
+            "y": 0.684,
+            "w": 1.0,
+            "share_pct": 31.0
+          },
+          {
+            "x": 0.317,
+            "y": 0.323,
+            "w": 0.769,
+            "share_pct": 23.8
+          },
+          {
+            "x": 0.455,
+            "y": 0.682,
+            "w": 0.231,
+            "share_pct": 7.1
+          }
+        ]
+      },
+      "Sentinels": {
+        "samples": 41,
+        "topside_grubs_pct": 36.6,
+        "botside_drake_pct": 63.4,
+        "river_contest_pct": 73.2,
+        "invade_pct": 2.4,
+        "hotspots": [
+          {
+            "x": 0.683,
+            "y": 0.671,
+            "w": 1.0,
+            "share_pct": 46.3
+          },
+          {
+            "x": 0.456,
+            "y": 0.195,
+            "w": 0.263,
+            "share_pct": 12.2
+          }
+        ]
+      },
+      "Rogue": {
+        "samples": 40,
+        "topside_grubs_pct": 45.0,
+        "botside_drake_pct": 55.0,
+        "river_contest_pct": 77.5,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.699,
+            "y": 0.68,
+            "w": 1.0,
+            "share_pct": 37.5
+          },
+          {
+            "x": 0.316,
+            "y": 0.328,
+            "w": 0.8,
+            "share_pct": 30.0
+          }
+        ]
+      }
+    },
+    "junglers": {
+      "Blaber": {
+        "samples": 140,
+        "topside_grubs_pct": 32.1,
+        "botside_drake_pct": 67.9,
+        "river_contest_pct": 76.4,
+        "invade_pct": 0.7,
+        "hotspots": [
+          {
+            "x": 0.68,
+            "y": 0.669,
+            "w": 1.0,
+            "share_pct": 50.0
+          },
+          {
+            "x": 0.315,
+            "y": 0.338,
+            "w": 0.257,
+            "share_pct": 12.9
+          }
+        ]
+      },
+      "Inspired": {
+        "samples": 123,
+        "topside_grubs_pct": 34.1,
+        "botside_drake_pct": 65.9,
+        "river_contest_pct": 74.0,
+        "invade_pct": 1.6,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.672,
+            "w": 1.0,
+            "share_pct": 48.0
+          },
+          {
+            "x": 0.308,
+            "y": 0.332,
+            "w": 0.254,
+            "share_pct": 12.2
+          }
+        ]
+      },
+      "Contractz": {
+        "samples": 80,
+        "topside_grubs_pct": 40.0,
+        "botside_drake_pct": 60.0,
+        "river_contest_pct": 60.0,
+        "invade_pct": 3.8,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.677,
+            "w": 1.0,
+            "share_pct": 38.8
+          },
+          {
+            "x": 0.324,
+            "y": 0.322,
+            "w": 0.29,
+            "share_pct": 11.2
+          }
+        ]
+      },
+      "Oner": {
+        "samples": 101,
+        "topside_grubs_pct": 39.6,
+        "botside_drake_pct": 60.4,
+        "river_contest_pct": 81.2,
+        "invade_pct": 3.0,
+        "hotspots": [
+          {
+            "x": 0.682,
+            "y": 0.669,
+            "w": 1.0,
+            "share_pct": 44.6
+          },
+          {
+            "x": 0.318,
+            "y": 0.328,
+            "w": 0.489,
+            "share_pct": 21.8
+          }
+        ]
+      },
+      "Canyon": {
+        "samples": 127,
+        "topside_grubs_pct": 46.5,
+        "botside_drake_pct": 53.5,
+        "river_contest_pct": 74.8,
+        "invade_pct": 5.5,
+        "hotspots": [
+          {
+            "x": 0.679,
+            "y": 0.672,
+            "w": 1.0,
+            "share_pct": 38.6
+          },
+          {
+            "x": 0.318,
+            "y": 0.325,
+            "w": 0.551,
+            "share_pct": 21.3
+          }
+        ]
+      },
+      "Peanut": {
+        "samples": 129,
+        "topside_grubs_pct": 52.7,
+        "botside_drake_pct": 47.3,
+        "river_contest_pct": 74.4,
+        "invade_pct": 2.3,
+        "hotspots": [
+          {
+            "x": 0.681,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 32.6
+          },
+          {
+            "x": 0.314,
+            "y": 0.329,
+            "w": 0.833,
+            "share_pct": 27.1
+          }
+        ]
+      },
+      "Lucid": {
+        "samples": 135,
+        "topside_grubs_pct": 40.0,
+        "botside_drake_pct": 60.0,
+        "river_contest_pct": 73.3,
+        "invade_pct": 0.7,
+        "hotspots": [
+          {
+            "x": 0.672,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 42.2
+          },
+          {
+            "x": 0.313,
+            "y": 0.339,
+            "w": 0.456,
+            "share_pct": 19.3
+          }
+        ]
+      },
+      "River": {
+        "samples": 67,
+        "topside_grubs_pct": 44.8,
+        "botside_drake_pct": 55.2,
+        "river_contest_pct": 71.6,
+        "invade_pct": 3.0,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.685,
+            "w": 1.0,
+            "share_pct": 40.3
+          },
+          {
+            "x": 0.321,
+            "y": 0.334,
+            "w": 0.519,
+            "share_pct": 20.9
+          }
+        ]
+      },
+      "UmTi": {
+        "samples": 47,
+        "topside_grubs_pct": 59.6,
+        "botside_drake_pct": 40.4,
+        "river_contest_pct": 76.6,
+        "invade_pct": 0.0,
+        "hotspots": [
+          {
+            "x": 0.316,
+            "y": 0.322,
+            "w": 1.0,
+            "share_pct": 40.4
+          },
+          {
+            "x": 0.676,
+            "y": 0.681,
+            "w": 0.632,
+            "share_pct": 25.5
+          }
+        ]
+      },
+      "Yike": {
+        "samples": 160,
+        "topside_grubs_pct": 34.4,
+        "botside_drake_pct": 65.6,
+        "river_contest_pct": 78.8,
+        "invade_pct": 1.9,
+        "hotspots": [
+          {
+            "x": 0.683,
+            "y": 0.671,
+            "w": 1.0,
+            "share_pct": 48.8
+          },
+          {
+            "x": 0.318,
+            "y": 0.343,
+            "w": 0.295,
+            "share_pct": 14.4
+          }
+        ]
+      },
+      "Razork": {
+        "samples": 120,
+        "topside_grubs_pct": 40.0,
+        "botside_drake_pct": 60.0,
+        "river_contest_pct": 60.8,
+        "invade_pct": 6.7,
+        "hotspots": [
+          {
+            "x": 0.687,
+            "y": 0.673,
+            "w": 1.0,
+            "share_pct": 35.0
+          },
+          {
+            "x": 0.321,
+            "y": 0.326,
+            "w": 0.357,
+            "share_pct": 12.5
+          },
+          {
+            "x": 0.457,
+            "y": 0.206,
+            "w": 0.19,
+            "share_pct": 6.7
+          }
+        ]
+      },
+      "SkewMond": {
+        "samples": 114,
+        "topside_grubs_pct": 40.4,
+        "botside_drake_pct": 59.6,
+        "river_contest_pct": 73.7,
+        "invade_pct": 2.6,
+        "hotspots": [
+          {
+            "x": 0.677,
+            "y": 0.675,
+            "w": 1.0,
+            "share_pct": 41.2
+          },
+          {
+            "x": 0.324,
+            "y": 0.331,
+            "w": 0.404,
+            "share_pct": 16.7
+          }
+        ]
+      }
     }
   }
 }

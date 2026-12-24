@@ -15,8 +15,11 @@ from collections import Counter, defaultdict
 from typing import Any
 
 from core.calibrated_winprob import (
+    aggregate_team_macro_prior,
     expectimax_monte_carlo_completion,
+    fearless_game_side_benchmarks,
     load_calibrated_model,
+    spatial_heatmap_for_team,
 )
 from core.champion_catalog import CHAMPION_CATALOG, canonical_champion_name, resolve_champion
 from core.fearless_engine import FearlessSeriesState
@@ -656,12 +659,60 @@ def analyze_ten_players_and_prune(
         "rollouts": int(mc["rollouts"]),
         "method": str(mc["method"]),
     }
+    val_section = cal_model.get("validation") or {}
+    cv_5fold = val_section.get("cv_5fold") or {}
+    ts_holdout = val_section.get("time_split_2026_holdout") or val_section.get("time_split_2026") or {}
+    blue_jungler = next((s.player_name for s in blue_roster if s.role == "JUNGLE"), "")
+    red_jungler = next((s.player_name for s in red_roster if s.role == "JUNGLE"), "")
+
+    def _compute_side_pinch(players: list[dict[str, Any]], locked_global_count: int) -> dict[str, Any]:
+        open_p = [p for p in players if p["status"] == "OPEN"]
+        pinched_roles = [
+            {
+                "role": p["role"],
+                "player": p["player_name"],
+                "open_comfort": len(p["available_comfort"]),
+                "locked_comfort": int(p["locked_comfort_count"]),
+                "targets": list(p["available_comfort"][:3]),
+            }
+            for p in open_p
+            if p["comfort_pool"] and len(p["available_comfort"]) <= 2
+        ]
+        # Quantified 0..100 Fearless Pinch Index combining game exhaustion + open-role chokepoints
+        base_exhaust = min(55, (state.current_game_number - 1) * 14 + locked_global_count)
+        role_pressure = min(45, len(pinched_roles) * 20)
+        score = min(100, base_exhaust + role_pressure)
+        return {
+            "pinch_index": score,
+            "severity": "CRITICAL" if score >= 65 else ("ELEVATED" if score >= 35 else "STABLE"),
+            "pinched_roles": pinched_roles,
+        }
+
+    locked_global_cnt = len(state.fearless_lockout_records())
     calibrated_eval = {
-        "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_stdlib"),
+        "schema_version": cal_model.get("schema_version", "5.0"),
+        "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_temporal_decay_stdlib"),
         "valid_games": (cal_model.get("dataset_summary") or {}).get("valid_games", 0),
+        "patch_span": (cal_model.get("dataset_summary") or {}).get("patch_span", "15.1..16.x"),
+        "temporal_half_life_days": (cal_model.get("hyperparams") or {}).get("temporal_half_life_days"),
         "blue_side_win_rate_pct": round(float((cal_model.get("dataset_summary") or {}).get("blue_side_win_rate", 0.5268)) * 100.0, 2),
-        "cv_5fold": (cal_model.get("validation") or {}).get("cv_5fold", {}),
-        "time_split_2026_holdout": (cal_model.get("validation") or {}).get("time_split_2026_holdout", {}),
+        "cv_5fold": cv_5fold,
+        "time_split_2026_holdout": ts_holdout,
+        "game_number_side_rates": fearless_game_side_benchmarks(),
+        "spatial_heatmaps": {
+            "blue": spatial_heatmap_for_team(state.blue_team, blue_jungler),
+            "red": spatial_heatmap_for_team(state.red_team, red_jungler),
+        },
+        "aggregate_macro_priors": {
+            "blue": aggregate_team_macro_prior(state.blue_team),
+            "red": aggregate_team_macro_prior(state.red_team),
+        },
+        "fearless_pinch_meter": {
+            "game_number": state.current_game_number,
+            "global_locked_count": locked_global_cnt,
+            "blue": _compute_side_pinch(blue_players, locked_global_cnt),
+            "red": _compute_side_pinch(red_players, locked_global_cnt),
+        },
     }
     _unused_roster_check = (b_r_names, r_r_names)
 

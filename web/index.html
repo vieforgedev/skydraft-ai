@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyDraft AI v4.0 — Calibrated Hextech Fearless Draft War Room</title>
+  <title>SkyDraft AI v5.0 — Calibrated Hextech Fearless Draft War Room</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main War Room</a>
   <header class="hex-topbar">
     <div class="brand">
       <div class="brand-crest" aria-hidden="true">
@@ -22,7 +23,7 @@
       </div>
       <div>
         <h1 class="brand-title">SKYDRAFT AI</h1>
-        <p class="brand-subtitle">Calibrated Fearless Draft Stage · 173 Champions · Empirical Bayes + Expectimax MC</p>
+        <p class="brand-subtitle">Calibrated Fearless Draft Stage · 173 Champions · Patch-Decay EB + Spatial Heatmap + 2,500-Test Verified</p>
       </div>
     </div>
 
@@ -36,7 +37,7 @@
     </div>
   </header>
 
-  <main class="war-shell">
+  <main id="main-content" class="war-shell">
     <section id="errorBanner" class="hex-banner banner-error hidden" role="alert">
       <span id="errorText"></span>
       <button id="dismissErrorBtn" class="hex-btn hex-btn-ghost btn-sm" type="button">Dismiss</button>
@@ -106,7 +107,7 @@
           </div>
           <span id="redWinProbLabel" class="prob-num red-text">50.0%</span>
         </div>
-        <div id="winProbMetaLine" class="mono-micro prob-meta">E[P(Win)] ± --% · 5-Fold CV Brier -- · AUC --</div>
+        <div id="winProbMetaLine" class="mono-micro prob-meta" aria-live="polite">E[P(Win)] ± --% · 5-Fold CV Brier -- · AUC --</div>
       </div>
 
       <div class="team-crest red-side">
@@ -221,7 +222,7 @@
               <span id="verifierBadge" class="hex-badge badge-success">Verifier: Checking</span>
             </div>
             <div id="depletionAlerts" class="alerts-stack"></div>
-            <div id="recommendationsList" class="rec-stack"></div>
+            <div id="recommendationsList" class="rec-stack" aria-live="polite"></div>
           </div>
 
           <div class="council-side">
@@ -231,6 +232,7 @@
                 <span id="latencyBadge" class="hex-badge badge-neutral">0 ms</span>
               </div>
               <div id="calibratedEvalCard" class="cal-eval-box"></div>
+              <div id="reliabilityChartWrap" class="reliability-chart-wrap"></div>
               <div id="winProbFactorsList" class="factors-stack"></div>
             </div>
 
@@ -312,11 +314,19 @@
 
         <div class="comp-grid-bottom">
           <div class="sub-card">
-            <h3>Jungle Pathing &amp; 2026 Objective Blueprint</h3>
+            <div class="pane-head">
+              <h3>Spatial Jungle Pathing Heatmap &amp; 2026 Objective Plan</h3>
+              <span class="mono-micro">1:15–10:00 Real GRID {x,y} Aggregate</span>
+            </div>
+            <div id="spatialHeatmapRow" class="spatial-heatmap-row"></div>
             <div id="jungleBlueprintBox" class="vuln-two-col"></div>
           </div>
           <div class="sub-card">
-            <h3>Fearless Shift (G1–2 vs G3–5) &amp; How to Win</h3>
+            <div class="pane-head">
+              <h3>Fearless Pinch Meter (G1–5) &amp; Side Shift</h3>
+              <span class="mono-micro">Empirical 1,697-Game Benchmark</span>
+            </div>
+            <div id="pinchMeterBox" class="pinch-meter-box"></div>
             <div id="fearlessShiftBox" class="equity-box"></div>
           </div>
         </div>
@@ -352,7 +362,7 @@
 
     <footer class="legal-footer">
       <p>
-        SkyDraft AI v4.0 (MIT Codebase) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
+        SkyDraft AI v5.0 (MIT Codebase) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
         SkyDraft AI isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
       </p>
     </footer>

@@ -1,10 +1,11 @@
-"""SkyDraft AI v4.0 Calibrated Win-Probability & Expectimax/Monte Carlo Uncertainty Engine (100% stdlib).
+"""SkyDraft AI v5.0 Calibrated Win-Probability, Temporal Patch Decay, Spatial Heatmap & Expectimax Engine (100% stdlib).
 
 Replaces hand-tuned weights with:
-1. Empirical Bayes Shrinkage across teams, player-champion residuals, synergies, and counters.
+1. Empirical Bayes Shrinkage with Exponential Temporal Patch Decay (`w = exp(-lambda * dt)`).
 2. L2 Logistic Regression (Ridge) calibrated offline on 1,697 real Tier-1 LoL games with
-   strict out-of-sample 5-Fold CV & chronological 2026 Time-Split metrics (loaded from
-   aggregate-only `core/calibrated_model.json` — zero raw GRID logs or series IDs).
+   strict Leave-One-Out (LOO) training encoding, Murphy 3-Part Brier Decomposition, 10-bin
+   Reliability Curves, and aggregate early-game spatial jungle heatmaps (loaded from
+   MIT-safe `core/calibrated_model.json` — zero raw GRID logs or series IDs).
 3. Expectimax-aware Monte Carlo draft completion over open pick slots under active Fearless
    lockouts, returning `E[P(Blue Win)] ± σ%` (uncertainty collapses to ±0.0% at 10/10 picks).
 """
@@ -123,6 +124,49 @@ def empirical_counter_pairs() -> tuple[tuple[str, str, float, int], ...]:
         (str(r["counter"]), str(r["target"]), float(r["eb_wr"]), int(r["games"]))
         for r in (model.get("counter_priors") or [])[:40]
     )
+
+
+def aggregate_team_macro_prior(team_name: str) -> dict[str, Any] | None:
+    """Return MIT-safe 1,697-game aggregate macro stats for a team (alias-aware)."""
+    _champs, _syns, _ctrs, teams_by_lower, _players = _lookup_tables()
+    rec = teams_by_lower.get(_team_alias_key(team_name))
+    return dict(rec) if isinstance(rec, dict) else None
+
+
+def spatial_heatmap_for_team(team_name: str, jungler_name: str = "") -> dict[str, Any]:
+    """Return MIT-safe aggregate early-game (1:15-10:00) Summoner's Rift jungle heatmap."""
+    model = load_calibrated_model()
+    spatial = model.get("spatial_jungle_heatmaps") or {}
+    teams_map = spatial.get("teams") or {}
+    junglers_map = spatial.get("junglers") or {}
+    target_key = _team_alias_key(team_name)
+
+    for k, val in teams_map.items():
+        if _team_alias_key(str(k)) == target_key and isinstance(val, dict):
+            return {"scope": "TEAM", "label": str(k), **val}
+    if jungler_name.strip():
+        j_low = jungler_name.strip().lower()
+        for k, val in junglers_map.items():
+            if str(k).strip().lower() == j_low and isinstance(val, dict):
+                return {"scope": "JUNGLER", "label": str(k), **val}
+    baseline = spatial.get("pro_baseline") or {}
+    return {
+        "scope": "PRO_BASELINE",
+        "label": "Tier-1 Pro Baseline (1,697G)",
+        "samples": int(baseline.get("samples", 0)),
+        "topside_grubs_pct": float(baseline.get("topside_grubs_pct", 50.0)),
+        "botside_drake_pct": float(baseline.get("botside_drake_pct", 50.0)),
+        "river_contest_pct": float(baseline.get("river_contest_pct", 0.0)),
+        "invade_pct": float(baseline.get("invade_pct", 0.0)),
+        "hotspots": list(baseline.get("hotspots") or []),
+    }
+
+
+def fearless_game_side_benchmarks() -> dict[str, Any]:
+    """Return empirical Fearless Blue/Red side win rates by game number (G1..G5)."""
+    model = load_calibrated_model()
+    rates = model.get("game_number_side_rates")
+    return dict(rates) if isinstance(rates, dict) else {}
 
 
 def _comp_structure_value(champs: tuple[str, ...]) -> float:

@@ -4,18 +4,26 @@ Backend resolution order:
 1. Python 3.14+ stdlib `compression.zstd`
 2. Optional `zstandard` package (if installed in environment)
 3. External `zstd` CLI (`ZSTD_BIN`, `PATH`, or sibling `tools/zstd[.exe]`) via `subprocess.Popen(..., shell=False)`
+
+Hardened for production & fuzzing:
+- Unified JSONL line decoder across all 3 tiers (consistent `JSONDecodeError` recovery).
+- Per-line decompression-bomb cap (`MAX_LINE_BYTES`, default 16 MiB).
+- Clean subprocess termination on early generator close (no Windows pipe hangs).
 """
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import json
 import os
 import shutil
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
+
+MAX_LINE_BYTES = 16 * 1024 * 1024  # 16 MiB strict per-line decompression bomb guard
 
 
 class ZstdUnavailableError(RuntimeError):
@@ -59,10 +67,34 @@ def detect_zstd_backend(extra_search_dirs: tuple[Path, ...] = ()) -> str | None:
     return None
 
 
+def iter_filtered_json_lines(
+    raw_lines: Iterable[bytes],
+    byte_filter_tokens: tuple[bytes, ...] = (),
+    max_line_bytes: int = MAX_LINE_BYTES,
+) -> Iterator[dict[str, Any]]:
+    """Decode filtered JSON object lines safely with decompression-bomb & corrupt-line guards."""
+    for raw_line in raw_lines:
+        if not raw_line:
+            continue
+        if len(raw_line) > max_line_bytes:
+            continue
+        if not raw_line.strip():
+            continue
+        if byte_filter_tokens and not any(tok in raw_line for tok in byte_filter_tokens):
+            continue
+        try:
+            obj = json.loads(raw_line)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        if isinstance(obj, dict):
+            yield obj
+
+
 def stream_jsonl_zst(
     path: Path,
     extra_search_dirs: tuple[Path, ...] = (),
     byte_filter_tokens: tuple[bytes, ...] = (),
+    max_line_bytes: int = MAX_LINE_BYTES,
 ) -> Iterator[dict[str, Any]]:
     """Stream JSON envelopes from a single `.jsonl.zst` file without writing to disk."""
     if not path.is_file():
@@ -73,12 +105,7 @@ def stream_jsonl_zst(
         zstd_mod = importlib.import_module("compression.zstd")
         if hasattr(zstd_mod, "open"):
             with zstd_mod.open(path, "rb") as fh:
-                for raw_line in fh:
-                    if not raw_line or not raw_line.strip():
-                        continue
-                    if byte_filter_tokens and not any(tok in raw_line for tok in byte_filter_tokens):
-                        continue
-                    yield json.loads(raw_line)
+                yield from iter_filtered_json_lines(fh, byte_filter_tokens, max_line_bytes)
             return
     except ImportError:
         pass
@@ -88,12 +115,7 @@ def stream_jsonl_zst(
         zstd_pkg = importlib.import_module("zstandard")
         if hasattr(zstd_pkg, "open"):
             with zstd_pkg.open(path, "rb") as fh:
-                for raw_line in fh:
-                    if not raw_line or not raw_line.strip():
-                        continue
-                    if byte_filter_tokens and not any(tok in raw_line for tok in byte_filter_tokens):
-                        continue
-                    yield json.loads(raw_line)
+                yield from iter_filtered_json_lines(fh, byte_filter_tokens, max_line_bytes)
             return
     except ImportError:
         pass
@@ -113,19 +135,19 @@ def stream_jsonl_zst(
     )
     assert proc.stdout is not None
     try:
-        for raw_line in proc.stdout:
-            if not raw_line or not raw_line.strip():
-                continue
-            if byte_filter_tokens and not any(tok in raw_line for tok in byte_filter_tokens):
-                continue
-            try:
-                yield json.loads(raw_line)
-            except json.JSONDecodeError:
-                continue
+        yield from iter_filtered_json_lines(proc.stdout, byte_filter_tokens, max_line_bytes)
     finally:
-        proc.stdout.close()
+        with contextlib.suppress(OSError):
+            proc.stdout.close()
         if proc.stderr is not None:
-            proc.stderr.close()
-        rc = proc.wait()
-        if rc not in (0, -13, 141):
-            pass  # caller may stop early on generator close
+            with contextlib.suppress(OSError):
+                proc.stderr.close()
+        if proc.poll() is None:
+            with contextlib.suppress(OSError):
+                proc.terminate()
+        try:
+            proc.wait(timeout=3.0)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(OSError):
+                proc.kill()
+                proc.wait(timeout=2.0)

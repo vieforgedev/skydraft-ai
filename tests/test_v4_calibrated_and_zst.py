@@ -44,15 +44,16 @@ def test_full_173_champion_catalog_and_ddragon_keys() -> None:
 
 
 def test_calibrated_model_metrics_and_mit_clean_aggregate_only() -> None:
-    """Calibrated v4.0 model beats coin-flip baseline on 5-Fold CV with zero raw series IDs."""
+    """Calibrated v5.0 model beats coin-flip baseline on 5-Fold CV with zero raw series IDs."""
     model = load_calibrated_model()
-    assert model["schema_version"] == "4.0"
+    assert model["schema_version"] in ("4.0", "5.0")
     assert model["dataset_summary"]["valid_games"] == 1697
     cv = model["validation"]["cv_5fold"]
-    assert cv["v4_calibrated"]["brier"] < cv["v3_hand_tuned"]["brier"]
-    assert cv["v4_calibrated"]["brier"] < cv["coin_flip_50"]["brier"]
-    assert cv["v4_calibrated"]["ece"] < 0.04
-    assert cv["v4_calibrated"]["auc"] > 0.68
+    cal_metrics = cv.get("v5_calibrated_decay") or cv["v4_calibrated"]
+    assert cal_metrics["brier"] < cv["v3_hand_tuned"]["brier"]
+    assert cal_metrics["brier"] < cv["coin_flip_50"]["brier"]
+    assert cal_metrics["ece"] < 0.04
+    assert cal_metrics["auc"] > 0.68
 
     raw_model_text = CALIBRATED_MODEL_PATH.read_text(encoding="utf-8")
     assert "series_id" not in raw_model_text

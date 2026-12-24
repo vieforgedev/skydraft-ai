@@ -1,4 +1,4 @@
-/* SkyDraft AI v3.0 — Hextech 10-Player Conditional War Room Client (Zero XSS Sinks) */
+/* SkyDraft AI v5.0 — Calibrated Hextech 10-Player Conditional War Room Client (Zero XSS Sinks) */
 
 (() => {
   "use strict";
@@ -77,6 +77,7 @@
     recommendationsList: document.getElementById("recommendationsList"),
     latencyBadge: document.getElementById("latencyBadge"),
     calibratedEvalCard: document.getElementById("calibratedEvalCard"),
+    reliabilityChartWrap: document.getElementById("reliabilityChartWrap"),
     winProbFactorsList: document.getElementById("winProbFactorsList"),
     provenanceCard: document.getElementById("provenanceCard"),
     provenanceBody: document.getElementById("provenanceBody"),
@@ -93,7 +94,9 @@
     compRadarContainer: document.getElementById("compRadarContainer"),
     powerCurveStrip: document.getElementById("powerCurveStrip"),
     vulnerabilitiesGrid: document.getElementById("vulnerabilitiesGrid"),
+    spatialHeatmapRow: document.getElementById("spatialHeatmapRow"),
     jungleBlueprintBox: document.getElementById("jungleBlueprintBox"),
+    pinchMeterBox: document.getElementById("pinchMeterBox"),
     fearlessShiftBox: document.getElementById("fearlessShiftBox"),
     runWhatIfBtn: document.getElementById("runWhatIfBtn"),
     whatIfOutput: document.getElementById("whatIfOutput"),
@@ -211,8 +214,11 @@
       els.dataSourceBadge.textContent = `Cloud9 x GRID (${meta.series_count} series)`;
       els.dataSourceBadge.className = "hex-badge badge-success";
     } else {
-      els.dataSourceBadge.textContent = `Verified GRID Schema (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "hex-badge badge-warn";
+      const calN = (meta.calibrated_model_summary && meta.calibrated_model_summary.dataset_summary && meta.calibrated_model_summary.dataset_summary.valid_games) || 0;
+      els.dataSourceBadge.textContent = calN > 0
+        ? `Calibrated ${calN}G + Schema (${meta.series_count}s)`
+        : `Verified GRID Schema (${meta.series_count} series)`;
+      els.dataSourceBadge.className = "hex-badge badge-success";
     }
     els.datasetWindowBadge.textContent = meta.dataset_window || "Window: --";
   }
@@ -503,17 +509,19 @@
       const cal = council.calibrated_eval || {};
       const wb = council.win_probability_breakdown || {};
       const cv = cal.cv_5fold || {};
-      const v4 = cv.v4_calibrated || {};
-      const ts = (cal.time_split_2026_holdout && cal.time_split_2026_holdout.v4_calibrated) || {};
+      const v5 = cv.v5_calibrated_decay || cv.v4_calibrated || {};
+      const ts = (cal.time_split_2026_holdout && (cal.time_split_2026_holdout.v5_calibrated_decay || cal.time_split_2026_holdout.v4_calibrated)) || {};
+      const hlTxt = cal.temporal_half_life_days ? ` · Patch Decay t1/2=${cal.temporal_half_life_days}d` : "";
       els.calibratedEvalCard.appendChild(
-        el("div", "", `Model: EB + L2 Logistic + Expectimax MC (${wb.rollouts || 0} rollouts, ${wb.open_slots_remaining || 0} open slots)`)
+        el("div", "", `Model v5.0: EB + L2 Logistic${hlTxt} + Expectimax MC (${wb.rollouts || 0} rollouts, ${wb.open_slots_remaining || 0} open)`)
       );
       els.calibratedEvalCard.appendChild(
-        el("div", "", `5-Fold CV (${cal.valid_games || 0}G): Brier ${v4.brier ?? "--"} · AUC ${v4.auc ?? "--"} · Acc ${v4.accuracy ? (v4.accuracy * 100).toFixed(1) + "%" : "--"} · ECE ${v4.ece ?? "--"}`)
+        el("div", "", `5-Fold CV (${cal.valid_games || 0}G): Brier ${v5.brier ?? "--"} · AUC ${v5.auc ?? "--"} · Acc ${v5.accuracy ? (v5.accuracy * 100).toFixed(1) + "%" : "--"} · ECE ${v5.ece ?? "--"}`)
       );
       els.calibratedEvalCard.appendChild(
-        el("div", "", `2026 Time-Split Holdout: Brier ${ts.brier ?? "--"} · AUC ${ts.auc ?? "--"} · Blue Prior ${cal.blue_side_win_rate_pct ?? 52.68}%`)
+        el("div", "", `2026 Time-Split Holdout: Brier ${ts.brier ?? "--"} · AUC ${ts.auc ?? "--"} · Acc ${ts.accuracy ? (ts.accuracy * 100).toFixed(1) + "%" : "--"} · Blue Prior ${cal.blue_side_win_rate_pct ?? 52.68}%`)
       );
+      renderReliabilityChartSvg(cal);
     }
 
     clearNode(els.winProbFactorsList);
@@ -725,11 +733,184 @@
     els.compRadarContainer.appendChild(svg);
   }
 
+  function renderReliabilityChartSvg(cal) {
+    if (!els.reliabilityChartWrap) return;
+    clearNode(els.reliabilityChartWrap);
+    const cv = (cal && cal.cv_5fold) || {};
+    const v5 = cv.v5_calibrated_decay || cv.v4_calibrated || {};
+    const v3 = cv.v3_hand_tuned || {};
+    const bins5 = (v5.reliability_bins || []).filter((b) => b.count >= 8);
+    const bins3 = (v3.reliability_bins || []).filter((b) => b.count >= 8);
+    if (!bins5.length) return;
+
+    const W = 320;
+    const H = 152;
+    const padL = 32;
+    const padR = 12;
+    const padT = 14;
+    const padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const sx = (p) => padL + Math.max(0, Math.min(1, p)) * plotW;
+    const sy = (y) => padT + (1 - Math.max(0, Math.min(1, y))) * plotH;
+
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Reliability Calibration Curve comparing v5.0 Calibrated vs v3.0 Hand-Tuned" });
+    svg.appendChild(svgEl("rect", { x: padL, y: padT, width: plotW, height: plotH, fill: "#07101d", stroke: "#2b3a4f", "stroke-width": "1" }));
+    [0.25, 0.5, 0.75].forEach((t) => {
+      svg.appendChild(svgEl("line", { x1: padL, y1: sy(t).toFixed(1), x2: padL + plotW, y2: sy(t).toFixed(1), stroke: "#1c2b3e", "stroke-width": "1" }));
+      svg.appendChild(svgEl("line", { x1: sx(t).toFixed(1), y1: padT, x2: sx(t).toFixed(1), y2: padT + plotH, stroke: "#1c2b3e", "stroke-width": "1" }));
+    });
+    // Ideal calibration diagonal y = x
+    svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(0), x2: sx(1), y2: sy(1), stroke: "#c8aa6e", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+
+    const drawSeries = (bins, stroke, dash, dotFill) => {
+      if (!bins.length) return;
+      const pts = bins.map((b) => `${sx(b.mean_pred).toFixed(1)},${sy(b.empirical_wr).toFixed(1)}`).join(" ");
+      const attrs = { points: pts, fill: "none", stroke, "stroke-width": "2" };
+      if (dash) attrs["stroke-dasharray"] = dash;
+      svg.appendChild(svgEl("polyline", attrs));
+      bins.forEach((b) => {
+        const c = svgEl("circle", { cx: sx(b.mean_pred).toFixed(1), cy: sy(b.empirical_wr).toFixed(1), r: "3", fill: dotFill });
+        const title = svgEl("title", {});
+        title.textContent = `Pred ${(b.mean_pred * 100).toFixed(1)}% -> Actual ${(b.empirical_wr * 100).toFixed(1)}% (n=${b.count})`;
+        c.appendChild(title);
+        svg.appendChild(c);
+      });
+    };
+
+    drawSeries(bins3, "#e84057", "3 3", "#e84057");
+    drawSeries(bins5, "#0ac8b9", "", "#5eead4");
+
+    const addLbl = (x, y, txt, anchor, color) => {
+      const t = svgEl("text", { x, y, fill: color || "#8b9bb4", "font-size": "8.5", "font-family": "Fira Code, monospace", "text-anchor": anchor || "middle" });
+      t.textContent = txt;
+      svg.appendChild(t);
+    };
+    addLbl(padL, H - 6, "0%", "start");
+    addLbl(padL + plotW / 2, H - 6, "Predicted P(Blue Win)", "middle");
+    addLbl(padL + plotW, H - 6, "100%", "end");
+    addLbl(padL - 4, sy(1) + 3, "1.0", "end");
+    addLbl(padL - 4, sy(0.5) + 3, ".5", "end");
+    addLbl(padL - 4, sy(0) + 3, "0", "end");
+    addLbl(padL + 6, padT + 10, "Cyan: v5 Calibrated  |  Red: v3 Heuristic  |  Gold: Ideal", "start", "#c8aa6e");
+
+    els.reliabilityChartWrap.appendChild(svg);
+    const mb = v5.murphy_brier || {};
+    const cap = el("div", "reliability-caption");
+    cap.appendChild(el("span", "", `Murphy Brier: Rel ${mb.reliability ?? "--"} − Res ${mb.resolution ?? "--"} + Unc ${mb.uncertainty ?? "--"}`));
+    cap.appendChild(el("span", "", `Skill: +${mb.brier_skill_score !== undefined ? (mb.brier_skill_score * 100).toFixed(1) : "--"}%`));
+    els.reliabilityChartWrap.appendChild(cap);
+  }
+
+  function renderSpatialHeatmapCard(sideLabel, cls, teamName, hm) {
+    const card = el("div", "spatial-map-card");
+    const hdr = el("div", "pane-head");
+    hdr.appendChild(el("strong", cls, `${sideLabel}: ${teamName}`));
+    hdr.appendChild(el("span", "mono-micro", `${hm.samples || 0} pts (${hm.scope || "PRO"})`));
+    card.appendChild(hdr);
+
+    const svg = svgEl("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": `${teamName} early-game jungle pathing heatmap` });
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 200, height: 200, fill: "#0a1424" }));
+    // Geometric Summoner's Rift lanes (MIT-safe pure vector, zero Riot assets)
+    svg.appendChild(svgEl("path", { d: "M 14 186 L 14 14 L 186 14", fill: "none", stroke: "#1f2e44", "stroke-width": "12", "stroke-linejoin": "round" }));
+    svg.appendChild(svgEl("path", { d: "M 14 186 L 186 186 L 186 14", fill: "none", stroke: "#1f2e44", "stroke-width": "12", "stroke-linejoin": "round" }));
+    svg.appendChild(svgEl("line", { x1: 18, y1: 182, x2: 182, y2: 18, stroke: "#1f2e44", "stroke-width": "9" }));
+    // River diagonal & objective pits
+    svg.appendChild(svgEl("line", { x1: 18, y1: 18, x2: 182, y2: 182, stroke: "#183854", "stroke-width": "12", "stroke-opacity": "0.65" }));
+    svg.appendChild(svgEl("line", { x1: 0, y1: 200, x2: 200, y2: 0, stroke: "#2b3a4f", "stroke-width": "1", "stroke-dasharray": "4 3" }));
+
+    // Baron / Voidgrubs pit (top-left river) & Drake pit (bottom-right river)
+    svg.appendChild(svgEl("circle", { cx: 66, cy: 56, r: 9, fill: "rgba(168,85,247,0.28)", stroke: "#c084fc", "stroke-width": "1.2" }));
+    svg.appendChild(svgEl("circle", { cx: 134, cy: 144, r: 9, fill: "rgba(245,158,11,0.28)", stroke: "#fbbf24", "stroke-width": "1.2" }));
+
+    // Real aggregate hotspot blobs
+    const blobColor = sideLabel === "BLUE" ? "#1ea7fd" : "#e84057";
+    (hm.hotspots || []).forEach((pt) => {
+      const cx = (Number(pt.x) * 200).toFixed(1);
+      const cy = (Number(pt.y) * 200).toFixed(1);
+      const r = (7 + Number(pt.w) * 14).toFixed(1);
+      const op = (0.18 + Number(pt.w) * 0.52).toFixed(2);
+      const dot = svgEl("circle", { cx, cy, r, fill: blobColor, "fill-opacity": op });
+      const title = svgEl("title", {});
+      title.textContent = `Zone density: ${pt.share_pct}% of early jungle pathing`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+    });
+
+    // Base spawns & objective tags
+    svg.appendChild(svgEl("circle", { cx: 16, cy: 184, r: 8, fill: "rgba(30,167,253,0.45)", stroke: "#1ea7fd", "stroke-width": "1" }));
+    svg.appendChild(svgEl("circle", { cx: 184, cy: 16, r: 8, fill: "rgba(232,64,87,0.45)", stroke: "#e84057", "stroke-width": "1" }));
+    const lbl = (x, y, txt, col) => {
+      const t = svgEl("text", { x, y, fill: col, "font-size": "8", "font-family": "Fira Code, monospace", "text-anchor": "middle" });
+      t.textContent = txt;
+      svg.appendChild(t);
+    };
+    lbl(66, 43, "GRUBS", "#e9d5ff");
+    lbl(134, 162, "DRAKE", "#fde68a");
+    card.appendChild(svg);
+
+    const kpi = el("div", "spatial-kpi-strip");
+    kpi.appendChild(el("span", "", `Top/Grubs: ${hm.topside_grubs_pct ?? 50}%`));
+    kpi.appendChild(el("span", "", `Bot/Drake: ${hm.botside_drake_pct ?? 50}%`));
+    kpi.appendChild(el("span", "", `River: ${hm.river_contest_pct ?? 0}%`));
+    kpi.appendChild(el("span", "", `Invade: ${hm.invade_pct ?? 0}%`));
+    card.appendChild(kpi);
+    return card;
+  }
+
+  function renderPinchMeter(cal, blueName, redName) {
+    if (!els.pinchMeterBox) return;
+    clearNode(els.pinchMeterBox);
+    const pm = (cal && cal.fearless_pinch_meter) || {};
+    const bp = pm.blue || { pinch_index: 0, severity: "STABLE", pinched_roles: [] };
+    const rp = pm.red || { pinch_index: 0, severity: "STABLE", pinched_roles: [] };
+
+    els.pinchMeterBox.appendChild(
+      el("div", "mono-gold", `Game ${pm.game_number || 1} Fearless Pinch Index (${pm.global_locked_count || 0} global picks locked)`)
+    );
+    [
+      { name: blueName, cls: "blue-text", fillCls: "pinch-fill-blue", d: bp },
+      { name: redName, cls: "red-text", fillCls: "pinch-fill-red", d: rp },
+    ].forEach(({ name, cls, fillCls, d }) => {
+      const row = el("div", "pinch-bar-row");
+      row.appendChild(el("span", cls, name.slice(0, 14)));
+      const track = el("div", "pinch-track");
+      const fill = el("div", fillCls);
+      fill.style.width = `${Math.max(4, Math.min(100, d.pinch_index || 0))}%`;
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el("span", "mono-micro", `${d.pinch_index || 0}/100 ${d.severity || ""}`));
+      els.pinchMeterBox.appendChild(row);
+    });
+
+    const rates = (cal && cal.game_number_side_rates) || {};
+    const pills = el("div", "side-shift-pills");
+    ["G1", "G2", "G3", "G4-5"].forEach((k) => {
+      if (rates[k]) {
+        pills.appendChild(
+          el("span", "side-shift-pill", `${k}: Blue ${rates[k].blue_win_rate_pct}% (n=${rates[k].games})`)
+        );
+      }
+    });
+    if (pills.childNodes.length) {
+      els.pinchMeterBox.appendChild(pills);
+    }
+  }
+
   function renderCompTab(council) {
     const cd = council.comp_diagnostics || {};
     const b = cd.blue || {};
     const r = cd.red || {};
+    const cal = council.calibrated_eval || {};
     renderCompRadarSvg(b.radar, r.radar);
+
+    if (els.spatialHeatmapRow) {
+      clearNode(els.spatialHeatmapRow);
+      const sh = cal.spatial_heatmaps || {};
+      if (sh.blue) els.spatialHeatmapRow.appendChild(renderSpatialHeatmapCard("BLUE", "blue-text", b.team_name || "Blue", sh.blue));
+      if (sh.red) els.spatialHeatmapRow.appendChild(renderSpatialHeatmapCard("RED", "red-text", r.team_name || "Red", sh.red));
+    }
+    renderPinchMeter(cal, b.team_name || "Blue", r.team_name || "Red");
 
     clearNode(els.powerCurveStrip);
     [
@@ -812,10 +993,11 @@
 
     clearNode(els.macroComparison);
     const mm = council.macro_matchup || {};
+    const aggPriors = (council.calibrated_eval && council.calibrated_eval.aggregate_macro_priors) || {};
     [
-      { label: "BLUE", cls: "blue-text", m: mm.blue || {} },
-      { label: "RED", cls: "red-text", m: mm.red || {} },
-    ].forEach(({ label, cls, m }) => {
+      { label: "BLUE", cls: "blue-text", m: mm.blue || {}, agg: aggPriors.blue || null },
+      { label: "RED", cls: "red-text", m: mm.red || {}, agg: aggPriors.red || null },
+    ].forEach(({ label, cls, m, agg }) => {
       const card = el("div", "macro-card");
       card.appendChild(el("strong", cls, `${label}: ${m.team_name || ""}`));
       const metrics = [
@@ -832,6 +1014,16 @@
         row.appendChild(el("strong", "mono-micro", v));
         card.appendChild(row);
       });
+      if (agg && agg.games > 0) {
+        const gdSign = Number(agg.avg_gd15 || 0) >= 0 ? "+" : "";
+        card.appendChild(
+          el(
+            "div",
+            "macro-agg-banner",
+            `1,697-Game Pro Corpus Aggregate (n=${agg.games}G): EB WR ${(agg.eb_wr * 100).toFixed(1)}% · GD@15 ${gdSign}${agg.avg_gd15} · Grubs ${agg.avg_voidgrubs} · Drakes ${agg.avg_dragons} · FT ${(agg.first_tower_rate * 100).toFixed(0)}%`
+          )
+        );
+      }
       els.macroComparison.appendChild(card);
     });
   }

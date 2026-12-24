@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""SkyDraft AI HTTP Server v2.0 — 100% Python stdlib ThreadingHTTPServer.
+"""SkyDraft AI HTTP Server v5.0 — Hardened 100% Python stdlib ThreadingHTTPServer.
 
-Zero external runtime dependencies. Ready for local runs, PyCharm/JetBrains Air,
-Docker, or Render deployment.
+Zero external runtime dependencies. Enforces socket timeouts (Slowloris defense),
+strict security headers, 64 KiB JSON payload caps, and clean shutdown. Ready for
+local runs, PyCharm/JetBrains Air, Docker, or Render HTTPS deployment.
 """
 
 from __future__ import annotations
@@ -131,7 +132,7 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
     """Bind request handler class to an immutable SkyDraftAppContext."""
 
     class SkyDraftHandler(BaseHTTPRequestHandler):
-        server_version = "SkyDraftAI/0.2"
+        server_version = "SkyDraftAI/0.5"
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             if os.environ.get("SKYDRAFT_QUIET_LOGS", "").strip() == "1":
@@ -142,6 +143,8 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+            self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'self'; "
@@ -208,19 +211,21 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
 
-            if path == "/health":
+            if path in ("/health", "/api/health"):
+                cal_model = load_calibrated_model()
                 self._send_json(
                     HTTPStatus.OK,
                     {
                         "status": "ok",
                         "service": "skydraft-ai",
-                        "version": "0.4.0",
+                        "version": "0.5.0",
                         "data_source": ctx.data_source,
                         "data_status": ctx.data_status,
                         "dataset_window": dataset_window_summary(ctx.series),
                         "quarantined_games": ctx.quarantined_games,
                         "grid_live_configured": ctx.grid_client.is_live_configured,
                         "series_count": len(ctx.series),
+                        "calibrated_corpus_games": (cal_model.get("dataset_summary") or {}).get("valid_games", 0),
                         "champion_count": len(CHAMPION_CATALOG),
                         "uptime_sec": round(time.monotonic() - ctx.started_monotonic, 2),
                     },
@@ -247,10 +252,13 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                         },
                         "c9_ecosystem": c9_eco,
                         "calibrated_model_summary": {
-                            "schema_version": cal_model.get("schema_version", "4.0"),
-                            "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_stdlib"),
+                            "schema_version": cal_model.get("schema_version", "5.0"),
+                            "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_temporal_decay_stdlib"),
                             "dataset_summary": cal_model.get("dataset_summary", {}),
+                            "hyperparams": cal_model.get("hyperparams", {}),
+                            "game_number_side_rates": cal_model.get("game_number_side_rates", {}),
                             "validation": cal_model.get("validation", {}),
+                            "spatial_total_samples": (cal_model.get("spatial_jungle_heatmaps") or {}).get("total_samples", 0),
                         },
                         "champions": [
                             {
@@ -652,6 +660,19 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
     return SkyDraftHandler
 
 
+class HardenedThreadingHTTPServer(ThreadingHTTPServer):
+    """Production-hardened stdlib ThreadingHTTPServer with Slowloris socket timeouts."""
+
+    daemon_threads = True
+    request_queue_size = 64
+    client_socket_timeout_sec = 10.0
+
+    def get_request(self) -> tuple[Any, Any]:
+        conn, addr = super().get_request()
+        conn.settimeout(self.client_socket_timeout_sec)
+        return conn, addr
+
+
 def create_server(
     host: str = "127.0.0.1",
     port: int = 8099,
@@ -666,7 +687,7 @@ def create_server(
         web_dir=web_dir,
         prefer_live_grid=prefer_live_grid,
     )
-    server = ThreadingHTTPServer((host, port), make_handler(ctx))
+    server = HardenedThreadingHTTPServer((host, port), make_handler(ctx))
     return server, ctx
 
 

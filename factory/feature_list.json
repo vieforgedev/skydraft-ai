@@ -1,16 +1,18 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "5.0",
   "project": "skydraft-ai",
   "features": [
-    {"id": "F01", "name": "20-step Bo3/Bo5 Hard & Soft Fearless Draft engine (70 champions)", "status": "passing"},
-    {"id": "F02", "name": "GRID GraphQL client (nickname, cursor pagination, remake/side quarantine)", "status": "passing"},
-    {"id": "F03", "name": "RAM-only SWR GRID cache + single-flight lock + RateLimit header guard", "status": "passing"},
-    {"id": "F04", "name": "Wilson Score Lower Bound + 5! Exact Bipartite Role & Flex Ambiguity", "status": "passing"},
-    {"id": "F05", "name": "2026 Feats of Strength & Atakhan macro tempo scoring", "status": "passing"},
-    {"id": "F06", "name": "Remaining Draft Equity, Game 1 Flex Cost & Side-Selection Advisor", "status": "passing"},
-    {"id": "F07", "name": "Zero-Trust SkepticVerifier blocking illegal picks & fabricated citations", "status": "passing"},
-    {"id": "F08", "name": "Serialized SQLite WAL storage + SHA-256 tamper-evident audit chain", "status": "passing"},
-    {"id": "F09", "name": "1-Click Provenance Drill-Down & Markdown Anti-Strat Briefing export", "status": "passing"},
-    {"id": "F10", "name": "JetBrains .run/.junie/AI_SHOWCASE + 1,000+ red-team & 3-viewport UI proof", "status": "passing"}
+    {"id": "F01", "name": "20-step Bo3/Bo5 Hard & Soft Fearless Draft engine across full 173-champion catalog", "status": "passing"},
+    {"id": "F02", "name": "Zero-dependency .jsonl.zst streaming reader (3-tier stdlib + bomb guard) & zero fabricated telemetry", "status": "passing"},
+    {"id": "F03", "name": "RAM-only SWR GRID cache + single-flight lock + RateLimit header guard + alias normalization", "status": "passing"},
+    {"id": "F04", "name": "Wilson Score Lower Bound + 5! Exact Bipartite Role Assignment & Flex Ambiguity Count", "status": "passing"},
+    {"id": "F05", "name": "Empirical Bayes + L2 Logistic (LOO) win probability with Murphy Brier decomposition & Reliability SVG", "status": "passing"},
+    {"id": "F06", "name": "Expectimax / Monte Carlo open-slot uncertainty band (E[P(Win)] +/- sigma%) & R5 counter risk", "status": "passing"},
+    {"id": "F07", "name": "Cloud9 Kia 2025-2027 Era Switcher (2026 Active, Split 1, 2027 Rebuild) & 28-player What-If swap pool", "status": "passing"},
+    {"id": "F08", "name": "Summoner's Rift pure-SVG early-game spatial jungle pathing heatmap (3,560 real coordinates aggregate)", "status": "passing"},
+    {"id": "F09", "name": "Game 1-5 Fearless Pinch Meter & empirical 1,697-game Blue/Red side-shift benchmark", "status": "passing"},
+    {"id": "F10", "name": "Zero-Trust SkepticVerifier blocking illegal picks & fabricated citations + 1-click Provenance Inspector", "status": "passing"},
+    {"id": "F11", "name": "Hardened ThreadingHTTPServer (Slowloris timeout, HSTS, CSP, 64KiB cap) + WCAG 2.1 AA keyboard access", "status": "passing"},
+    {"id": "F12", "name": "2,550+ deterministic scenarios (metamorphic, fuzz, API chaos), AST Mutation >= 85% & 3-viewport UI proof", "status": "passing"}
   ]
 }
