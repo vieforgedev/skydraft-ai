@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyDraft AI — Fearless Draft War Room & GRID Macro Scouting</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"></path>
+        <path d="M12 22V12"></path>
+        <path d="M3 7l9 5 9-5"></path>
+      </svg>
+      <div>
+        <h1 class="brand-title">SkyDraft AI</h1>
+        <p class="brand-subtitle">Fearless Draft War Room &amp; Evidence-Locked GRID Macro Scouting</p>
+      </div>
+    </div>
+
+    <div class="telemetry-strip" aria-live="polite">
+      <span id="dataSourceBadge" class="badge badge-neutral">Connecting...</span>
+      <span id="datasetWindowBadge" class="badge badge-neutral">Window: --</span>
+      <span id="auditChainBadge" class="badge badge-neutral">Audit Chain: --</span>
+      <button id="exportBriefingBtn" class="btn btn-ghost btn-sm" type="button" title="Download Anti-Strat Coach Briefing (.md)">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Export Briefing (.md)
+      </button>
+      <button id="refreshGridBtn" class="btn btn-ghost btn-sm" type="button" title="Check Live GRID GraphQL API">
+        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M23 4v6h-6"></path>
+          <path d="M1 20v-6h6"></path>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+        </svg>
+        Sync GRID
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="errorBanner" class="banner banner-error hidden" role="alert">
+      <span id="errorText"></span>
+      <button id="dismissErrorBtn" class="btn btn-ghost btn-sm" type="button">Dismiss</button>
+    </section>
+
+    <section class="control-bar card" aria-label="Series Setup">
+      <div class="control-group">
+        <label for="blueTeamSelect">Blue Side</label>
+        <select id="blueTeamSelect"></select>
+      </div>
+      <div class="control-group">
+        <label for="redTeamSelect">Red Side</label>
+        <select id="redTeamSelect"></select>
+      </div>
+      <div class="control-group">
+        <label for="formatSelect">Format</label>
+        <select id="formatSelect">
+          <option value="5" selected>Bo5 Series</option>
+          <option value="3">Bo3 Series</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="modeSelect">Draft Rules</label>
+        <select id="modeSelect">
+          <option value="HARD_FEARLESS" selected>Hard Fearless (All Picks Locked)</option>
+          <option value="SOFT_FEARLESS">Soft Fearless (Own Picks Locked)</option>
+          <option value="STANDARD">Standard Tournament</option>
+        </select>
+      </div>
+      <div class="control-actions">
+        <button id="newSeriesBtn" class="btn btn-primary" type="button">New Series</button>
+        <button id="demoGame2Btn" class="btn btn-accent" type="button">Load Game 2 Fearless Demo</button>
+      </div>
+    </section>
+
+    <section class="series-banner card" aria-label="Series Status">
+      <div class="team-score blue-side">
+        <span class="side-pill blue">BLUE</span>
+        <strong id="blueTeamLabel">Cloud9 Kia</strong>
+        <span id="blueScoreLabel" class="score-num">0</span>
+      </div>
+      <div class="turn-indicator">
+        <div id="gamePhaseLabel" class="mono-label">GAME 1 · BO5 · HARD FEARLESS</div>
+        <div id="activeTurnLabel" class="turn-callout">Initializing War Room...</div>
+        <div class="winprob-wrap" aria-label="Live Draft Win-Rate Impact">
+          <span id="blueWinProbLabel" class="mono-label blue-text">50%</span>
+          <div class="winprob-track"><div id="blueWinProbFill" class="winprob-fill"></div></div>
+          <span id="redWinProbLabel" class="mono-label red-text">50%</span>
+        </div>
+      </div>
+      <div class="team-score red-side">
+        <span id="redScoreLabel" class="score-num">0</span>
+        <strong id="redTeamLabel">Team Liquid</strong>
+        <span class="side-pill red">RED</span>
+      </div>
+    </section>
+
+    <div class="war-room-grid">
+      <!-- Left Column: Live 20-Step Draft Board & Fearless Lockout Vault -->
+      <section class="panel-left">
+        <div class="card">
+          <div class="card-header">
+            <h2>Tournament Draft Board</h2>
+            <div class="header-actions">
+              <button id="applyTopRecBtn" class="btn btn-accent btn-sm" type="button">Apply Top AI Pick/Ban</button>
+              <button id="undoBtn" class="btn btn-ghost btn-sm" type="button">Undo</button>
+            </div>
+          </div>
+
+          <div class="bans-row">
+            <div class="ban-group">
+              <span class="micro-label blue-text">BLUE BANS</span>
+              <div id="blueBansList" class="slot-strip"></div>
+            </div>
+            <div class="ban-group">
+              <span class="micro-label red-text">RED BANS</span>
+              <div id="redBansList" class="slot-strip"></div>
+            </div>
+          </div>
+
+          <div class="picks-columns">
+            <div class="pick-column">
+              <span class="micro-label blue-text">BLUE PICKS (B1–B5)</span>
+              <div id="bluePicksList" class="pick-stack"></div>
+            </div>
+            <div class="pick-column">
+              <span class="micro-label red-text">RED PICKS (R1–R5)</span>
+              <div id="redPicksList" class="pick-stack"></div>
+            </div>
+          </div>
+
+          <div id="completeGamePanel" class="complete-game-bar hidden">
+            <div class="complete-copy">
+              <span class="mono-label">Draft Complete (20/20). Commit 10 picks to Fearless Vault:</span>
+              <label class="swap-toggle">
+                <input id="swapSidesCheckbox" type="checkbox" checked />
+                Swap Blue &harr; Red sides for next game
+              </label>
+            </div>
+            <div class="complete-actions">
+              <button id="blueWinBtn" class="btn btn-primary btn-sm" type="button">Blue Won &rarr; Next Game</button>
+              <button id="redWinBtn" class="btn btn-danger btn-sm" type="button">Red Won &rarr; Next Game</button>
+            </div>
+          </div>
+
+          <div class="champion-picker">
+            <div class="picker-bar">
+              <input id="champSearchInput" type="search" placeholder="Filter champion or role (e.g. Ahri, MID, ENGAGE)..." aria-label="Filter champions" />
+              <div class="role-filters" id="roleFilters" role="group" aria-label="Role filter"></div>
+            </div>
+            <div id="championGrid" class="champ-grid" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Fearless Lockout Vault</h2>
+            <span id="lockoutCountBadge" class="badge badge-danger">0 Locked</span>
+          </div>
+          <p class="muted-note">Champions permanently removed from remaining games in this series under active Fearless rules.</p>
+          <div id="fearlessVaultList" class="vault-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Remaining Draft Equity &amp; Side Advisor</h2>
+            <span id="equityBadge" class="badge badge-neutral">Equity: --</span>
+          </div>
+          <div id="equitySummaryBox" class="equity-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Fearless Shift (G1–2 vs G3–5) &amp; How to Win</h2>
+            <span class="badge badge-success">Cloud9 Coach Brief</span>
+          </div>
+          <div id="fearlessShiftBox" class="equity-box"></div>
+        </div>
+      </section>
+
+      <!-- Right Column: 3-Agent Evidence-Locked Scouting Council & Macro Telemetry -->
+      <section class="panel-right">
+        <div class="card">
+          <div class="card-header">
+            <h2>3-Agent Scouting Council</h2>
+            <span id="verifierBadge" class="badge badge-success">Verifier: Checking</span>
+          </div>
+          <p class="muted-note">
+            <strong>Pool Scout</strong> (Wilson LB) + <strong>Macro Tempo</strong> (2026 Feats of Strength) + <strong>Zero-Trust Skeptic Verifier</strong>.
+            Click any <code>GRID[...]</code> badge to inspect the verified match ledger.
+          </p>
+
+          <div id="depletionAlerts" class="alerts-stack"></div>
+          <div id="recommendationsList" class="rec-stack"></div>
+        </div>
+
+        <div id="provenanceCard" class="card hidden" aria-live="polite">
+          <div class="card-header">
+            <h2>GRID Match Provenance Inspector</h2>
+            <button id="closeProvenanceBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+          </div>
+          <div id="provenanceBody" class="provenance-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>What-If Pool Shrinkage Simulator</h2>
+            <button id="runWhatIfBtn" class="btn btn-ghost btn-sm" type="button">Simulate Top 2</button>
+          </div>
+          <p class="muted-note">Project remaining catalog role depth after upcoming picks/bans without mutating live series state.</p>
+          <div id="whatIfOutput" class="whatif-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>GRID Macro &amp; 2026 Feats Comparison</h2>
+            <span id="latencyBadge" class="badge badge-neutral">0 ms</span>
+          </div>
+          <div id="macroComparison" class="macro-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

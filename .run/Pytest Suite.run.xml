@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Pytest Suite" type="tests" factoryName="py.test">
+    <module name="cloud9-jetbrains-hackathon" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <option name="_new_keywords" value="&quot;&quot;" />
+    <option name="_new_parameters" value="&quot;-q --cov=core --cov-fail-under=80&quot;" />
+    <option name="_new_target" value="&quot;tests&quot;" />
+    <option name="_new_targetType" value="&quot;PATH&quot;" />
+    <method v="2" />
+  </configuration>
+</component>

@@ -1,0 +1,16 @@
+{
+  "schema_version": "2.0",
+  "project": "skydraft-ai",
+  "features": [
+    {"id": "F01", "name": "20-step Bo3/Bo5 Hard & Soft Fearless Draft engine (70 champions)", "status": "passing"},
+    {"id": "F02", "name": "GRID GraphQL client (nickname, cursor pagination, remake/side quarantine)", "status": "passing"},
+    {"id": "F03", "name": "RAM-only SWR GRID cache + single-flight lock + RateLimit header guard", "status": "passing"},
+    {"id": "F04", "name": "Wilson Score Lower Bound + 5! Exact Bipartite Role & Flex Ambiguity", "status": "passing"},
+    {"id": "F05", "name": "2026 Feats of Strength & Atakhan macro tempo scoring", "status": "passing"},
+    {"id": "F06", "name": "Remaining Draft Equity, Game 1 Flex Cost & Side-Selection Advisor", "status": "passing"},
+    {"id": "F07", "name": "Zero-Trust SkepticVerifier blocking illegal picks & fabricated citations", "status": "passing"},
+    {"id": "F08", "name": "Serialized SQLite WAL storage + SHA-256 tamper-evident audit chain", "status": "passing"},
+    {"id": "F09", "name": "1-Click Provenance Drill-Down & Markdown Anti-Strat Briefing export", "status": "passing"},
+    {"id": "F10", "name": "JetBrains .run/.junie/AI_SHOWCASE + 1,000+ red-team & 3-viewport UI proof", "status": "passing"}
+  ]
+}

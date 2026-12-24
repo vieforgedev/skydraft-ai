@@ -1,0 +1,664 @@
+{
+  "schema_version": "1.0",
+  "dataset_label": "Clean-Room Verified GRID-Schema Pro LoL Fearless Sample Bundle",
+  "note": "100% synthetic clean-room tournament series structured identically to GRID Central Data + Series State for offline testing and judge demos when GRID_API_KEY is not set.",
+  "series": [
+    {
+      "series_id": "GRID-LOL-2026-C9-TL-01",
+      "tournament_name": "LCS Split 1 Fearless Playoffs 2026",
+      "start_time_utc": "2026-11-22T20:00:00Z",
+      "format_bo": 5,
+      "source": "OFFLINE_VERIFIED_SAMPLE",
+      "games": [
+        {
+          "game_number": 1,
+          "duration_sec": 1842,
+          "patch": "16.22",
+          "blue": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": true,
+            "kills": 17,
+            "deaths": 8,
+            "gold_diff_15": 1850,
+            "voidgrubs": 5,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Rumble", "Skarner", "Ahri", "Ashe", "Rell"],
+            "bans": ["Aurora", "Kalista", "K'Sante", "Vi", "Renata Glasc"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Rumble"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Skarner"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Ahri"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Ashe"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Rell"}
+            ]
+          },
+          "red": {
+            "team_id": "team-tl",
+            "team_name": "Team Liquid",
+            "won": false,
+            "kills": 8,
+            "deaths": 17,
+            "gold_diff_15": -1850,
+            "voidgrubs": 1,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Gnar", "Sejuani", "Orianna", "Varus", "Nautilus"],
+            "bans": ["Yone", "Azir", "Zyra", "Ezreal", "Leona"],
+            "player_picks": [
+              {"player_name": "TL_Top", "role": "TOP", "champion": "Gnar"},
+              {"player_name": "TL_Jgl", "role": "JUNGLE", "champion": "Sejuani"},
+              {"player_name": "TL_Mid", "role": "MID", "champion": "Orianna"},
+              {"player_name": "TL_Bot", "role": "BOT", "champion": "Varus"},
+              {"player_name": "TL_Sup", "role": "SUPPORT", "champion": "Nautilus"}
+            ]
+          }
+        },
+        {
+          "game_number": 2,
+          "duration_sec": 2110,
+          "patch": "16.22",
+          "blue": {
+            "team_id": "team-tl",
+            "team_name": "Team Liquid",
+            "won": true,
+            "kills": 15,
+            "deaths": 11,
+            "gold_diff_15": 920,
+            "voidgrubs": 4,
+            "dragons": 4,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": false,
+            "picks": ["K'Sante", "Vi", "Taliyah", "Kai'Sa", "Rakan"],
+            "bans": ["Aurora", "Kalista", "Xin Zhao", "Ezreal", "Braum"],
+            "player_picks": [
+              {"player_name": "TL_Top", "role": "TOP", "champion": "K'Sante"},
+              {"player_name": "TL_Jgl", "role": "JUNGLE", "champion": "Vi"},
+              {"player_name": "TL_Mid", "role": "MID", "champion": "Taliyah"},
+              {"player_name": "TL_Bot", "role": "BOT", "champion": "Kai'Sa"},
+              {"player_name": "TL_Sup", "role": "SUPPORT", "champion": "Rakan"}
+            ]
+          },
+          "red": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": false,
+            "kills": 11,
+            "deaths": 15,
+            "gold_diff_15": -920,
+            "voidgrubs": 2,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": true,
+            "picks": ["Renekton", "Maokai", "Azir", "Jhin", "Leona"],
+            "bans": ["Yone", "Poppy", "Corki", "Xayah", "Alistar"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Renekton"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Maokai"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Azir"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Jhin"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Leona"}
+            ]
+          }
+        },
+        {
+          "game_number": 3,
+          "duration_sec": 1765,
+          "patch": "16.22",
+          "blue": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": true,
+            "kills": 19,
+            "deaths": 9,
+            "gold_diff_15": 2400,
+            "voidgrubs": 6,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Jax", "Xin Zhao", "Sylas", "Ezreal", "Neeko"],
+            "bans": ["Aurora", "Kalista", "Poppy", "Smolder", "Braum"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Jax"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Xin Zhao"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Sylas"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Ezreal"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Neeko"}
+            ]
+          },
+          "red": {
+            "team_id": "team-tl",
+            "team_name": "Team Liquid",
+            "won": false,
+            "kills": 9,
+            "deaths": 19,
+            "gold_diff_15": -2400,
+            "voidgrubs": 0,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Aatrox", "Viego", "Corki", "Xayah", "Alistar"],
+            "bans": ["Yone", "Zyra", "Jayce", "Lucian", "Karma"],
+            "player_picks": [
+              {"player_name": "TL_Top", "role": "TOP", "champion": "Aatrox"},
+              {"player_name": "TL_Jgl", "role": "JUNGLE", "champion": "Viego"},
+              {"player_name": "TL_Mid", "role": "MID", "champion": "Corki"},
+              {"player_name": "TL_Bot", "role": "BOT", "champion": "Xayah"},
+              {"player_name": "TL_Sup", "role": "SUPPORT", "champion": "Alistar"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "series_id": "GRID-LOL-2026-C9-FLY-02",
+      "tournament_name": "LCS Split 1 Fearless Regular 2026",
+      "start_time_utc": "2026-11-29T21:00:00Z",
+      "format_bo": 3,
+      "source": "OFFLINE_VERIFIED_SAMPLE",
+      "games": [
+        {
+          "game_number": 1,
+          "duration_sec": 1920,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-fly",
+            "team_name": "FlyQuest",
+            "won": true,
+            "kills": 14,
+            "deaths": 10,
+            "gold_diff_15": 650,
+            "voidgrubs": 3,
+            "dragons": 4,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": false,
+            "first_blood": true,
+            "picks": ["Ornn", "Ivern", "Aurora", "Zeri", "Rakan"],
+            "bans": ["Rumble", "Skarner", "Ahri", "Kalista", "Rell"],
+            "player_picks": [
+              {"player_name": "FLY_Top", "role": "TOP", "champion": "Ornn"},
+              {"player_name": "FLY_Jgl", "role": "JUNGLE", "champion": "Ivern"},
+              {"player_name": "FLY_Mid", "role": "MID", "champion": "Aurora"},
+              {"player_name": "FLY_Bot", "role": "BOT", "champion": "Zeri"},
+              {"player_name": "FLY_Sup", "role": "SUPPORT", "champion": "Rakan"}
+            ]
+          },
+          "red": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": false,
+            "kills": 10,
+            "deaths": 14,
+            "gold_diff_15": -650,
+            "voidgrubs": 3,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": true,
+            "first_blood": false,
+            "picks": ["Jayce", "Lee Sin", "Orianna", "Varus", "Nautilus"],
+            "bans": ["Yone", "Poppy", "Smolder", "Renata Glasc", "Alistar"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Jayce"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Lee Sin"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Orianna"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Varus"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Nautilus"}
+            ]
+          }
+        },
+        {
+          "game_number": 2,
+          "duration_sec": 1690,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": true,
+            "kills": 20,
+            "deaths": 7,
+            "gold_diff_15": 2750,
+            "voidgrubs": 5,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Rumble", "Xin Zhao", "Ahri", "Kalista", "Renata Glasc"],
+            "bans": ["K'Sante", "Vi", "Taliyah", "Kai'Sa", "Braum"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Rumble"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Xin Zhao"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Ahri"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Kalista"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Renata Glasc"}
+            ]
+          },
+          "red": {
+            "team_id": "team-fly",
+            "team_name": "FlyQuest",
+            "won": false,
+            "kills": 7,
+            "deaths": 20,
+            "gold_diff_15": -2750,
+            "voidgrubs": 1,
+            "dragons": 0,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Gnar", "Sejuani", "Hwei", "Ashe", "Braum"],
+            "bans": ["Skarner", "Yone", "Sylas", "Ezreal", "Rell"],
+            "player_picks": [
+              {"player_name": "FLY_Top", "role": "TOP", "champion": "Gnar"},
+              {"player_name": "FLY_Jgl", "role": "JUNGLE", "champion": "Sejuani"},
+              {"player_name": "FLY_Mid", "role": "MID", "champion": "Hwei"},
+              {"player_name": "FLY_Bot", "role": "BOT", "champion": "Ashe"},
+              {"player_name": "FLY_Sup", "role": "SUPPORT", "champion": "Braum"}
+            ]
+          }
+        },
+        {
+          "game_number": 3,
+          "duration_sec": 1895,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": true,
+            "kills": 16,
+            "deaths": 11,
+            "gold_diff_15": 1350,
+            "voidgrubs": 4,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": false,
+            "picks": ["Ambessa", "Skarner", "Taliyah", "Ezreal", "Rell"],
+            "bans": ["Yone", "Vi", "Azir", "Kai'Sa", "Poppy"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Ambessa"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Skarner"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Taliyah"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Ezreal"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Rell"}
+            ]
+          },
+          "red": {
+            "team_id": "team-fly",
+            "team_name": "FlyQuest",
+            "won": false,
+            "kills": 11,
+            "deaths": 16,
+            "gold_diff_15": -1350,
+            "voidgrubs": 2,
+            "dragons": 2,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": true,
+            "picks": ["K'Sante", "Maokai", "Syndra", "Lucian", "Nami"],
+            "bans": ["Jax", "Zyra", "Corki", "Jhin", "Leona"],
+            "player_picks": [
+              {"player_name": "FLY_Top", "role": "TOP", "champion": "K'Sante"},
+              {"player_name": "FLY_Jgl", "role": "JUNGLE", "champion": "Maokai"},
+              {"player_name": "FLY_Mid", "role": "MID", "champion": "Syndra"},
+              {"player_name": "FLY_Bot", "role": "BOT", "champion": "Lucian"},
+              {"player_name": "FLY_Sup", "role": "SUPPORT", "champion": "Nami"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "series_id": "GRID-LOL-2026-TL-FLY-03",
+      "tournament_name": "LCS Split 1 Fearless Regular 2026",
+      "start_time_utc": "2026-12-03T22:00:00Z",
+      "format_bo": 3,
+      "source": "OFFLINE_VERIFIED_SAMPLE",
+      "games": [
+        {
+          "game_number": 1,
+          "duration_sec": 2230,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-tl",
+            "team_name": "Team Liquid",
+            "won": true,
+            "kills": 13,
+            "deaths": 9,
+            "gold_diff_15": 450,
+            "voidgrubs": 3,
+            "dragons": 4,
+            "heralds": 0,
+            "barons": 2,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["K'Sante", "Sejuani", "Orianna", "Varus", "Rell"],
+            "bans": ["Ivern", "Aurora", "Zeri", "Rumble", "Poppy"],
+            "player_picks": [
+              {"player_name": "TL_Top", "role": "TOP", "champion": "K'Sante"},
+              {"player_name": "TL_Jgl", "role": "JUNGLE", "champion": "Sejuani"},
+              {"player_name": "TL_Mid", "role": "MID", "champion": "Orianna"},
+              {"player_name": "TL_Bot", "role": "BOT", "champion": "Varus"},
+              {"player_name": "TL_Sup", "role": "SUPPORT", "champion": "Rell"}
+            ]
+          },
+          "red": {
+            "team_id": "team-fly",
+            "team_name": "FlyQuest",
+            "won": false,
+            "kills": 9,
+            "deaths": 13,
+            "gold_diff_15": -450,
+            "voidgrubs": 3,
+            "dragons": 2,
+            "heralds": 1,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Gnar", "Vi", "Azir", "Kai'Sa", "Nautilus"],
+            "bans": ["Skarner", "Kalista", "Taliyah", "Ashe", "Rakan"],
+            "player_picks": [
+              {"player_name": "FLY_Top", "role": "TOP", "champion": "Gnar"},
+              {"player_name": "FLY_Jgl", "role": "JUNGLE", "champion": "Vi"},
+              {"player_name": "FLY_Mid", "role": "MID", "champion": "Azir"},
+              {"player_name": "FLY_Bot", "role": "BOT", "champion": "Kai'Sa"},
+              {"player_name": "FLY_Sup", "role": "SUPPORT", "champion": "Nautilus"}
+            ]
+          }
+        },
+        {
+          "game_number": 2,
+          "duration_sec": 2050,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-fly",
+            "team_name": "FlyQuest",
+            "won": true,
+            "kills": 18,
+            "deaths": 12,
+            "gold_diff_15": 1150,
+            "voidgrubs": 4,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": false,
+            "picks": ["Ornn", "Ivern", "Yone", "Smolder", "Alistar"],
+            "bans": ["Skarner", "Taliyah", "Ashe", "Rumble", "Rakan"],
+            "player_picks": [
+              {"player_name": "FLY_Top", "role": "TOP", "champion": "Ornn"},
+              {"player_name": "FLY_Jgl", "role": "JUNGLE", "champion": "Ivern"},
+              {"player_name": "FLY_Mid", "role": "MID", "champion": "Yone"},
+              {"player_name": "FLY_Bot", "role": "BOT", "champion": "Smolder"},
+              {"player_name": "FLY_Sup", "role": "SUPPORT", "champion": "Alistar"}
+            ]
+          },
+          "red": {
+            "team_id": "team-tl",
+            "team_name": "Team Liquid",
+            "won": false,
+            "kills": 12,
+            "deaths": 18,
+            "gold_diff_15": -1150,
+            "voidgrubs": 2,
+            "dragons": 2,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": true,
+            "picks": ["Renekton", "Maokai", "Corki", "Ezreal", "Leona"],
+            "bans": ["Aurora", "Zeri", "Poppy", "Hwei", "Renata Glasc"],
+            "player_picks": [
+              {"player_name": "TL_Top", "role": "TOP", "champion": "Renekton"},
+              {"player_name": "TL_Jgl", "role": "JUNGLE", "champion": "Maokai"},
+              {"player_name": "TL_Mid", "role": "MID", "champion": "Corki"},
+              {"player_name": "TL_Bot", "role": "BOT", "champion": "Ezreal"},
+              {"player_name": "TL_Sup", "role": "SUPPORT", "champion": "Leona"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "series_id": "GRID-LOL-2026-T1-GEN-04",
+      "tournament_name": "LCK Cup Fearless Invitational 2026",
+      "start_time_utc": "2026-12-06T10:00:00Z",
+      "format_bo": 5,
+      "source": "OFFLINE_VERIFIED_SAMPLE",
+      "games": [
+        {
+          "game_number": 1,
+          "duration_sec": 1980,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-t1",
+            "team_name": "T1",
+            "won": true,
+            "kills": 16,
+            "deaths": 10,
+            "gold_diff_15": 1600,
+            "voidgrubs": 5,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Gragas", "Vi", "Azir", "Kalista", "Renata Glasc"],
+            "bans": ["Aurora", "Skarner", "K'Sante", "Zeri", "Rakan"],
+            "player_picks": [
+              {"player_name": "T1_Top", "role": "TOP", "champion": "Gragas"},
+              {"player_name": "T1_Jgl", "role": "JUNGLE", "champion": "Vi"},
+              {"player_name": "T1_Mid", "role": "MID", "champion": "Azir"},
+              {"player_name": "T1_Bot", "role": "BOT", "champion": "Kalista"},
+              {"player_name": "T1_Sup", "role": "SUPPORT", "champion": "Renata Glasc"}
+            ]
+          },
+          "red": {
+            "team_id": "team-gen",
+            "team_name": "Gen.G",
+            "won": false,
+            "kills": 10,
+            "deaths": 16,
+            "gold_diff_15": -1600,
+            "voidgrubs": 1,
+            "dragons": 2,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Rumble", "Sejuani", "Orianna", "Varus", "Rell"],
+            "bans": ["Yone", "Ashe", "Poppy", "Ahri", "Neeko"],
+            "player_picks": [
+              {"player_name": "GEN_Top", "role": "TOP", "champion": "Rumble"},
+              {"player_name": "GEN_Jgl", "role": "JUNGLE", "champion": "Sejuani"},
+              {"player_name": "GEN_Mid", "role": "MID", "champion": "Orianna"},
+              {"player_name": "GEN_Bot", "role": "BOT", "champion": "Varus"},
+              {"player_name": "GEN_Sup", "role": "SUPPORT", "champion": "Rell"}
+            ]
+          }
+        },
+        {
+          "game_number": 2,
+          "duration_sec": 2160,
+          "patch": "16.23",
+          "blue": {
+            "team_id": "team-gen",
+            "team_name": "Gen.G",
+            "won": true,
+            "kills": 14,
+            "deaths": 8,
+            "gold_diff_15": 1200,
+            "voidgrubs": 4,
+            "dragons": 4,
+            "heralds": 1,
+            "barons": 2,
+            "first_tower": true,
+            "first_blood": false,
+            "picks": ["K'Sante", "Skarner", "Corki", "Ezreal", "Rakan"],
+            "bans": ["Ashe", "Neeko", "Xin Zhao", "Ahri", "Nautilus"],
+            "player_picks": [
+              {"player_name": "GEN_Top", "role": "TOP", "champion": "K'Sante"},
+              {"player_name": "GEN_Jgl", "role": "JUNGLE", "champion": "Skarner"},
+              {"player_name": "GEN_Mid", "role": "MID", "champion": "Corki"},
+              {"player_name": "GEN_Bot", "role": "BOT", "champion": "Ezreal"},
+              {"player_name": "GEN_Sup", "role": "SUPPORT", "champion": "Rakan"}
+            ]
+          },
+          "red": {
+            "team_id": "team-t1",
+            "team_name": "T1",
+            "won": false,
+            "kills": 8,
+            "deaths": 14,
+            "gold_diff_15": -1200,
+            "voidgrubs": 2,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": true,
+            "picks": ["Jax", "Lee Sin", "Sylas", "Xayah", "Braum"],
+            "bans": ["Aurora", "Smolder", "Zeri", "Maokai", "Leona"],
+            "player_picks": [
+              {"player_name": "T1_Top", "role": "TOP", "champion": "Jax"},
+              {"player_name": "T1_Jgl", "role": "JUNGLE", "champion": "Lee Sin"},
+              {"player_name": "T1_Mid", "role": "MID", "champion": "Sylas"},
+              {"player_name": "T1_Bot", "role": "BOT", "champion": "Xayah"},
+              {"player_name": "T1_Sup", "role": "SUPPORT", "champion": "Braum"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "series_id": "GRID-LOL-2026-C9-G2-05",
+      "tournament_name": "International Fearless Scrim Cup 2026",
+      "start_time_utc": "2026-12-10T18:00:00Z",
+      "format_bo": 3,
+      "source": "OFFLINE_VERIFIED_SAMPLE",
+      "games": [
+        {
+          "game_number": 1,
+          "duration_sec": 1740,
+          "patch": "16.24",
+          "blue": {
+            "team_id": "team-g2",
+            "team_name": "G2 Esports",
+            "won": true,
+            "kills": 21,
+            "deaths": 13,
+            "gold_diff_15": 1400,
+            "voidgrubs": 5,
+            "dragons": 2,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Yone", "Poppy", "Taliyah", "Kalista", "Neeko"],
+            "bans": ["Rumble", "Skarner", "Ahri", "Ashe", "Rell"],
+            "player_picks": [
+              {"player_name": "G2_Top", "role": "TOP", "champion": "Yone"},
+              {"player_name": "G2_Jgl", "role": "JUNGLE", "champion": "Poppy"},
+              {"player_name": "G2_Mid", "role": "MID", "champion": "Taliyah"},
+              {"player_name": "G2_Bot", "role": "BOT", "champion": "Kalista"},
+              {"player_name": "G2_Sup", "role": "SUPPORT", "champion": "Neeko"}
+            ]
+          },
+          "red": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": false,
+            "kills": 13,
+            "deaths": 21,
+            "gold_diff_15": -1400,
+            "voidgrubs": 1,
+            "dragons": 2,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["K'Sante", "Vi", "Orianna", "Kai'Sa", "Nautilus"],
+            "bans": ["Aurora", "Ivern", "Draven", "Ezreal", "Braum"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "K'Sante"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Vi"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Orianna"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Kai'Sa"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Nautilus"}
+            ]
+          }
+        },
+        {
+          "game_number": 2,
+          "duration_sec": 1815,
+          "patch": "16.24",
+          "blue": {
+            "team_id": "team-c9",
+            "team_name": "Cloud9 Kia",
+            "won": true,
+            "kills": 18,
+            "deaths": 10,
+            "gold_diff_15": 1950,
+            "voidgrubs": 6,
+            "dragons": 3,
+            "heralds": 1,
+            "barons": 1,
+            "first_tower": true,
+            "first_blood": true,
+            "picks": ["Rumble", "Skarner", "Ahri", "Varus", "Rell"],
+            "bans": ["Aurora", "Ivern", "Sylas", "Ezreal", "Rakan"],
+            "player_picks": [
+              {"player_name": "C9_Top", "role": "TOP", "champion": "Rumble"},
+              {"player_name": "C9_Jgl", "role": "JUNGLE", "champion": "Skarner"},
+              {"player_name": "C9_Mid", "role": "MID", "champion": "Ahri"},
+              {"player_name": "C9_Bot", "role": "BOT", "champion": "Varus"},
+              {"player_name": "C9_Sup", "role": "SUPPORT", "champion": "Rell"}
+            ]
+          },
+          "red": {
+            "team_id": "team-g2",
+            "team_name": "G2 Esports",
+            "won": false,
+            "kills": 10,
+            "deaths": 18,
+            "gold_diff_15": -1950,
+            "voidgrubs": 0,
+            "dragons": 1,
+            "heralds": 0,
+            "barons": 0,
+            "first_tower": false,
+            "first_blood": false,
+            "picks": ["Gragas", "Zyra", "Corki", "Ashe", "Leona"],
+            "bans": ["Jax", "Xin Zhao", "Azir", "Jhin", "Renata Glasc"],
+            "player_picks": [
+              {"player_name": "G2_Top", "role": "TOP", "champion": "Gragas"},
+              {"player_name": "G2_Jgl", "role": "JUNGLE", "champion": "Zyra"},
+              {"player_name": "G2_Mid", "role": "MID", "champion": "Corki"},
+              {"player_name": "G2_Bot", "role": "BOT", "champion": "Ashe"},
+              {"player_name": "G2_Sup", "role": "SUPPORT", "champion": "Leona"}
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
