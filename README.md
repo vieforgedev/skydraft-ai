@@ -1,14 +1,20 @@
-# SkyDraft AI — Calibrated Hextech Fearless Draft War Room (v5.0)
+# SkyDraft AI — LCK Broadcast Fearless Draft Coach Stage (v6.0)
 
 > **Category 2 Submission (League of Legends — Macro Scouting & Draft Management)** for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (+ opt-in **Best AI-Powered Workflow Story**).
 >
 > - **Live HTTPS Demo:** https://skydraft-ai.onrender.com
-> - **Public Demo Video (< 2 min):** https://youtu.be/ENTGEsS-0ZE *(Full HD 1080p v5.0 walkthrough, 1:40, Kokoro-82M Apache 2.0 narration)*
+> - **Public Demo Video (< 2 min):** https://youtu.be/ENTGEsS-0ZE *(Full HD 1080p walkthrough, 1:40, Kokoro-82M Apache 2.0 narration)*
 > - **AI-Powered Workflow Story:** [AI_SHOWCASE.md](AI_SHOWCASE.md)
 
-SkyDraft AI replaces pre-match spreadsheet chaos with an **evidence-locked, statistically calibrated, zero-hallucination Bo3/Bo5 Fearless Draft War Room** engineered in **100% Python standard library** and vanilla web technologies, built with **JetBrains PyCharm / JetBrains Air / Junie** guardrails and zero third-party runtime dependencies.
+SkyDraft AI replaces pre-match spreadsheet chaos with an **evidence-locked, statistically calibrated, zero-hallucination Bo3/Bo5 Fearless Draft Coach Stage** engineered in **100% Python standard library** and vanilla web technologies, built with **JetBrains PyCharm / JetBrains Air / Junie** guardrails and zero third-party runtime dependencies.
 
-## What's New in v5.0 (Building on v4.0)
+## What's New in v6.0 (Coach-Friendly Broadcast Stage Redesign)
+
+- **LCK 2026 Broadcast Dark Default + 1-Click Light Studio Toggle (`web/`):** Replaced dense gold-framed chrome with a calm, broadcast-studio slate canvas (`#0B1018` / `#121926`, `Plus Jakarta Sans + Inter + JetBrains Mono`, strict `60-30-10` accent discipline) plus a built-in **1-click Light Studio** mode (`#F1F5F9` / `#FFFFFF`) with synchronized SVG chart re-rendering.
+- **Bo5 Fearless Timeline & Zero-Clutter Coach Read:** Promoted live `G1..G5` series breadcrumbs and Fearless lockout count to the single-row `58px` header, tucked technical badges (`SHA-256`, `Sync Live GRID`, `Save Session JSON`) into a clean **Data & Tools** popover, added team composition health pills (`AD% / AP% / No Tank`) + ambient 30s stage timer progress bar, and translated algorithmic jargon into plain-English **Coach Read** callouts and 1-line AI recommendation rationales.
+- **Fuzzy Pro-Nickname Search, Trait Pills & Clean-Room Architectural Rift SVG:** Supports pro shorthand (`j4`, `tf`, `mf`, `ks`, `lb`, `gp`, `tk`, `ww`) and instant `All / Tank / AP / Engage` filtering, alongside an upgraded **Clean-Room Architectural Summoner's Rift SVG** showing Top/Mid/Bot lanes, River channel, Voidgrubs & Drake pits, and real GRID `{x, y}` early-jungle hotspots (zero Riot map art).
+
+## Core Calibrated Analytics (v5.0 Engine Preserved & Verified)
 
 1. **Murphy 3-Part Brier Proof & Interactive Pure-SVG Calibration Reliability Curve (`core/calibrated_winprob.py`, `web/`)**
    - Validated **Empirical Bayes Shrinkage + L2 Logistic Regression (Ridge, `lambda=25.0`)** with strict **Leave-One-Out (LOO)** training encoding across **1,697 verified Tier-1 pro LoL games** (also benchmarked Exponential Temporal Patch Decay `t1/2 = 270/365/540d` honestly on 2026 Time-Split Holdout).

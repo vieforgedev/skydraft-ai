@@ -3,157 +3,201 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyDraft AI v5.0 — Calibrated Hextech Fearless Draft War Room</title>
+  <title>SkyDraft AI v6.0 — League of Legends Fearless Draft Coach Stage</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Skip to main War Room</a>
-  <header class="hex-topbar">
-    <div class="brand">
-      <div class="brand-crest" aria-hidden="true">
-        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">
-          <polygon points="14,2 25,8.5 25,19.5 14,26 3,19.5 3,8.5"></polygon>
-          <polygon points="14,6.5 20.5,10.3 20.5,17.7 14,21.5 7.5,17.7 7.5,10.3"></polygon>
-          <line x1="14" y1="6.5" x2="14" y2="21.5"></line>
+  <a href="#main-content" class="skip-link">Skip to Draft Stage</a>
+
+  <!-- SINGLE-ROW LCK 2026 BROADCAST HEADER -->
+  <header class="sd-header">
+    <div class="sd-brand">
+      <div class="sd-crest" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="14,2.5 24.5,8.5 24.5,19.5 14,25.5 3.5,19.5 3.5,8.5"></polygon>
+          <path d="M14 7.5 L20 11 L20 17 L14 20.5 L8 17 L8 11 Z"></path>
+          <line x1="14" y1="7.5" x2="14" y2="20.5"></line>
         </svg>
       </div>
-      <div>
-        <h1 class="brand-title">SKYDRAFT AI</h1>
-        <p class="brand-subtitle">Calibrated Fearless Draft Stage · 173 Champions · Patch-Decay EB + Spatial Heatmap + 2,500-Test Verified</p>
+      <div class="sd-brand-copy">
+        <div class="sd-brand-row">
+          <h1 class="sd-title">SkyDraft AI</h1>
+          <span class="sd-ver-pill">v6.0</span>
+        </div>
+        <p class="sd-sub">Fearless Draft Coach Stage · 1,697 Pro Games</p>
       </div>
     </div>
 
-    <div class="telemetry-strip" aria-live="polite">
-      <span id="dataSourceBadge" class="hex-badge badge-neutral">Connecting...</span>
-      <span id="datasetWindowBadge" class="hex-badge badge-neutral">Window: --</span>
-      <span id="auditChainBadge" class="hex-badge badge-neutral">SHA-256: --</span>
-      <button id="exportBriefingBtn" class="hex-btn hex-btn-ghost btn-sm" type="button" title="Download Coach Anti-Strat Briefing (.md)">Export .md</button>
-      <button id="exportJsonBtn" class="hex-btn hex-btn-ghost btn-sm" type="button" title="Copy Session JSON Snapshot">Save JSON</button>
-      <button id="refreshGridBtn" class="hex-btn hex-btn-ghost btn-sm" type="button" title="Sync Live GRID GraphQL">Sync GRID</button>
+    <!-- Bo5 Fearless Series Timeline Breadcrumbs (Always Visible!) -->
+    <div class="series-timeline" id="seriesTimeline" aria-label="Fearless series progress">
+      <span class="timeline-label">SERIES</span>
+      <div id="seriesGamePills" class="timeline-pills"></div>
+      <button id="vaultQuickJumpBtn" class="vault-jump-pill" type="button" title="Jump to Fearless Lockout Vault">
+        <span id="headerLockoutText">0 Locked</span>
+      </button>
+    </div>
+
+    <!-- Clean Right Action Cluster (Technical clutter tucked inside Data & Tools popover) -->
+    <div class="sd-header-actions">
+      <button id="themeToggleBtn" class="sd-pill-btn" type="button" aria-pressed="false" title="Switch between LCK Broadcast Dark and Clean Light Studio">
+        <svg class="btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+          <path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M4.5 15.5l1.1-1.1M14.4 5.6l1.1-1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span id="themeToggleLabel">Light Studio</span>
+      </button>
+
+      <div class="tools-menu-wrap">
+        <button id="dataToolsBtn" class="sd-pill-btn" type="button" aria-expanded="false" aria-controls="dataToolsPopover">
+          <span>Data &amp; Tools</span>
+          <span class="caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <div id="dataToolsPopover" class="tools-popover hidden" role="region" aria-label="Data integrity and export tools">
+          <div class="tools-meta">
+            <span id="dataSourceBadge" class="sd-chip chip-ok">Connecting...</span>
+            <span id="datasetWindowBadge" class="sd-chip">Window: --</span>
+            <span id="auditChainBadge" class="sd-chip chip-ok">SHA-256: --</span>
+          </div>
+          <div class="tools-actions">
+            <button id="exportJsonBtn" class="sd-pill-btn full" type="button">Save Session JSON</button>
+            <button id="refreshGridBtn" class="sd-pill-btn full" type="button">Sync Live GRID</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="exportBriefingBtn" class="sd-btn-primary" type="button" title="Download Coach Anti-Strat Briefing (.md)">
+        <svg class="btn-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M10 3.5v9M10 12.5L6.5 9M10 12.5L13.5 9M4 15.5h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Export Brief</span>
+      </button>
     </div>
   </header>
 
   <main id="main-content" class="war-shell">
-    <section id="errorBanner" class="hex-banner banner-error hidden" role="alert">
+    <section id="errorBanner" class="sd-banner banner-error hidden" role="alert">
       <span id="errorText"></span>
-      <button id="dismissErrorBtn" class="hex-btn hex-btn-ghost btn-sm" type="button">Dismiss</button>
+      <button id="dismissErrorBtn" class="sd-pill-btn sm" type="button">Dismiss</button>
     </section>
 
-    <!-- Compact Hextech Match Control Bar -->
-    <section class="hex-card control-bar" aria-label="Series Setup">
-      <div class="control-group">
-        <label for="blueTeamSelect">Blue Side</label>
-        <select id="blueTeamSelect"></select>
-      </div>
-      <div class="control-group">
-        <label for="redTeamSelect">Red Side</label>
-        <select id="redTeamSelect"></select>
-      </div>
-      <div class="control-group control-sm">
-        <label for="formatSelect">Format</label>
-        <select id="formatSelect">
+    <!-- SLIM 1-LINE MATCHUP & QUICK SCENARIO BAR -->
+    <section class="sd-match-bar" aria-label="Matchup and Scenarios">
+      <div class="match-selectors">
+        <div class="inline-select">
+          <span class="side-dot dot-blue" aria-hidden="true"></span>
+          <label for="blueTeamSelect" class="sr-only">Blue Side Team</label>
+          <select id="blueTeamSelect"></select>
+        </div>
+        <span class="vs-sep">vs</span>
+        <div class="inline-select">
+          <span class="side-dot dot-red" aria-hidden="true"></span>
+          <label for="redTeamSelect" class="sr-only">Red Side Team</label>
+          <select id="redTeamSelect"></select>
+        </div>
+        <select id="formatSelect" class="compact-sel" aria-label="Series Format">
           <option value="5" selected>Bo5</option>
           <option value="3">Bo3</option>
         </select>
-      </div>
-      <div class="control-group">
-        <label for="modeSelect">Ruleset</label>
-        <select id="modeSelect">
-          <option value="HARD_FEARLESS" selected>Hard Fearless (Global Lock)</option>
-          <option value="SOFT_FEARLESS">Soft Fearless (Own Lock)</option>
-          <option value="STANDARD">Standard Tournament</option>
+        <select id="modeSelect" class="compact-sel" aria-label="Draft Ruleset">
+          <option value="HARD_FEARLESS" selected>Hard Fearless</option>
+          <option value="SOFT_FEARLESS">Soft Fearless</option>
+          <option value="STANDARD">Standard</option>
         </select>
       </div>
-      <div class="control-actions">
-        <button id="newSeriesBtn" class="hex-btn hex-btn-blue" type="button">New Series</button>
-        <button id="demoGame2Btn" class="hex-btn hex-btn-gold" type="button">G2 Fearless</button>
-        <button id="demoMidDraftBtn" class="hex-btn hex-btn-cyan" type="button" title="Jump to Game 2 Step 18: 3 Blue vs 4 Red locked (7/10 players)">3v4 Mid-Draft (7/10)</button>
-        <label class="ai-toggle" title="Auto-play opponent turns using the 3-Agent AI">
+
+      <div class="scenario-actions">
+        <button id="newSeriesBtn" class="sd-pill-btn sm" type="button">New Series</button>
+        <button id="demoGame2Btn" class="sd-pill-btn sm accent-gold" type="button">G2 Fearless</button>
+        <button id="demoMidDraftBtn" class="sd-pill-btn sm accent-blue" type="button" title="Jump to Game 2 Step 18: 3 Blue vs 4 Red locked (7/10 players)">3v4 Mid-Draft (7/10)</button>
+        <label class="ai-toggle-pill" title="Auto-play opponent turns using the 3-Agent AI">
           <input id="autoEnemyToggle" type="checkbox" />
           <span>AI Enemy</span>
         </label>
       </div>
     </section>
 
-    <!-- Hextech Broadcast Scoreboard & Live Win Probability Bar -->
-    <section class="hex-card stage-scoreboard" aria-label="Broadcast Scoreboard">
-      <div class="team-crest blue-side">
-        <span class="side-tag blue">BLUE</span>
-        <div class="team-meta">
-          <strong id="blueTeamLabel">Cloud9 Kia</strong>
-          <span id="blueCompMini" class="mono-micro">AD 0% · AP 0% · TANK 0%</span>
+    <!-- SLEEK LCK BROADCAST SCOREBOARD & LIVE WIN PROBABILITY BAR -->
+    <section class="sd-scoreboard" aria-label="Broadcast Scoreboard">
+      <div class="team-plate blue-plate">
+        <span class="side-pill blue">BLUE</span>
+        <div class="team-copy">
+          <strong id="blueTeamLabel" class="team-name">Cloud9 Kia</strong>
+          <div id="blueCompMini" class="comp-health-pills"></div>
         </div>
-        <span id="blueScoreLabel" class="series-score">0</span>
+        <span id="blueScoreLabel" class="series-score blue-text">0</span>
       </div>
 
-      <div class="stage-center-hud">
-        <div class="hud-top-row">
-          <span id="gamePhaseLabel" class="mono-gold">GAME 1 · BO5 · HARD FEARLESS</span>
-          <div class="timer-pill" aria-label="30-Second Stage Timer">
+      <div class="stage-hud-center">
+        <div class="hud-meta-line">
+          <span id="gamePhaseLabel" class="phase-tag">GAME 2 · BO5 · HARD FEARLESS</span>
+          <div class="timer-capsule" aria-label="30-Second Stage Timer">
+            <div class="timer-track"><div id="timerProgressBar" class="timer-fill"></div></div>
             <span id="stageTimerValue" class="timer-digits">30s</span>
-            <button id="timerToggleBtn" class="timer-btn" type="button" title="Start / Pause 30s Stage Clock">Start</button>
-            <button id="timerResetBtn" class="timer-btn" type="button" title="Reset Clock">30s</button>
+            <button id="timerToggleBtn" class="timer-mini-btn" type="button" title="Start / Pause 30s Clock">Start</button>
+            <button id="timerResetBtn" class="timer-mini-btn" type="button" title="Reset 30s Clock">30s</button>
           </div>
         </div>
-        <div id="activeTurnLabel" class="turn-headline">Initializing Hextech Stage...</div>
-        <div class="winprob-bar-wrap" aria-label="Calibrated Win Probability with Uncertainty Band">
+
+        <div id="activeTurnLabel" class="turn-headline">Loading Draft Stage...</div>
+
+        <div class="winprob-bar-wrap" aria-label="Calibrated Win Probability">
           <span id="blueWinProbLabel" class="prob-num blue-text">50.0%</span>
           <div class="winprob-track">
             <div id="blueWinProbFill" class="winprob-fill"></div>
           </div>
           <span id="redWinProbLabel" class="prob-num red-text">50.0%</span>
         </div>
-        <div id="winProbMetaLine" class="mono-micro prob-meta" aria-live="polite">E[P(Win)] ± --% · 5-Fold CV Brier -- · AUC --</div>
+        <div id="winProbMetaLine" class="prob-verdict" aria-live="polite">Evaluating draft edge...</div>
       </div>
 
-      <div class="team-crest red-side">
-        <span id="redScoreLabel" class="series-score">0</span>
-        <div class="team-meta right-align">
-          <strong id="redTeamLabel">Team Liquid</strong>
-          <span id="redCompMini" class="mono-micro">AD 0% · AP 0% · TANK 0%</span>
+      <div class="team-plate red-plate">
+        <span id="redScoreLabel" class="series-score red-text">0</span>
+        <div class="team-copy right-align">
+          <strong id="redTeamLabel" class="team-name">Team Liquid</strong>
+          <div id="redCompMini" class="comp-health-pills right-align"></div>
         </div>
-        <span class="side-tag red">RED</span>
+        <span class="side-pill red">RED</span>
       </div>
     </section>
 
-    <!-- Symmetrical 3-Column League of Legends Hextech Draft Stage -->
+    <!-- SYMMETRICAL 3-COLUMN LCK / WORLDS DRAFT ARENA -->
     <section class="draft-arena" aria-label="Symmetrical 3-Column Draft Stage">
       <!-- LEFT WING: BLUE SIDE -->
-      <aside class="hex-card wing-panel wing-blue">
+      <aside class="sd-card wing-panel wing-blue">
         <div class="wing-head">
-          <span class="wing-title blue-text">BLUE DRAFT</span>
-          <span id="blueFlexBadge" class="mono-micro">Flex: --</span>
+          <span class="wing-title blue-text">Blue Draft</span>
+          <span id="blueFlexBadge" class="wing-meta">Flex: --</span>
         </div>
         <div class="ban-strip-wrap">
-          <span class="micro-label">BANS</span>
+          <span class="micro-lbl">Bans</span>
           <div id="blueBansList" class="ban-strip"></div>
         </div>
         <div id="bluePicksList" class="pick-column-stack"></div>
       </aside>
 
-      <!-- CENTER ARENA: PRUNING FUNNEL + QUICK TOP 3 + 70-CHAMPION GRID -->
-      <section class="hex-card center-stage">
-        <!-- Search-Space Pruning Funnel Strip -->
-        <div class="pruning-strip" aria-label="Dynamic Search-Space Pruning Funnel">
-          <div class="pruning-head">
-            <span class="mono-gold">CONDITIONAL SEARCH-SPACE PRUNING</span>
-            <span id="pruningStepsBadge" class="mono-micro">173 -> -- -> --</span>
+      <!-- CENTER STAGE: COACH READ + TOP-3 AI CALLS + FAST CHAMPION PICKER -->
+      <section class="sd-card center-stage">
+        <!-- Plain-English Coach Tactical Read (Replaces raw "CONDITIONAL SEARCH-SPACE PRUNING") -->
+        <div class="coach-read-strip" aria-label="Live Coach Tactical Read">
+          <div class="coach-read-head">
+            <span class="coach-read-badge">Coach Read</span>
+            <div id="exploitPills" class="exploit-pills"></div>
+            <span id="pruningStepsBadge" class="pool-count-tag">-- options</span>
           </div>
-          <div id="exploitPills" class="exploit-pills"></div>
         </div>
 
-        <!-- Coach 1-Click Quick Recommendations (Top 3) -->
+        <!-- Instant 1-Click Coach Calls (Top 3 AI Recommendations with Plain-English Rationale) -->
         <div class="quick-rec-bar">
           <div class="quick-rec-head">
-            <span class="mono-micro">INSTANT COACH CALLS (ENTER = APPLY #1 · CTRL+Z = UNDO)</span>
+            <span class="quick-rec-label">Top AI Recommendations <span class="hotkey-hint">(Enter = Lock #1 · Ctrl+Z = Undo)</span></span>
             <div class="quick-actions">
-              <button id="applyTopRecBtn" class="hex-btn hex-btn-gold btn-sm" type="button">Apply Top AI Pick/Ban</button>
-              <button id="autoStepBtn" class="hex-btn hex-btn-ghost btn-sm" type="button">AI Step</button>
-              <button id="undoBtn" class="hex-btn hex-btn-ghost btn-sm" type="button">Undo</button>
+              <button id="applyTopRecBtn" class="sd-btn-accent sm" type="button">Lock #1 Call</button>
+              <button id="autoStepBtn" class="sd-pill-btn sm" type="button">AI Step</button>
+              <button id="undoBtn" class="sd-pill-btn sm" type="button">Undo</button>
             </div>
           </div>
           <div id="quickRecStrip" class="quick-rec-grid"></div>
@@ -162,64 +206,79 @@
         <!-- Game Completion Bar (visible at 20/20) -->
         <div id="completeGamePanel" class="complete-game-bar hidden">
           <div class="complete-copy">
-            <span class="mono-gold">Draft Complete (20/20). Commit 10 Picks to Fearless Vault:</span>
+            <strong>Draft Complete (20/20) — Commit 10 Picks to Fearless Vault</strong>
             <label class="swap-toggle">
               <input id="swapSidesCheckbox" type="checkbox" checked />
               Swap Blue &harr; Red sides &amp; rosters for next game
             </label>
           </div>
           <div class="complete-actions">
-            <button id="blueWinBtn" class="hex-btn hex-btn-blue btn-sm" type="button">Blue Won &rarr; Next Game</button>
-            <button id="redWinBtn" class="hex-btn hex-btn-red btn-sm" type="button">Red Won &rarr; Next Game</button>
+            <button id="blueWinBtn" class="sd-btn-blue sm" type="button">Blue Won &rarr; Next Game</button>
+            <button id="redWinBtn" class="sd-btn-red sm" type="button">Red Won &rarr; Next Game</button>
           </div>
         </div>
 
-        <!-- Champion Picker with Role Icons & Fast Search -->
+        <!-- Smart Fuzzy Champion Picker (Supports nicknames J4, TF, MF, KS + Trait quick pills) -->
         <div class="picker-controls">
-          <input id="champSearchInput" type="search" placeholder="Press / to filter champion, role, or style (e.g. Vi, TANK, ENGAGE)..." aria-label="Filter champions" />
-          <div class="role-filters" id="roleFilters" role="group" aria-label="Role filter"></div>
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <input id="champSearchInput" type="search" placeholder="Search champion or nickname (e.g. Vi, J4, TF, KS, Tank) — press /" aria-label="Filter champions" />
+          </div>
+          <div class="filter-pills-bar">
+            <div class="role-filters" id="roleFilters" role="group" aria-label="Role filter"></div>
+            <div class="trait-filters" id="traitFilters" role="group" aria-label="Tactical trait filter">
+              <button class="trait-btn active" type="button" data-trait="ALL">All</button>
+              <button class="trait-btn" type="button" data-trait="TANK">Tank</button>
+              <button class="trait-btn" type="button" data-trait="AP">AP</button>
+              <button class="trait-btn" type="button" data-trait="ENGAGE">Engage</button>
+            </div>
+          </div>
         </div>
+
         <div id="championGrid" class="champ-grid" aria-live="polite"></div>
       </section>
 
       <!-- RIGHT WING: RED SIDE -->
-      <aside class="hex-card wing-panel wing-red">
+      <aside class="sd-card wing-panel wing-red">
         <div class="wing-head">
-          <span class="wing-title red-text">RED DRAFT</span>
-          <span id="redFlexBadge" class="mono-micro">Flex: --</span>
+          <span class="wing-title red-text">Red Draft</span>
+          <span id="redFlexBadge" class="wing-meta">Flex: --</span>
         </div>
         <div class="ban-strip-wrap">
-          <span class="micro-label">BANS</span>
+          <span class="micro-lbl">Bans</span>
           <div id="redBansList" class="ban-strip"></div>
         </div>
         <div id="redPicksList" class="pick-column-stack"></div>
       </aside>
     </section>
 
-    <!-- Anti-Overload 4-Tab Deep Analytics Deck -->
-    <section class="hex-card analytics-deck" aria-label="Coach Deep Analytics Tabs">
+    <!-- 4-TAB COACH DEEP ANALYTICS DECK -->
+    <section class="sd-card analytics-deck" aria-label="Coach Deep Analytics Tabs">
       <div class="deck-tabs" role="tablist">
         <button class="deck-tab active" type="button" role="tab" data-tab="council" aria-selected="true">
-          1. 3-Agent Council &amp; Win-Prob Factors
+          1. Coach Rationale &amp; Win Drivers
         </button>
         <button class="deck-tab" type="button" role="tab" data-tab="rosters" aria-selected="false">
-          2. 10-Player Active Rosters &amp; Fearless Vault <span id="lockoutCountBadge" class="tab-pill">0 Locked</span>
+          2. Rosters &amp; Fearless Vault <span id="lockoutCountBadge" class="tab-pill">0 Locked</span>
         </button>
         <button class="deck-tab" type="button" role="tab" data-tab="comp" aria-selected="false">
-          3. Comp 6-Axis Radar, Flaws &amp; Jungle Plan
+          3. Comp Radar &amp; Jungle Rift Map
         </button>
         <button class="deck-tab" type="button" role="tab" data-tab="whatif" aria-selected="false">
-          4. What-If Simulator, Equity &amp; GRID Macro
+          4. What-If Simulator &amp; Team Macro
         </button>
       </div>
 
-      <!-- TAB 1: 3-Agent Scouting Council + 5-Factor Win Prob + Provenance -->
+      <!-- TAB 1: Plain-English Coach Rationale + Win Drivers + Calibrated Model Proof -->
       <div id="tab-council" class="tab-pane active">
         <div class="council-layout">
           <div class="council-main">
             <div class="pane-head">
-              <h2>Evidence-Locked 3-Agent Scouting Council</h2>
-              <span id="verifierBadge" class="hex-badge badge-success">Verifier: Checking</span>
+              <h2>Evidence-Backed Coach Recommendations</h2>
+              <span id="verifierBadge" class="sd-chip chip-ok">Rules Verified</span>
             </div>
             <div id="depletionAlerts" class="alerts-stack"></div>
             <div id="recommendationsList" class="rec-stack" aria-live="polite"></div>
@@ -228,18 +287,25 @@
           <div class="council-side">
             <div class="sub-card">
               <div class="pane-head">
-                <h3>Calibrated Win Probability &amp; CV Proof</h3>
-                <span id="latencyBadge" class="hex-badge badge-neutral">0 ms</span>
+                <h3>What's Driving the Edge</h3>
+                <span id="latencyBadge" class="sd-chip">0 ms</span>
+              </div>
+              <div id="winProbFactorsList" class="factors-stack"></div>
+            </div>
+
+            <div class="sub-card">
+              <div class="pane-head">
+                <h3>Model Calibration Proof</h3>
+                <span class="sd-chip">1,697 Pro Games</span>
               </div>
               <div id="calibratedEvalCard" class="cal-eval-box"></div>
               <div id="reliabilityChartWrap" class="reliability-chart-wrap"></div>
-              <div id="winProbFactorsList" class="factors-stack"></div>
             </div>
 
             <div id="provenanceCard" class="sub-card hidden" aria-live="polite">
               <div class="pane-head">
-                <h3>GRID Match Provenance Inspector</h3>
-                <button id="closeProvenanceBtn" class="hex-btn hex-btn-ghost btn-sm" type="button">Close</button>
+                <h3>GRID Match Inspector</h3>
+                <button id="closeProvenanceBtn" class="sd-pill-btn sm" type="button">Close</button>
               </div>
               <div id="provenanceBody" class="provenance-box"></div>
             </div>
@@ -251,32 +317,34 @@
       <div id="tab-rosters" class="tab-pane">
         <div class="pane-head">
           <div>
-            <h2>Cloud9 Kia Roster Depth, 2027 Rebuild &amp; 10-Player Comfort Pools</h2>
-            <p class="muted-note">Switch between 2026 active/Split 1 lineups, the confirmed 2027 rebuild (Frog, Blaber, Loki, Yeon, CoreJJ), or swap any substitute/transfer target below to recompute E[P(Win)] ± σ% instantly.</p>
+            <h2>Cloud9 Kia Roster Depth, 2027 Rebuild &amp; Comfort Pools</h2>
+            <p class="muted-note">Switch between 2026 Split 1, Active, or the confirmed 2027 rebuild (Frog, Blaber, Loki, Yeon, CoreJJ), or swap any substitute/target below to update win probability immediately.</p>
           </div>
-          <button id="saveRostersBtn" class="hex-btn hex-btn-gold btn-sm" type="button">Apply 10-Player Roster</button>
+          <button id="saveRostersBtn" class="sd-btn-accent sm" type="button">Apply 10-Player Roster</button>
         </div>
+
         <div class="sub-card preset-card">
           <div class="pane-head">
             <h3>Cloud9 Kia Era Switcher (1-Click Presets)</h3>
-            <span id="c9ChallengersNote" class="mono-micro">C9 Challengers: inactive since 2023</span>
+            <span id="c9ChallengersNote" class="wing-meta">C9 Challengers: inactive since 2023</span>
           </div>
           <div id="c9PresetButtons" class="preset-btn-row"></div>
         </div>
+
         <div class="rosters-two-col">
           <div class="sub-card">
-            <h3 class="blue-text">BLUE 5 STARTERS</h3>
+            <h3 class="blue-text">Blue 5 Starters</h3>
             <div id="blueRosterEditor" class="roster-editor-list"></div>
           </div>
           <div class="sub-card">
-            <h3 class="red-text">RED 5 STARTERS</h3>
+            <h3 class="red-text">Red 5 Starters</h3>
             <div id="redRosterEditor" class="roster-editor-list"></div>
           </div>
         </div>
 
         <div class="sub-card scout-pool-card">
           <div class="pane-head">
-            <h3>Cloud9 Ecosystem: Substitutes, Former Stars &amp; Transfer Targets (What-If Swap)</h3>
+            <h3>Cloud9 Ecosystem: Substitutes, Former Stars &amp; Transfer Targets</h3>
             <div id="scoutGroupFilters" class="role-filters"></div>
           </div>
           <div id="c9ScoutingPoolGrid" class="scout-grid"></div>
@@ -284,20 +352,20 @@
 
         <div class="sub-card vault-card">
           <div class="pane-head">
-            <h3>Fearless Lockout Vault (Series-Wide Unavailable Picks)</h3>
-            <span id="vaultSummaryMeta" class="mono-micro">0 locked across prior games</span>
+            <h3>Fearless Lockout Vault (Unavailable Picks Across Series)</h3>
+            <span id="vaultSummaryMeta" class="wing-meta">0 locked across prior games</span>
           </div>
           <div id="fearlessVaultList" class="vault-grid"></div>
         </div>
       </div>
 
-      <!-- TAB 3: Team Comp 6-Axis Radar, Vulnerabilities & Jungle Pathing -->
+      <!-- TAB 3: Team Comp 6-Axis Radar, Vulnerabilities & Architectural Rift Jungle Map -->
       <div id="tab-comp" class="tab-pane">
         <div class="comp-grid">
           <div class="sub-card radar-card">
             <div class="pane-head">
               <h3>6-Axis Composition Radar (Blue vs Red)</h3>
-              <span class="mono-micro">Engage · Poke · Pick · Protect · Split · Scaling</span>
+              <span class="wing-meta">Engage · Poke · Pick · Protect · Split · Scaling</span>
             </div>
             <div id="compRadarContainer" class="radar-wrap"></div>
             <div id="powerCurveStrip" class="power-curve-strip"></div>
@@ -305,8 +373,8 @@
 
           <div class="sub-card">
             <div class="pane-head">
-              <h3>Live Strengths, Vulnerabilities &amp; Exploits</h3>
-              <span class="mono-micro">Conditioned on current picks</span>
+              <h3>Live Strengths &amp; Draft Vulnerabilities</h3>
+              <span class="wing-meta">Updated on every pick</span>
             </div>
             <div id="vulnerabilitiesGrid" class="vuln-two-col"></div>
           </div>
@@ -315,16 +383,16 @@
         <div class="comp-grid-bottom">
           <div class="sub-card">
             <div class="pane-head">
-              <h3>Spatial Jungle Pathing Heatmap &amp; 2026 Objective Plan</h3>
-              <span class="mono-micro">1:15–10:00 Real GRID {x,y} Aggregate</span>
+              <h3>Early Jungle Pathing Rift Map (1:15–10:00)</h3>
+              <span class="wing-meta">Real GRID {x, y} Aggregate</span>
             </div>
             <div id="spatialHeatmapRow" class="spatial-heatmap-row"></div>
             <div id="jungleBlueprintBox" class="vuln-two-col"></div>
           </div>
           <div class="sub-card">
             <div class="pane-head">
-              <h3>Fearless Pinch Meter (G1–5) &amp; Side Shift</h3>
-              <span class="mono-micro">Empirical 1,697-Game Benchmark</span>
+              <h3>Fearless Pinch Meter (G1–G5) &amp; Side Shift</h3>
+              <span class="wing-meta">1,697-Game Pro Benchmark</span>
             </div>
             <div id="pinchMeterBox" class="pinch-meter-box"></div>
             <div id="fearlessShiftBox" class="equity-box"></div>
@@ -338,23 +406,23 @@
           <div class="sub-card">
             <div class="pane-head">
               <h3>What-If Pool Shrinkage Simulator</h3>
-              <button id="runWhatIfBtn" class="hex-btn hex-btn-cyan btn-sm" type="button">Simulate Top 2</button>
+              <button id="runWhatIfBtn" class="sd-btn-blue sm" type="button">Simulate Top 2</button>
             </div>
-            <p class="muted-note">Project remaining catalog role depth after upcoming picks/bans without mutating the live series state.</p>
+            <p class="muted-note">Preview how upcoming picks/bans shrink each role's open champion pool without modifying the live draft.</p>
             <div id="whatIfOutput" class="whatif-box"></div>
           </div>
 
           <div class="sub-card">
             <div class="pane-head">
-              <h3>Remaining Draft Equity &amp; Next-Game Side Advisor</h3>
-              <span id="equityBadge" class="hex-badge badge-neutral">Equity: --</span>
+              <h3>Remaining Draft Equity &amp; Next-Game Side Call</h3>
+              <span id="equityBadge" class="sd-chip">Equity: --</span>
             </div>
             <div id="equitySummaryBox" class="equity-box"></div>
           </div>
         </div>
 
         <div class="sub-card macro-bottom">
-          <h3>GRID Macro &amp; 2026 Feats of Strength Comparison</h3>
+          <h3>Team Macro &amp; 2026 Feats of Strength Comparison</h3>
           <div id="macroComparison" class="macro-grid"></div>
         </div>
       </div>
@@ -362,7 +430,7 @@
 
     <footer class="legal-footer">
       <p>
-        SkyDraft AI v5.0 (MIT Codebase) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
+        SkyDraft AI v6.0 (MIT Open Source) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
         SkyDraft AI isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
       </p>
     </footer>

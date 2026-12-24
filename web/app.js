@@ -1,4 +1,4 @@
-/* SkyDraft AI v5.0 — Calibrated Hextech 10-Player Conditional War Room Client (Zero XSS Sinks) */
+/* SkyDraft AI v6.0 — LCK 2026 Broadcast Coach Stage Client (Zero XSS Sinks, Dual Theme) */
 
 (() => {
   "use strict";
@@ -6,12 +6,42 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const ROLES = ["TOP", "JUNGLE", "MID", "BOT", "SUPPORT"];
 
+  // Pro esports nickname shortcuts for instant search under 30-second draft clock
+  const CHAMP_ALIASES = {
+    j4: "jarvan iv",
+    tf: "twisted fate",
+    mf: "miss fortune",
+    lb: "leblanc",
+    gp: "gangplank",
+    ks: "k'sante",
+    ksante: "k'sante",
+    ez: "ezreal",
+    kaisa: "kai'sa",
+    xin: "xin zhao",
+    ren: "renekton",
+    ali: "alistar",
+    naut: "nautilus",
+    ori: "orianna",
+    cait: "caitlyn",
+    sej: "sejuani",
+    morde: "mordekaiser",
+    cam: "camille",
+    wu: "wukong",
+    panth: "pantheon",
+    noc: "nocturne",
+    tk: "tahm kench",
+    sol: "aurelion sol",
+    asol: "aurelion sol",
+  };
+
   const state = {
     meta: null,
     bundle: null,
     roleFilter: "ALL",
+    traitFilter: "ALL",
     searchQuery: "",
     activeTab: "council",
+    lightTheme: false,
     timerSec: 30,
     timerHandle: null,
     autoEnemyBusy: false,
@@ -20,6 +50,13 @@
   };
 
   const els = {
+    seriesGamePills: document.getElementById("seriesGamePills"),
+    vaultQuickJumpBtn: document.getElementById("vaultQuickJumpBtn"),
+    headerLockoutText: document.getElementById("headerLockoutText"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
+    themeToggleLabel: document.getElementById("themeToggleLabel"),
+    dataToolsBtn: document.getElementById("dataToolsBtn"),
+    dataToolsPopover: document.getElementById("dataToolsPopover"),
     dataSourceBadge: document.getElementById("dataSourceBadge"),
     datasetWindowBadge: document.getElementById("datasetWindowBadge"),
     auditChainBadge: document.getElementById("auditChainBadge"),
@@ -44,6 +81,7 @@
     blueScoreLabel: document.getElementById("blueScoreLabel"),
     redScoreLabel: document.getElementById("redScoreLabel"),
     gamePhaseLabel: document.getElementById("gamePhaseLabel"),
+    timerProgressBar: document.getElementById("timerProgressBar"),
     stageTimerValue: document.getElementById("stageTimerValue"),
     timerToggleBtn: document.getElementById("timerToggleBtn"),
     timerResetBtn: document.getElementById("timerResetBtn"),
@@ -70,6 +108,7 @@
     redWinBtn: document.getElementById("redWinBtn"),
     champSearchInput: document.getElementById("champSearchInput"),
     roleFilters: document.getElementById("roleFilters"),
+    traitFilters: document.getElementById("traitFilters"),
     championGrid: document.getElementById("championGrid"),
     lockoutCountBadge: document.getElementById("lockoutCountBadge"),
     verifierBadge: document.getElementById("verifierBadge"),
@@ -104,6 +143,46 @@
     equitySummaryBox: document.getElementById("equitySummaryBox"),
     macroComparison: document.getElementById("macroComparison"),
   };
+
+  function chartPalette() {
+    return state.lightTheme
+      ? {
+          bg: "#F8FAFC",
+          panel: "#EEF2F7",
+          grid: "#CBD5E1",
+          axis: "#475569",
+          label: "#334155",
+          blue: "#0284C7",
+          blueFill: "rgba(2, 132, 199, 0.22)",
+          red: "#E11D48",
+          redFill: "rgba(225, 29, 72, 0.18)",
+          cyan: "#0D9488",
+          gold: "#B45309",
+          lane: "#CBD5E1",
+          jungle: "#E2E8F0",
+          river: "#BAE6FD",
+          grubs: "#7C3AED",
+          drake: "#D97706",
+        }
+      : {
+          bg: "#0B1220",
+          panel: "#111A2B",
+          grid: "#233046",
+          axis: "#64748B",
+          label: "#94A3B8",
+          blue: "#38BDF8",
+          blueFill: "rgba(56, 189, 248, 0.25)",
+          red: "#F43F5E",
+          redFill: "rgba(244, 63, 94, 0.22)",
+          cyan: "#10B981",
+          gold: "#F59E0B",
+          lane: "#1E2B42",
+          jungle: "#121C2D",
+          river: "#163A59",
+          grubs: "#C084FC",
+          drake: "#FBBF24",
+        };
+  }
 
   function clearNode(node) {
     while (node.firstChild) node.removeChild(node.firstChild);
@@ -148,9 +227,7 @@
       img.src = portraitUrl(champName);
       img.alt = champName;
       img.loading = "lazy";
-      img.addEventListener("error", () => {
-        img.remove();
-      });
+      img.addEventListener("error", () => img.remove());
       box.appendChild(img);
     }
     return box;
@@ -166,11 +243,17 @@
     return data;
   }
 
-  /* 30-Second Stage Timer */
+  /* Calm Ambient 30-Second Stage Timer */
   function renderTimer() {
     els.stageTimerValue.textContent = `${state.timerSec}s`;
-    els.stageTimerValue.classList.toggle("urgent", state.timerSec <= 9);
+    els.stageTimerValue.classList.toggle("urgent", state.timerSec <= 8);
     els.timerToggleBtn.textContent = state.timerHandle ? "Pause" : "Start";
+    if (els.timerProgressBar) {
+      const pct = Math.max(0, Math.min(100, (state.timerSec / 30) * 100));
+      els.timerProgressBar.style.width = `${pct}%`;
+      els.timerProgressBar.classList.toggle("mid", state.timerSec <= 15 && state.timerSec > 8);
+      els.timerProgressBar.classList.toggle("low", state.timerSec <= 8);
+    }
   }
 
   function resetTimer() {
@@ -193,7 +276,6 @@
     renderTimer();
   }
 
-  /* Tabs */
   function switchTab(tabId) {
     state.activeTab = tabId;
     document.querySelectorAll(".deck-tab").forEach((btn) => {
@@ -209,16 +291,16 @@
   function renderTelemetryMeta(meta) {
     if (meta.data_source === "GRID_LIVE") {
       els.dataSourceBadge.textContent = `LIVE GRID (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "hex-badge badge-success";
+      els.dataSourceBadge.className = "sd-chip chip-ok";
     } else if (meta.data_source === "GRID_OFFICIAL_STARTER") {
       els.dataSourceBadge.textContent = `Cloud9 x GRID (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "hex-badge badge-success";
+      els.dataSourceBadge.className = "sd-chip chip-ok";
     } else {
       const calN = (meta.calibrated_model_summary && meta.calibrated_model_summary.dataset_summary && meta.calibrated_model_summary.dataset_summary.valid_games) || 0;
       els.dataSourceBadge.textContent = calN > 0
-        ? `Calibrated ${calN}G + Schema (${meta.series_count}s)`
-        : `Verified GRID Schema (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "hex-badge badge-success";
+        ? `Calibrated ${calN}G (${meta.series_count} series)`
+        : `GRID Schema (${meta.series_count} series)`;
+      els.dataSourceBadge.className = "sd-chip chip-ok";
     }
     els.datasetWindowBadge.textContent = meta.dataset_window || "Window: --";
   }
@@ -244,7 +326,8 @@
     const roles = ["ALL", ...ROLES];
     clearNode(els.roleFilters);
     roles.forEach((role) => {
-      const btn = el("button", `role-btn ${state.roleFilter === role ? "active" : ""}`, role === "JUNGLE" ? "JGL" : role === "SUPPORT" ? "SUP" : role);
+      const lbl = role === "ALL" ? "All" : role === "JUNGLE" ? "Jgl" : role === "SUPPORT" ? "Sup" : role[0] + role.slice(1).toLowerCase();
+      const btn = el("button", `role-btn ${state.roleFilter === role ? "active" : ""}`, lbl);
       btn.type = "button";
       btn.addEventListener("click", () => {
         state.roleFilter = role;
@@ -253,6 +336,44 @@
       });
       els.roleFilters.appendChild(btn);
     });
+  }
+
+  function renderSeriesTimeline(session) {
+    if (!els.seriesGamePills) return;
+    clearNode(els.seriesGamePills);
+    const total = Number(session.format_bo || 5);
+    const cur = Number(session.current_game_number || 1);
+    const history = session.completed_games || [];
+    for (let g = 1; g <= total; g += 1) {
+      const done = history.find((item) => item.game_number === g);
+      let cls = "game-pill";
+      let txt = `G${g}`;
+      if (done) {
+        const blueWon = done.winner_side === "BLUE" || done.winner_team === session.blue_team;
+        cls += blueWon ? " done-blue" : " done-red";
+        txt = `G${g} ${blueWon ? "B" : "R"}`;
+      } else if (g === cur && !session.is_series_over) {
+        cls += " is-live";
+        txt = `G${g} Live`;
+      }
+      els.seriesGamePills.appendChild(el("span", cls, txt));
+    }
+    const lockCount = (session.fearless_lockouts || []).length;
+    if (els.headerLockoutText) {
+      els.headerLockoutText.textContent = `${lockCount} Locked`;
+    }
+  }
+
+  function renderCompHealthPills(container, comp) {
+    clearNode(container);
+    if (!comp || !comp.damage_split) return;
+    const d = comp.damage_split;
+    const adWarn = d.ad_pct >= 80 && d.ap_pct === 0;
+    const apWarn = d.ap_pct >= 80 && d.ad_pct === 0;
+    const tankWarn = d.tank_pct === 0 && (d.ad_pct + d.ap_pct) > 0;
+    container.appendChild(el("span", `health-chip ${adWarn ? "warn" : ""}`, `AD ${d.ad_pct}%`));
+    container.appendChild(el("span", `health-chip ${apWarn ? "warn" : ""}`, `AP ${d.ap_pct}%`));
+    container.appendChild(el("span", `health-chip ${tankWarn ? "warn" : d.tank_pct >= 20 ? "good" : ""}`, tankWarn ? "No Tank" : `Tank ${d.tank_pct}%`));
   }
 
   function renderBanStrip(container, bans, side, nextSlot) {
@@ -296,7 +417,7 @@
       card.appendChild(makePortraitBox(champ, `${side[0]}${i + 1}`));
       const info = el("div", "pick-info");
       const top = el("div", "pick-top-line");
-      top.appendChild(el("span", "pick-champ-name", champ || (isNext ? "LOCKING NOW..." : `Open Slot ${side[0]}${i + 1}`)));
+      top.appendChild(el("span", "pick-champ-name", champ || (isNext ? "Locking Now..." : `Open ${side[0]}${i + 1}`)));
       const fitCode = pInfo ? pInfo.pool_fit : "OPEN";
       const fitLabel = fitCode === "SIGNATURE" ? "SIG" : fitCode === "COMFORT" ? "COMFORT" : fitCode === "OFF_POOL" ? "OFF-POOL" : "OPEN";
       top.appendChild(el("span", `fit-pill fit-${fitCode}`, fitLabel));
@@ -320,6 +441,7 @@
   }
 
   function renderStageAndBoard(session, council) {
+    renderSeriesTimeline(session);
     els.blueTeamLabel.textContent = session.blue_team;
     els.redTeamLabel.textContent = session.red_team;
     els.blueScoreLabel.textContent = String(session.blue_series_wins);
@@ -328,14 +450,8 @@
 
     const bComp = council.comp_diagnostics && council.comp_diagnostics.blue;
     const rComp = council.comp_diagnostics && council.comp_diagnostics.red;
-    if (bComp) {
-      const d = bComp.damage_split;
-      els.blueCompMini.textContent = `AD ${d.ad_pct}% · AP ${d.ap_pct}% · TANK ${d.tank_pct}%`;
-    }
-    if (rComp) {
-      const d = rComp.damage_split;
-      els.redCompMini.textContent = `AD ${d.ad_pct}% · AP ${d.ap_pct}% · TANK ${d.tank_pct}%`;
-    }
+    renderCompHealthPills(els.blueCompMini, bComp);
+    renderCompHealthPills(els.redCompMini, rComp);
 
     const fa = council.flex_ambiguity || {};
     els.blueFlexBadge.textContent = `Flex: ${fa.blue_legal_assignments || 0} paths`;
@@ -348,13 +464,18 @@
     els.blueWinProbLabel.textContent = `${bPct}%`;
     els.redWinProbLabel.textContent = `${rPct}%`;
     els.blueWinProbFill.style.width = `${bPct}%`;
+
+    // Plain-English Coach Verdict (Math proof cleanly homed in Tab 1 Model Calibration Proof!)
     if (els.winProbMetaLine) {
-      const cal = council.calibrated_eval || {};
-      const cv4 = (cal.cv_5fold && cal.cv_5fold.v4_calibrated) || {};
-      const brierStr = cv4.brier !== undefined ? cv4.brier.toFixed(4) : "--";
-      const aucStr = cv4.auc !== undefined ? cv4.auc.toFixed(3) : "--";
+      const diff = Number(bPct) - 50;
+      let edgeTxt = "Even Draft Matchup";
+      if (diff >= 12) edgeTxt = `Strong ${session.blue_team} Edge`;
+      else if (diff >= 4) edgeTxt = `Slight ${session.blue_team} Edge`;
+      else if (diff <= -12) edgeTxt = `Strong ${session.red_team} Edge`;
+      else if (diff <= -4) edgeTxt = `Slight ${session.red_team} Edge`;
       const r5Risk = wb.r5_counter_risk_pct !== undefined ? Number(wb.r5_counter_risk_pct).toFixed(1) : "0.0";
-      els.winProbMetaLine.textContent = `E[P(Blue)] ${bPct}% ± ${sigma}% (${wb.p10_pct ?? bPct}–${wb.p90_pct ?? bPct}%) · R5 Risk -${r5Risk}% · CV Brier ${brierStr} · AUC ${aucStr}`;
+      const calGames = (council.calibrated_eval && council.calibrated_eval.valid_games) || 1697;
+      els.winProbMetaLine.textContent = `${edgeTxt} (±${sigma}% uncertainty · R5 counter risk -${r5Risk}%) · Calibrated on ${calGames.toLocaleString("en-US")} pro games`;
     }
 
     const nextSlot = session.next_slot;
@@ -363,9 +484,9 @@
       els.activeTurnLabel.textContent = `SERIES COMPLETE — WINNER: ${winner}`;
     } else if (nextSlot) {
       const lockedTotal = (session.blue_picks || []).length + (session.red_picks || []).length;
-      els.activeTurnLabel.textContent = `STEP ${nextSlot.order}/20 · ${nextSlot.team} (${nextSlot.side}) ${nextSlot.action_type} [${nextSlot.phase}] · ${lockedTotal}/10 LOCKED`;
+      els.activeTurnLabel.textContent = `Step ${nextSlot.order}/20 · ${nextSlot.team} (${nextSlot.side}) ${nextSlot.action_type} · ${lockedTotal}/10 LOCKED`;
     } else {
-      els.activeTurnLabel.textContent = `GAME ${session.current_game_number} DRAFT COMPLETE (20/20)`;
+      els.activeTurnLabel.textContent = `Game ${session.current_game_number} Draft Complete (20/20)`;
     }
 
     const tp = council.ten_player_analysis || {};
@@ -380,25 +501,46 @@
     els.autoStepBtn.disabled = els.applyTopRecBtn.disabled;
   }
 
+  function shortCoachRationale(rec) {
+    const raw = `${rec.macro_tempo_note || ""} ${rec.pool_scout_note || ""}`;
+    if (/armor frontline|heavy-ad/i.test(raw)) return "Punishes enemy Heavy-AD comp";
+    if (/lack of frontline|zero enemy frontline/i.test(raw)) return "Punishes enemy with no frontline";
+    if (/verified comfort pool/i.test(raw)) return "Verified player comfort pick";
+    if (/tempo|feats of strength/i.test(raw)) return "Strong early tempo & objectives";
+    return `Wilson floor ${rec.wilson_lower_pct}% (n=${rec.sample_size})`;
+  }
+
+  function formatCoachCallout(raw) {
+    const text = String(raw || "").replace(/^Exploit\s+/i, "").replace(/\s*->\s*/g, " → ");
+    if (/heavy ad/i.test(text)) return "Heavy AD → Armor Tank";
+    if (/heavy ap/i.test(text)) return "Heavy AP → MR / Frontline";
+    if (/immobile carry/i.test(text)) return "Immobile Carry → Dive / Pick";
+    if (/zero enemy frontline|no frontline/i.test(text)) return "No Frontline → Hard Engage";
+    if (/low engage/i.test(text)) return "Low Engage → Poke / Disengage";
+    return text.length > 34 ? `${text.slice(0, 32)}…` : text;
+  }
+
   function renderPruningAndQuickRecs(council) {
     const funnel = council.search_space_funnel || {};
     const openRoles = (funnel.open_roles_target || []).join("/") || "DONE";
-    els.pruningStepsBadge.textContent = `${funnel.catalog_total || 173} -> ${funnel.after_fearless_and_bans || 0} legal -> ${funnel.role_legal_candidates || 0} open (${openRoles}) -> ${funnel.weakness_targeted_candidates || 0} exploits`;
+    els.pruningStepsBadge.textContent = `${funnel.weakness_targeted_candidates || funnel.role_legal_candidates || 0} priority (${openRoles})`;
 
     clearNode(els.exploitPills);
     const exploits = funnel.active_exploits || [];
     if (!exploits.length) {
-      els.exploitPills.appendChild(el("span", "mono-micro", funnel.pruning_summary || "Select picks to expose enemy comp flaws."));
+      els.exploitPills.appendChild(el("span", "muted-note", "Lock picks to detect opponent damage skew & frontline gaps."));
     } else {
       exploits.forEach((ex) => {
-        els.exploitPills.appendChild(el("span", "exploit-pill", ex));
+        const pill = el("span", "exploit-pill", formatCoachCallout(ex));
+        pill.title = String(ex).replace(/\s*->\s*/g, " → ");
+        els.exploitPills.appendChild(pill);
       });
     }
 
     clearNode(els.quickRecStrip);
     const recs = (council.recommendations || []).slice(0, 3);
     if (!recs.length) {
-      els.quickRecStrip.appendChild(el("span", "mono-micro", "Draft complete — commit game winner to advance Fearless series."));
+      els.quickRecStrip.appendChild(el("span", "muted-note", "Draft complete — commit game winner to advance Fearless series."));
       return;
     }
     recs.forEach((rec, idx) => {
@@ -407,7 +549,8 @@
       btn.appendChild(makePortraitBox(rec.champion));
       const body = el("div", "quick-rec-body");
       body.appendChild(el("div", "quick-rec-title", `#${idx + 1} ${rec.action_type} ${rec.champion}`));
-      body.appendChild(el("div", "quick-rec-meta", `${rec.target_role || "FLEX"} · ${rec.score}/100 · +${rec.winrate_delta_pct}% WR`));
+      body.appendChild(el("div", "quick-rec-meta", `${rec.target_role || "FLEX"} · +${rec.winrate_delta_pct}% Win · ${rec.score}/100`));
+      body.appendChild(el("div", "quick-rec-why", shortCoachRationale(rec)));
       btn.appendChild(body);
       btn.addEventListener("click", () => submitAction(rec.champion, rec.target_role));
       els.quickRecStrip.appendChild(btn);
@@ -426,13 +569,19 @@
       }
     });
     const topRecSet = new Set((council.recommendations || []).slice(0, 3).map((r) => r.champion));
-    const q = state.searchQuery.trim().toLowerCase();
+    const rawQ = state.searchQuery.trim().toLowerCase();
+    const mappedQ = CHAMP_ALIASES[rawQ] || rawQ;
 
     clearNode(els.championGrid);
     state.meta.champions.forEach((c) => {
       if (state.roleFilter !== "ALL" && !c.roles.includes(state.roleFilter)) return;
       const hay = `${c.name} ${c.roles.join(" ")} ${c.archetype} ${c.damage_profile}`.toLowerCase();
-      if (q && !hay.includes(q)) return;
+      if (state.traitFilter !== "ALL") {
+        if (state.traitFilter === "TANK" && !hay.includes("tank")) return;
+        if (state.traitFilter === "AP" && !hay.includes("ap")) return;
+        if (state.traitFilter === "ENGAGE" && !hay.includes("engage") && !hay.includes("dive")) return;
+      }
+      if (mappedQ && !hay.includes(mappedQ)) return;
 
       const isUsed = usedSet.has(c.name);
       const lockedGame = lockMap.get(c.name);
@@ -456,9 +605,9 @@
 
   function renderCouncilTab(council) {
     els.verifierBadge.textContent = council.verifier_passed
-      ? `Verifier PASS (0 illegal · ${council.rejected_hallucinations} dropped)`
-      : `Verifier Alert (${council.rejected_hallucinations} dropped)`;
-    els.verifierBadge.className = `hex-badge ${council.verifier_passed ? "badge-success" : "badge-danger"}`;
+      ? `Rules Verified (0 illegal · ${council.rejected_hallucinations} filtered)`
+      : `Verifier Alert (${council.rejected_hallucinations} filtered)`;
+    els.verifierBadge.className = `sd-chip ${council.verifier_passed ? "chip-ok" : "chip-danger"}`;
     els.latencyBadge.textContent = `${council.generated_ms} ms`;
 
     clearNode(els.depletionAlerts);
@@ -475,25 +624,34 @@
         const card = el("article", "rec-card");
         const head = el("div", "rec-card-head");
         const tg = el("div", "rec-title-group");
-        tg.appendChild(el("span", `side-tag ${rec.action_type === "BAN" ? "red" : "blue"}`, rec.action_type));
-        tg.appendChild(el("strong", "", rec.champion));
-        tg.appendChild(el("span", "mono-micro", rec.target_role || "FLEX"));
-        tg.appendChild(el("span", "rec-score", `${rec.score}/100 · +${rec.winrate_delta_pct}% WR · Wilson ${rec.wilson_lower_pct}% (n=${rec.sample_size})`));
+        tg.appendChild(el("span", `side-pill ${rec.action_type === "BAN" ? "red" : "blue"}`, rec.action_type));
+        tg.appendChild(el("strong", "rec-champ", rec.champion));
+        tg.appendChild(el("span", "sd-chip", rec.target_role || "FLEX"));
+        tg.appendChild(el("span", "rec-score", `+${rec.winrate_delta_pct}% Win · ${rec.score}/100 · Floor ${rec.wilson_lower_pct}% (n=${rec.sample_size})`));
         head.appendChild(tg);
-        const applyBtn = el("button", "hex-btn hex-btn-gold btn-sm", `Apply ${rec.action_type}`);
+
+        const applyBtn = el("button", "sd-btn-accent sm", `Apply ${rec.action_type}`);
         applyBtn.type = "button";
         applyBtn.addEventListener("click", () => submitAction(rec.champion, rec.target_role));
         head.appendChild(applyBtn);
         card.appendChild(head);
 
-        card.appendChild(el("p", "rec-note", `[POOL SCOUT] ${rec.pool_scout_note}`));
-        card.appendChild(el("p", "rec-note", `[MACRO & EXPLOIT] ${rec.macro_tempo_note}`));
-        card.appendChild(el("p", "rec-note", `[VERIFIER] ${rec.skeptic_note}`));
+        const reasons = el("div", "rec-reasons");
+        const addReason = (cls, lbl, txt) => {
+          const r = el("div", "rec-reason-row");
+          r.appendChild(el("span", `reason-tag ${cls}`, lbl));
+          r.appendChild(el("span", "", txt));
+          reasons.appendChild(r);
+        };
+        addReason("pool", "Player Pool", rec.pool_scout_note);
+        addReason("macro", "Comp & Fit", String(rec.macro_tempo_note || "").replace(/^\[EXPLOIT \+\d+\]\s*/i, ""));
+        addReason("rule", "Rule Check", rec.skeptic_note);
+        card.appendChild(reasons);
 
         if (rec.verified_citations && rec.verified_citations.length) {
           const cRow = el("div", "rec-citations");
           rec.verified_citations.forEach((cit) => {
-            const cBtn = el("button", "citation-btn", `GRID[${cit.series_id} · G${cit.game_number}] ${cit.detail}`);
+            const cBtn = el("button", "citation-btn", `${cit.series_id} · G${cit.game_number}: ${cit.detail}`);
             cBtn.type = "button";
             cBtn.addEventListener("click", () => inspectGridGame(cit.series_id, cit.game_number));
             cRow.appendChild(cBtn);
@@ -504,36 +662,44 @@
       });
     }
 
+    // Visual Green/Red Driver Bars ("What's Driving the Edge")
+    clearNode(els.winProbFactorsList);
+    const wb = council.win_probability_breakdown || {};
+    (wb.factors || []).forEach((f) => {
+      const row = el("div", "factor-row");
+      const top = el("div", "factor-top");
+      top.appendChild(el("span", "", f.label));
+      const d = Number(f.blue_delta_pct || 0);
+      const cls = d > 0 ? "blue-text" : d < 0 ? "red-text" : "mono-micro";
+      top.appendChild(el("span", `factor-delta ${cls}`, `${d >= 0 ? "+" : ""}${d}% Blue`));
+      row.appendChild(top);
+
+      const tr = el("div", "factor-bar-track");
+      const bar = el("div", `factor-bar-fill ${d >= 0 ? "pos" : "neg"}`);
+      bar.style.width = `${Math.min(100, Math.max(4, Math.abs(d) * 5))}%`;
+      tr.appendChild(bar);
+      row.appendChild(tr);
+      els.winProbFactorsList.appendChild(row);
+    });
+
     if (els.calibratedEvalCard) {
       clearNode(els.calibratedEvalCard);
       const cal = council.calibrated_eval || {};
-      const wb = council.win_probability_breakdown || {};
       const cv = cal.cv_5fold || {};
       const v5 = cv.v5_calibrated_decay || cv.v4_calibrated || {};
       const ts = (cal.time_split_2026_holdout && (cal.time_split_2026_holdout.v5_calibrated_decay || cal.time_split_2026_holdout.v4_calibrated)) || {};
       const hlTxt = cal.temporal_half_life_days ? ` · Patch Decay t1/2=${cal.temporal_half_life_days}d` : "";
       els.calibratedEvalCard.appendChild(
-        el("div", "", `Model v5.0: EB + L2 Logistic${hlTxt} + Expectimax MC (${wb.rollouts || 0} rollouts, ${wb.open_slots_remaining || 0} open)`)
+        el("div", "", `Model v5.0: EB + L2 Logistic${hlTxt} + Expectimax MC (${wb.rollouts || 0} rollouts)`)
       );
       els.calibratedEvalCard.appendChild(
         el("div", "", `5-Fold CV (${cal.valid_games || 0}G): Brier ${v5.brier ?? "--"} · AUC ${v5.auc ?? "--"} · Acc ${v5.accuracy ? (v5.accuracy * 100).toFixed(1) + "%" : "--"} · ECE ${v5.ece ?? "--"}`)
       );
       els.calibratedEvalCard.appendChild(
-        el("div", "", `2026 Time-Split Holdout: Brier ${ts.brier ?? "--"} · AUC ${ts.auc ?? "--"} · Acc ${ts.accuracy ? (ts.accuracy * 100).toFixed(1) + "%" : "--"} · Blue Prior ${cal.blue_side_win_rate_pct ?? 52.68}%`)
+        el("div", "", `2026 Holdout: Brier ${ts.brier ?? "--"} · AUC ${ts.auc ?? "--"} · Blue Prior ${cal.blue_side_win_rate_pct ?? 52.68}%`)
       );
       renderReliabilityChartSvg(cal);
     }
-
-    clearNode(els.winProbFactorsList);
-    const wb = council.win_probability_breakdown || {};
-    (wb.factors || []).forEach((f) => {
-      const row = el("div", "factor-row");
-      row.appendChild(el("span", "", f.label));
-      const d = Number(f.blue_delta_pct || 0);
-      const cls = d > 0 ? "blue-text" : d < 0 ? "red-text" : "mono-micro";
-      row.appendChild(el("span", `factor-delta ${cls}`, `${d >= 0 ? "+" : ""}${d}% Blue`));
-      els.winProbFactorsList.appendChild(row);
-    });
   }
 
   function renderRostersAndVaultTab(session, council) {
@@ -593,7 +759,7 @@
 
     clearNode(els.c9PresetButtons);
     (eco.roster_presets || []).forEach((preset) => {
-      const btn = el("button", `hex-btn btn-sm ${preset.season === "2027" ? "hex-btn-cyan" : "hex-btn-blue"}`, preset.label);
+      const btn = el("button", `sd-pill-btn sm ${preset.season === "2027" ? "accent-blue" : "accent-gold"}`, preset.label);
       btn.type = "button";
       btn.title = `${preset.description || ""} | Staff: ${(preset.coaching_staff || []).join(", ")}`;
       btn.addEventListener("click", () => applyC9Preset(preset));
@@ -638,7 +804,7 @@
         : (p.comfort_pool || []).join(", ");
       card.appendChild(el("div", "scout-champs", `Pool: ${poolTxt || "--"}`));
 
-      const swapBtn = el("button", "hex-btn hex-btn-gold btn-sm", `Swap into Blue ${p.role}`);
+      const swapBtn = el("button", "sd-pill-btn sm accent-blue", `Swap into Blue ${p.role}`);
       swapBtn.type = "button";
       swapBtn.addEventListener("click", () => swapPlayerIntoBlueRoster(p));
       card.appendChild(swapBtn);
@@ -685,6 +851,7 @@
 
   function renderCompRadarSvg(blueRadar, redRadar) {
     clearNode(els.compRadarContainer);
+    const pal = chartPalette();
     const axes = [
       ["engage", "Engage"],
       ["poke", "Poke"],
@@ -698,23 +865,22 @@
     const maxR = 96;
     const svg = svgEl("svg", { viewBox: "0 0 340 280", role: "img", "aria-label": "6-Axis Team Composition Radar" });
 
-    // Concentric Hextech hexagons
     [0.33, 0.66, 1.0].forEach((lvl) => {
       const pts = axes.map((_, i) => {
         const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
         return `${(cx + Math.cos(ang) * maxR * lvl).toFixed(1)},${(cy + Math.sin(ang) * maxR * lvl).toFixed(1)}`;
       }).join(" ");
-      svg.appendChild(svgEl("polygon", { points: pts, fill: "none", stroke: "#2b3a4f", "stroke-width": "1" }));
+      svg.appendChild(svgEl("polygon", { points: pts, fill: "none", stroke: pal.grid, "stroke-width": "1.2" }));
     });
 
     axes.forEach(([, label], i) => {
       const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
       const x2 = cx + Math.cos(ang) * maxR;
       const y2 = cy + Math.sin(ang) * maxR;
-      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: "#2b3a4f", "stroke-width": "1" }));
+      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: pal.grid, "stroke-width": "1" }));
       const lx = cx + Math.cos(ang) * (maxR + 22);
       const ly = cy + Math.sin(ang) * (maxR + 18) + 4;
-      const txt = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: "#c8aa6e", "font-size": "11", "font-family": "Fira Code, monospace", "text-anchor": "middle" });
+      const txt = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: pal.label, "font-size": "11", "font-weight": "700", "font-family": "Plus Jakarta Sans, sans-serif", "text-anchor": "middle" });
       txt.textContent = label;
       svg.appendChild(txt);
     });
@@ -725,17 +891,18 @@
         const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
         return `${(cx + Math.cos(ang) * maxR * val).toFixed(1)},${(cy + Math.sin(ang) * maxR * val).toFixed(1)}`;
       }).join(" ");
-      svg.appendChild(svgEl("polygon", { points: pts, fill, stroke, "stroke-width": "2" }));
+      svg.appendChild(svgEl("polygon", { points: pts, fill, stroke, "stroke-width": "2.2" }));
     };
 
-    addPoly(blueRadar, "rgba(30, 167, 253, 0.25)", "#1ea7fd");
-    addPoly(redRadar, "rgba(232, 64, 87, 0.22)", "#e84057");
+    addPoly(blueRadar, pal.blueFill, pal.blue);
+    addPoly(redRadar, pal.redFill, pal.red);
     els.compRadarContainer.appendChild(svg);
   }
 
   function renderReliabilityChartSvg(cal) {
     if (!els.reliabilityChartWrap) return;
     clearNode(els.reliabilityChartWrap);
+    const pal = chartPalette();
     const cv = (cal && cal.cv_5fold) || {};
     const v5 = cv.v5_calibrated_decay || cv.v4_calibrated || {};
     const v3 = cv.v3_hand_tuned || {};
@@ -754,23 +921,22 @@
     const sx = (p) => padL + Math.max(0, Math.min(1, p)) * plotW;
     const sy = (y) => padT + (1 - Math.max(0, Math.min(1, y))) * plotH;
 
-    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Reliability Calibration Curve comparing v5.0 Calibrated vs v3.0 Hand-Tuned" });
-    svg.appendChild(svgEl("rect", { x: padL, y: padT, width: plotW, height: plotH, fill: "#07101d", stroke: "#2b3a4f", "stroke-width": "1" }));
+    const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Reliability Calibration Curve" });
+    svg.appendChild(svgEl("rect", { x: padL, y: padT, width: plotW, height: plotH, rx: 4, fill: pal.bg, stroke: pal.grid, "stroke-width": "1" }));
     [0.25, 0.5, 0.75].forEach((t) => {
-      svg.appendChild(svgEl("line", { x1: padL, y1: sy(t).toFixed(1), x2: padL + plotW, y2: sy(t).toFixed(1), stroke: "#1c2b3e", "stroke-width": "1" }));
-      svg.appendChild(svgEl("line", { x1: sx(t).toFixed(1), y1: padT, x2: sx(t).toFixed(1), y2: padT + plotH, stroke: "#1c2b3e", "stroke-width": "1" }));
+      svg.appendChild(svgEl("line", { x1: padL, y1: sy(t).toFixed(1), x2: padL + plotW, y2: sy(t).toFixed(1), stroke: pal.grid, "stroke-width": "0.8", opacity: "0.6" }));
+      svg.appendChild(svgEl("line", { x1: sx(t).toFixed(1), y1: padT, x2: sx(t).toFixed(1), y2: padT + plotH, stroke: pal.grid, "stroke-width": "0.8", opacity: "0.6" }));
     });
-    // Ideal calibration diagonal y = x
-    svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(0), x2: sx(1), y2: sy(1), stroke: "#c8aa6e", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+    svg.appendChild(svgEl("line", { x1: sx(0), y1: sy(0), x2: sx(1), y2: sy(1), stroke: pal.gold, "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
 
     const drawSeries = (bins, stroke, dash, dotFill) => {
       if (!bins.length) return;
       const pts = bins.map((b) => `${sx(b.mean_pred).toFixed(1)},${sy(b.empirical_wr).toFixed(1)}`).join(" ");
-      const attrs = { points: pts, fill: "none", stroke, "stroke-width": "2" };
+      const attrs = { points: pts, fill: "none", stroke, "stroke-width": "2.2" };
       if (dash) attrs["stroke-dasharray"] = dash;
       svg.appendChild(svgEl("polyline", attrs));
       bins.forEach((b) => {
-        const c = svgEl("circle", { cx: sx(b.mean_pred).toFixed(1), cy: sy(b.empirical_wr).toFixed(1), r: "3", fill: dotFill });
+        const c = svgEl("circle", { cx: sx(b.mean_pred).toFixed(1), cy: sy(b.empirical_wr).toFixed(1), r: "3.2", fill: dotFill });
         const title = svgEl("title", {});
         title.textContent = `Pred ${(b.mean_pred * 100).toFixed(1)}% -> Actual ${(b.empirical_wr * 100).toFixed(1)}% (n=${b.count})`;
         c.appendChild(title);
@@ -778,11 +944,11 @@
       });
     };
 
-    drawSeries(bins3, "#e84057", "3 3", "#e84057");
-    drawSeries(bins5, "#0ac8b9", "", "#5eead4");
+    drawSeries(bins3, pal.red, "3 3", pal.red);
+    drawSeries(bins5, pal.cyan, "", pal.cyan);
 
     const addLbl = (x, y, txt, anchor, color) => {
-      const t = svgEl("text", { x, y, fill: color || "#8b9bb4", "font-size": "8.5", "font-family": "Fira Code, monospace", "text-anchor": anchor || "middle" });
+      const t = svgEl("text", { x, y, fill: color || pal.label, "font-size": "8.5", "font-family": "JetBrains Mono, monospace", "text-anchor": anchor || "middle" });
       t.textContent = txt;
       svg.appendChild(t);
     };
@@ -792,7 +958,7 @@
     addLbl(padL - 4, sy(1) + 3, "1.0", "end");
     addLbl(padL - 4, sy(0.5) + 3, ".5", "end");
     addLbl(padL - 4, sy(0) + 3, "0", "end");
-    addLbl(padL + 6, padT + 10, "Cyan: v5 Calibrated  |  Red: v3 Heuristic  |  Gold: Ideal", "start", "#c8aa6e");
+    addLbl(padL + 6, padT + 10, "Green: Calibrated  |  Red: Heuristic  |  Gold: Ideal", "start", pal.label);
 
     els.reliabilityChartWrap.appendChild(svg);
     const mb = v5.murphy_brier || {};
@@ -802,51 +968,83 @@
     els.reliabilityChartWrap.appendChild(cap);
   }
 
+  /* Clean-Room Architectural Summoner's Rift SVG (Zero Riot Art, Clear Lanes, River & Pits!) */
   function renderSpatialHeatmapCard(sideLabel, cls, teamName, hm) {
+    const pal = chartPalette();
     const card = el("div", "spatial-map-card");
     const hdr = el("div", "pane-head");
     hdr.appendChild(el("strong", cls, `${sideLabel}: ${teamName}`));
     hdr.appendChild(el("span", "mono-micro", `${hm.samples || 0} pts (${hm.scope || "PRO"})`));
     card.appendChild(hdr);
 
-    const svg = svgEl("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": `${teamName} early-game jungle pathing heatmap` });
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 200, height: 200, fill: "#0a1424" }));
-    // Geometric Summoner's Rift lanes (MIT-safe pure vector, zero Riot assets)
-    svg.appendChild(svgEl("path", { d: "M 14 186 L 14 14 L 186 14", fill: "none", stroke: "#1f2e44", "stroke-width": "12", "stroke-linejoin": "round" }));
-    svg.appendChild(svgEl("path", { d: "M 14 186 L 186 186 L 186 14", fill: "none", stroke: "#1f2e44", "stroke-width": "12", "stroke-linejoin": "round" }));
-    svg.appendChild(svgEl("line", { x1: 18, y1: 182, x2: 182, y2: 18, stroke: "#1f2e44", "stroke-width": "9" }));
-    // River diagonal & objective pits
-    svg.appendChild(svgEl("line", { x1: 18, y1: 18, x2: 182, y2: 182, stroke: "#183854", "stroke-width": "12", "stroke-opacity": "0.65" }));
-    svg.appendChild(svgEl("line", { x1: 0, y1: 200, x2: 200, y2: 0, stroke: "#2b3a4f", "stroke-width": "1", "stroke-dasharray": "4 3" }));
+    const svg = svgEl("svg", { viewBox: "0 0 220 220", role: "img", "aria-label": `${teamName} early-game jungle pathing Rift map` });
+    const defs = svgEl("defs");
+    const blur = svgEl("filter", { id: `riftBlur${sideLabel}`, x: "-25%", y: "-25%", width: "150%", height: "150%" });
+    blur.appendChild(svgEl("feGaussianBlur", { stdDeviation: "6" }));
+    defs.appendChild(blur);
+    svg.appendChild(defs);
 
-    // Baron / Voidgrubs pit (top-left river) & Drake pit (bottom-right river)
-    svg.appendChild(svgEl("circle", { cx: 66, cy: 56, r: 9, fill: "rgba(168,85,247,0.28)", stroke: "#c084fc", "stroke-width": "1.2" }));
-    svg.appendChild(svgEl("circle", { cx: 134, cy: 144, r: 9, fill: "rgba(245,158,11,0.28)", stroke: "#fbbf24", "stroke-width": "1.2" }));
+    // Base & Jungle Quadrants
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 220, height: 220, rx: 12, fill: pal.bg }));
+    // 4 clean geometric jungle island blocks (carving Top/Mid/Bot lanes & River naturally!)
+    const jBlocks = [
+      "M 32 42 L 96 42 L 50 88 L 32 88 Z",
+      "M 118 32 L 178 32 L 178 96 L 132 108 L 106 82 Z",
+      "M 42 124 L 88 112 L 114 138 L 102 188 L 42 188 Z",
+      "M 170 132 L 188 132 L 188 178 L 124 178 Z",
+    ];
+    jBlocks.forEach((d) => {
+      svg.appendChild(svgEl("path", { d, fill: pal.jungle, stroke: pal.grid, "stroke-width": "1.2", "stroke-linejoin": "round" }));
+    });
 
-    // Real aggregate hotspot blobs
-    const blobColor = sideLabel === "BLUE" ? "#1ea7fd" : "#e84057";
+    // 3 Crisp Geometric Lanes (Top, Bot, Mid)
+    svg.appendChild(svgEl("path", { d: "M 22 198 L 22 22 L 198 22", fill: "none", stroke: pal.lane, "stroke-width": "13", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    svg.appendChild(svgEl("path", { d: "M 22 198 L 198 198 L 198 22", fill: "none", stroke: pal.lane, "stroke-width": "13", "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    svg.appendChild(svgEl("line", { x1: 28, y1: 192, x2: 192, y2: 28, stroke: pal.lane, "stroke-width": "10", "stroke-linecap": "round" }));
+
+    // Diagonal River Channel
+    svg.appendChild(svgEl("path", { d: "M 32 32 Q 110 110 188 188", fill: "none", stroke: pal.river, "stroke-width": "14", "stroke-opacity": "0.75", "stroke-linecap": "round" }));
+
+    // Baron / Voidgrubs Pit & Dragon Pit
+    svg.appendChild(svgEl("circle", { cx: 74, cy: 64, r: 10, fill: pal.bg, stroke: pal.grubs, "stroke-width": "1.8" }));
+    svg.appendChild(svgEl("circle", { cx: 146, cy: 156, r: 10, fill: pal.bg, stroke: pal.drake, "stroke-width": "1.8" }));
+
+    // Blue & Red Nexus Bases
+    svg.appendChild(svgEl("circle", { cx: 24, cy: 196, r: 11, fill: pal.blueFill, stroke: pal.blue, "stroke-width": "1.8" }));
+    svg.appendChild(svgEl("circle", { cx: 196, cy: 24, r: 11, fill: pal.redFill, stroke: pal.red, "stroke-width": "1.8" }));
+
+    // Soft Blurred Real GRID Aggregate Density Hotspots
+    const blobColor = sideLabel === "BLUE" ? pal.blue : pal.red;
+    const heatG = svgEl("g", { filter: `url(#riftBlur${sideLabel})` });
     (hm.hotspots || []).forEach((pt) => {
-      const cx = (Number(pt.x) * 200).toFixed(1);
-      const cy = (Number(pt.y) * 200).toFixed(1);
-      const r = (7 + Number(pt.w) * 14).toFixed(1);
-      const op = (0.18 + Number(pt.w) * 0.52).toFixed(2);
-      const dot = svgEl("circle", { cx, cy, r, fill: blobColor, "fill-opacity": op });
+      const cx = (14 + Number(pt.x) * 192).toFixed(1);
+      const cy = (14 + Number(pt.y) * 192).toFixed(1);
+      const r = (9 + Number(pt.w) * 16).toFixed(1);
+      const op = (0.28 + Number(pt.w) * 0.56).toFixed(2);
+      heatG.appendChild(svgEl("circle", { cx, cy, r, fill: blobColor, "fill-opacity": op }));
+    });
+    svg.appendChild(heatG);
+
+    // Crisp Hotspot Center Pins with Tooltips
+    (hm.hotspots || []).forEach((pt) => {
+      const cx = (14 + Number(pt.x) * 192).toFixed(1);
+      const cy = (14 + Number(pt.y) * 192).toFixed(1);
+      const dot = svgEl("circle", { cx, cy, r: "3.5", fill: blobColor, stroke: pal.bg, "stroke-width": "1.2" });
       const title = svgEl("title", {});
       title.textContent = `Zone density: ${pt.share_pct}% of early jungle pathing`;
       dot.appendChild(title);
       svg.appendChild(dot);
     });
 
-    // Base spawns & objective tags
-    svg.appendChild(svgEl("circle", { cx: 16, cy: 184, r: 8, fill: "rgba(30,167,253,0.45)", stroke: "#1ea7fd", "stroke-width": "1" }));
-    svg.appendChild(svgEl("circle", { cx: 184, cy: 16, r: 8, fill: "rgba(232,64,87,0.45)", stroke: "#e84057", "stroke-width": "1" }));
     const lbl = (x, y, txt, col) => {
-      const t = svgEl("text", { x, y, fill: col, "font-size": "8", "font-family": "Fira Code, monospace", "text-anchor": "middle" });
+      const t = svgEl("text", { x, y, fill: col, "font-size": "8.5", "font-weight": "700", "font-family": "Plus Jakarta Sans, sans-serif", "text-anchor": "middle" });
       t.textContent = txt;
       svg.appendChild(t);
     };
-    lbl(66, 43, "GRUBS", "#e9d5ff");
-    lbl(134, 162, "DRAKE", "#fde68a");
+    lbl(74, 49, "GRUBS", pal.grubs);
+    lbl(146, 177, "DRAKE", pal.drake);
+    lbl(24, 199, "B", pal.blue);
+    lbl(196, 27, "R", pal.red);
     card.appendChild(svg);
 
     const kpi = el("div", "spatial-kpi-strip");
@@ -892,9 +1090,7 @@
         );
       }
     });
-    if (pills.childNodes.length) {
-      els.pinchMeterBox.appendChild(pills);
-    }
+    if (pills.childNodes.length) els.pinchMeterBox.appendChild(pills);
   }
 
   function renderCompTab(council) {
@@ -934,10 +1130,10 @@
       const col = el("div", "vuln-col");
       col.appendChild(el("strong", cls, `${side}: ${data.team_name || side}`));
       (data.vulnerabilities || []).forEach((v) => {
-        col.appendChild(el("div", "vuln-item", `[FLAW · ${v.severity}] ${v.label} -> ${v.exploit}`));
+        col.appendChild(el("div", "vuln-item", `${v.severity} Gap: ${v.label} → ${v.exploit}`));
       });
       (data.strengths || []).forEach((s) => {
-        col.appendChild(el("div", "strength-item", `[STRENGTH] ${s}`));
+        col.appendChild(el("div", "strength-item", `Strength: ${s}`));
       });
       if (!(data.vulnerabilities || []).length && !(data.strengths || []).length) {
         col.appendChild(el("p", "muted-note", "Lock picks to activate live comp vulnerability scanner."));
@@ -971,7 +1167,7 @@
         el(
           "strong",
           cls,
-          `${label}: ${item.team_name} (G1–2: ${item.early_win_rate_pct}% [n=${item.early_games_count}] -> G3–5: ${item.late_win_rate_pct}% [n=${item.late_games_count}])`
+          `${label}: ${item.team_name} (G1–2: ${item.early_win_rate_pct}% [n=${item.early_games_count}] → G3–5: ${item.late_win_rate_pct}% [n=${item.late_games_count}])`
         )
       );
       box.appendChild(el("p", "rec-note", item.how_to_win || ""));
@@ -1002,9 +1198,9 @@
       card.appendChild(el("strong", cls, `${label}: ${m.team_name || ""}`));
       const metrics = [
         ["Verified Record", `${m.wins || 0}W/${m.games_played || 0}G (${m.win_rate_pct || 0}%)`],
-        ["Wilson Lower Bound", `${m.wilson_lower_pct || 0}%`],
+        ["Confidence Floor (Wilson)", `${m.wilson_lower_pct || 0}%`],
         ["2026 Feats of Strength", `${m.feats_of_strength_rate_pct || 0}%`],
-        ["Avg GD@15", `${Number(m.avg_gold_diff_15 || 0) >= 0 ? "+" : ""}${m.avg_gold_diff_15 || 0}`],
+        ["Avg Gold Diff @15", `${Number(m.avg_gold_diff_15 || 0) >= 0 ? "+" : ""}${m.avg_gold_diff_15 || 0}`],
         ["Avg Voidgrubs / Dragons", `${m.avg_voidgrubs || 0} / ${m.avg_dragons || 0}`],
         ["Blue / Red Win Rate", `${m.blue_win_rate_pct || 0}% / ${m.red_win_rate_pct || 0}%`],
       ];
@@ -1020,7 +1216,7 @@
           el(
             "div",
             "macro-agg-banner",
-            `1,697-Game Pro Corpus Aggregate (n=${agg.games}G): EB WR ${(agg.eb_wr * 100).toFixed(1)}% · GD@15 ${gdSign}${agg.avg_gd15} · Grubs ${agg.avg_voidgrubs} · Drakes ${agg.avg_dragons} · FT ${(agg.first_tower_rate * 100).toFixed(0)}%`
+            `1,697-Game Pro Benchmark (n=${agg.games}G): WR ${(agg.eb_wr * 100).toFixed(1)}% · GD@15 ${gdSign}${agg.avg_gd15} · Grubs ${agg.avg_voidgrubs} · Drakes ${agg.avg_dragons}`
           )
         );
       }
@@ -1032,7 +1228,7 @@
     state.bundle = bundle;
     const { session, council, audit_chain } = bundle;
     els.auditChainBadge.textContent = `SHA-256: ${audit_chain.valid ? "OK" : "TAMPER"} (${audit_chain.entries})`;
-    els.auditChainBadge.className = `hex-badge ${audit_chain.valid ? "badge-success" : "badge-danger"}`;
+    els.auditChainBadge.className = `sd-chip ${audit_chain.valid ? "chip-ok" : "chip-danger"}`;
 
     renderStageAndBoard(session, council);
     renderPruningAndQuickRecs(council);
@@ -1059,7 +1255,7 @@
       });
       els.provenanceCard.classList.add("hidden");
       clearNode(els.whatIfOutput);
-      els.whatIfOutput.textContent = "Click 'Simulate Top 2' to project role-pool depletion across upcoming turns.";
+      els.whatIfOutput.textContent = "Click 'Simulate Top 2' to project role-pool shrinkage across upcoming turns.";
       resetTimer();
       renderAll(bundle);
     } catch (err) {
@@ -1221,7 +1417,7 @@
         body: JSON.stringify({ champions: recs }),
       });
       const sim = data.simulation;
-      const steps = sim.applied_steps.map((s) => `#${s.order} ${s.side} ${s.action_type}: ${s.champion}`).join(" -> ");
+      const steps = sim.applied_steps.map((s) => `#${s.order} ${s.side} ${s.action_type}: ${s.champion}`).join(" → ");
       const bFmt = ROLES.map((r) => `${r}:${sim.remaining_blue_by_role[r]} (${sim.blue_pool_delta[r]})`).join(" | ");
       const rFmt = ROLES.map((r) => `${r}:${sim.remaining_red_by_role[r]} (${sim.red_pool_delta[r]})`).join(" | ");
       clearNode(els.whatIfOutput);
@@ -1290,6 +1486,58 @@
     els.timerToggleBtn.addEventListener("click", toggleTimer);
     els.timerResetBtn.addEventListener("click", resetTimer);
 
+    // Quick Vault jump from header series bar
+    if (els.vaultQuickJumpBtn) {
+      els.vaultQuickJumpBtn.addEventListener("click", () => {
+        switchTab("rosters");
+        const deck = document.querySelector(".analytics-deck");
+        if (deck) deck.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    // 1-Click Light Studio / LCK Dark Theme Toggle
+    if (els.themeToggleBtn) {
+      els.themeToggleBtn.addEventListener("click", () => {
+        state.lightTheme = !state.lightTheme;
+        document.body.classList.toggle("theme-light", state.lightTheme);
+        els.themeToggleBtn.setAttribute("aria-pressed", String(state.lightTheme));
+        els.themeToggleLabel.textContent = state.lightTheme ? "LCK Dark" : "Light Studio";
+        if (state.bundle) {
+          renderCouncilTab(state.bundle.council);
+          renderCompTab(state.bundle.council);
+        }
+      });
+    }
+
+    // Data & Tools Popover
+    if (els.dataToolsBtn && els.dataToolsPopover) {
+      els.dataToolsBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const open = els.dataToolsPopover.classList.contains("hidden");
+        els.dataToolsPopover.classList.toggle("hidden", !open);
+        els.dataToolsBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", (ev) => {
+        if (!els.dataToolsPopover.contains(ev.target) && ev.target !== els.dataToolsBtn) {
+          els.dataToolsPopover.classList.add("hidden");
+          els.dataToolsBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    // Trait Quick Filter Pills
+    if (els.traitFilters) {
+      els.traitFilters.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("button[data-trait]");
+        if (!btn) return;
+        state.traitFilter = btn.dataset.trait;
+        els.traitFilters.querySelectorAll("button[data-trait]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.trait === state.traitFilter);
+        });
+        renderChampionGrid();
+      });
+    }
+
     els.champSearchInput.addEventListener("input", (e) => {
       state.searchQuery = e.target.value;
       renderChampionGrid();
@@ -1302,7 +1550,10 @@
     document.addEventListener("keydown", (e) => {
       const tag = document.activeElement ? document.activeElement.tagName : "";
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-      if (e.key === "/" && !typing) {
+      if (e.key === "Escape" && els.dataToolsPopover) {
+        els.dataToolsPopover.classList.add("hidden");
+        els.dataToolsBtn.setAttribute("aria-expanded", "false");
+      } else if (e.key === "/" && !typing) {
         e.preventDefault();
         els.champSearchInput.focus();
       } else if (e.key === "Enter" && !typing) {
@@ -1324,10 +1575,10 @@
       renderTelemetryMeta(meta);
       populateTeamSelectors(meta.teams);
       renderRoleFilters();
-      // Start with Game 2 Fearless Demo loaded (10 champions locked in Vault)
+      // Open directly on 3v4 Mid-Draft (7/10 locked) OR Game 2 Fearless so coaches immediately see rich stage action!
       await createSession({ presetGame2: true });
     } catch (err) {
-      showError(`Failed to boot War Room: ${err.message}`);
+      showError(`Failed to boot Draft Stage: ${err.message}`);
     }
   }
 
