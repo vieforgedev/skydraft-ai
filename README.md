@@ -3,7 +3,7 @@
 > **Category 2 Submission (League of Legends — Macro Scouting & Draft Management)** for **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (+ opt-in **Best AI-Powered Workflow Story**).
 >
 > - **Live HTTPS Demo:** https://skydraft-ai.onrender.com
-> - **Public Demo Video (< 2 min):** https://youtu.be/NjQsjA-EMfg *(v4.0 refresh tracked in release notes)*
+> - **Public Demo Video (< 2 min):** https://youtu.be/43LoFimhvjw *(v4.0 calibrated walkthrough, 1:47)*
 > - **AI-Powered Workflow Story:** [AI_SHOWCASE.md](AI_SHOWCASE.md)
 
 SkyDraft AI replaces pre-match spreadsheet chaos with an **evidence-locked, zero-hallucination Bo3/Bo5 Fearless Draft War Room** engineered in **100% Python standard library** and vanilla web technologies, built with **JetBrains PyCharm / JetBrains Air / Junie** guardrails and zero third-party runtime dependencies.
