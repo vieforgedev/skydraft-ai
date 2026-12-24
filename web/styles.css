@@ -994,6 +994,7 @@ body {
   background: rgba(232, 64, 87, 0.22);
   color: #fda4af;
   border: 1px solid rgba(232, 64, 87, 0.5);
+  white-space: nowrap;
 }
 
 .tab-pane {

@@ -397,7 +397,10 @@ def compute_comp_diagnostics(
 
     top_prio = top_spec.early_prio if top_spec else 6
     bot_prio = bot_spec.early_prio if bot_spec else 6
-    if top_prio >= bot_prio or profile.avg_voidgrubs >= 3.2:
+    has_macro_grubs = profile.avg_voidgrubs > 0 or profile.avg_dragons > 0
+    if not has_macro_grubs:
+        objective_focus = "Topside Voidgrubs vs Botside Dragons (click a cited game to stream .zst macro telemetry)"
+    elif top_prio >= bot_prio or profile.avg_voidgrubs >= 3.2:
         objective_focus = f"Topside Voidgrubs Priority (hist {profile.avg_voidgrubs:.1f} Grubs/G) -> Herald -> First Tower Feat"
     else:
         objective_focus = f"Botside Dragon Stacking (hist {profile.avg_dragons:.1f} Drakes/G) -> 20m Atakhan Control"
