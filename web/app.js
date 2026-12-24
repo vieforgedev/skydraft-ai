@@ -646,8 +646,21 @@
 
     clearNode(els.fearlessShiftBox);
     const fs = council.fearless_shift_insights || {};
-    (fs.how_to_win_bullets || []).forEach((line) => {
-      els.fearlessShiftBox.appendChild(el("div", "strength-item", line));
+    [
+      { label: "BLUE", cls: "blue-text", item: fs.blue },
+      { label: "RED", cls: "red-text", item: fs.red },
+    ].forEach(({ label, cls, item }) => {
+      if (!item) return;
+      const box = el("div", "curve-box");
+      box.appendChild(
+        el(
+          "strong",
+          cls,
+          `${label}: ${item.team_name} (G1–2: ${item.early_win_rate_pct}% [n=${item.early_games_count}] -> G3–5: ${item.late_win_rate_pct}% [n=${item.late_games_count}])`
+        )
+      );
+      box.appendChild(el("p", "rec-note", item.how_to_win || ""));
+      els.fearlessShiftBox.appendChild(box);
     });
   }
 
