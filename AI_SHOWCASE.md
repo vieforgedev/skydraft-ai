@@ -3,14 +3,14 @@
 > Opt-in submission for the **Best AI-Powered Workflow Story** bonus award (**Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**).
 >
 > - **Verified IDE:** JetBrains **PyCharm `2026.3.2`** (`build 263.9005.85`) with bundled **JetBrains Air** (`air-plugin`), `.junie/` guardrails, and committed `.run/` targets.
-> - **Live HTTPS Demo:** https://skydraft-ai.onrender.com | **Demo Video (1080p Public, Kokoro-82M Apache 2.0):** https://youtu.be/ENTGEsS-0ZE
+> - **Live HTTPS Demo:** https://skydraft-ai.onrender.com | **Demo Video (1080p Public, Kokoro-82M Apache 2.0):** https://youtu.be/ic385j-z5sg
 
 ## The Problem: Agents Write Code Faster Than Humans Can Verify — And High Coverage Still Hides Bugs
 Most hackathon AI demos follow a fragile pattern: paste a giant prompt, accept 4,000 lines of code, see `90%` line coverage pass, and hope nothing silently breaks in front of coaches. In professional League of Legends analytics, silent statistical or state-machine defects are fatal: a single leaked training feature, an illegal Fearless Draft pick, a silent `/remake` game, or a flipped win-probability sign immediately destroys coaching trust.
 
 ## Our JetBrains Verification-First Workflow: `Guidelines -> Plan -> Scoped Execution -> Mutation-Hardened Proof`
 
-We structured **SkyDraft AI v5.0** so **PyCharm**, **JetBrains Air**, and **Junie** operate inside hard, machine-checked guardrails:
+We structured **SkyDraft AI v6.0** so **PyCharm**, **JetBrains Air**, and **Junie** operate inside hard, machine-checked guardrails:
 
 1. **Machine-Readable Contracts Before Code (`AGENTS.md` + `.junie/guidelines.md`):**
    - Locked our architecture boundary up front: `core/` and `server.py` are **100% Python stdlib** (enforced by AST import checks), `web/app.js` enforces **zero HTML-string XSS sinks**, raw GRID feeds are never committed to Git, and unstreamed macro fields stay strictly `None / N/A` (zero fabricated telemetry).
