@@ -1,0 +1,2732 @@
+{
+  "schema_version": "4.0",
+  "team_name": "Cloud9 Kia",
+  "team_id": "47351",
+  "note": "Aggregate player statistics derived from 2025-2026 Tier-1 matches (zero raw feeds/series IDs). 2027 roster changes verified from public Liquipedia/LCS offseason reports (Dec 2026); Cloud9 Challengers has been inactive since 2023.",
+  "c9_challengers_status": "Disbanded/inactive in NACL since mid-2023 (no active 2025-2026 Academy roster).",
+  "roster_presets": [
+    {
+      "preset_id": "c9_2026_active",
+      "label": "C9 Kia 2026 (Split 2-3 / Worlds)",
+      "season": "2026",
+      "description": "Primary Cloud9 Kia 2026 finishing lineup from official 2025-2026 matches (142 total C9 games).",
+      "coaching_staff": [
+        "IWillDominate (HC)",
+        "Veigarv2 (AC)",
+        "YamatoCannon (AC)"
+      ],
+      "players": [
+        {
+          "player_id": "22956",
+          "player_name": "Thanatos",
+          "role": "TOP",
+          "group": "C9_2026_STARTER",
+          "badge": "2026 Starter",
+          "note": "Departed to BNK FEARX for 2027",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 187174,
+          "avg_vision": 41.0,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Renekton",
+            "Gnar",
+            "Ambessa",
+            "Rumble",
+            "K'Sante",
+            "Gwen"
+          ],
+          "top_champions": [
+            {
+              "champion": "Renekton",
+              "games": 21,
+              "wins": 14,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Gnar",
+              "games": 20,
+              "wins": 16,
+              "win_rate_pct": 80.0
+            },
+            {
+              "champion": "Ambessa",
+              "games": 16,
+              "wins": 11,
+              "win_rate_pct": 68.8
+            },
+            {
+              "champion": "Rumble",
+              "games": 15,
+              "wins": 9,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "K'Sante",
+              "games": 14,
+              "wins": 8,
+              "win_rate_pct": 57.1
+            },
+            {
+              "champion": "Gwen",
+              "games": 7,
+              "wins": 5,
+              "win_rate_pct": 71.4
+            }
+          ]
+        },
+        {
+          "player_id": "24165",
+          "player_name": "Blaber",
+          "role": "JUNGLE",
+          "group": "CORE_ANCHOR",
+          "badge": "2026-2027 Anchor",
+          "note": "Retained through 2028",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 313791,
+          "avg_vision": 57.0,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Vi",
+            "Wukong",
+            "Sejuani",
+            "Skarner",
+            "Jarvan IV",
+            "Xin Zhao"
+          ],
+          "top_champions": [
+            {
+              "champion": "Vi",
+              "games": 18,
+              "wins": 12,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Wukong",
+              "games": 15,
+              "wins": 10,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Sejuani",
+              "games": 15,
+              "wins": 9,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Skarner",
+              "games": 13,
+              "wins": 7,
+              "win_rate_pct": 53.8
+            },
+            {
+              "champion": "Jarvan IV",
+              "games": 12,
+              "wins": 7,
+              "win_rate_pct": 58.3
+            },
+            {
+              "champion": "Xin Zhao",
+              "games": 10,
+              "wins": 5,
+              "win_rate_pct": 50.0
+            }
+          ]
+        },
+        {
+          "player_id": null,
+          "player_name": "Loki",
+          "role": "MID",
+          "group": "CORE_ANCHOR",
+          "badge": "2026-2027 Anchor",
+          "note": "Retained through 2027",
+          "data_status": "EXTERNAL_NO_TIER1_GRID_SAMPLE",
+          "games": 0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "eb_win_rate_pct": 50.0,
+          "c9_games": 0,
+          "c9_wins": 0,
+          "recent_teams": [],
+          "comfort_pool": [],
+          "top_champions": []
+        },
+        {
+          "player_id": "23468",
+          "player_name": "Tactical",
+          "role": "BOT",
+          "group": "C9_2026_SUB",
+          "badge": "2026 Summer Starter",
+          "note": "Split 2-3 starter; FA / FlyQuest 2027",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 32,
+          "wins": 18,
+          "win_rate_pct": 56.2,
+          "eb_win_rate_pct": 54.8,
+          "c9_games": 32,
+          "c9_wins": 18,
+          "avg_damage": 286650,
+          "avg_vision": 46.1,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Ezreal",
+            "Kalista",
+            "Ziggs",
+            "Caitlyn",
+            "Yunara",
+            "Cassiopeia"
+          ],
+          "top_champions": [
+            {
+              "champion": "Ezreal",
+              "games": 9,
+              "wins": 6,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Kalista",
+              "games": 4,
+              "wins": 4,
+              "win_rate_pct": 100.0
+            },
+            {
+              "champion": "Ziggs",
+              "games": 3,
+              "wins": 2,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Caitlyn",
+              "games": 3,
+              "wins": 1,
+              "win_rate_pct": 33.3
+            },
+            {
+              "champion": "Yunara",
+              "games": 3,
+              "wins": 1,
+              "win_rate_pct": 33.3
+            },
+            {
+              "champion": "Cassiopeia",
+              "games": 2,
+              "wins": 1,
+              "win_rate_pct": 50.0
+            }
+          ]
+        },
+        {
+          "player_id": "24843",
+          "player_name": "Vulcan",
+          "role": "SUPPORT",
+          "group": "C9_2026_STARTER",
+          "badge": "2026 Starter",
+          "note": "Departed to Shopify Rebellion for 2027",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 23366,
+          "avg_vision": 119.8,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Alistar",
+            "Nautilus",
+            "Bard",
+            "Rakan",
+            "Neeko",
+            "Karma"
+          ],
+          "top_champions": [
+            {
+              "champion": "Alistar",
+              "games": 17,
+              "wins": 13,
+              "win_rate_pct": 76.5
+            },
+            {
+              "champion": "Nautilus",
+              "games": 15,
+              "wins": 8,
+              "win_rate_pct": 53.3
+            },
+            {
+              "champion": "Bard",
+              "games": 13,
+              "wins": 8,
+              "win_rate_pct": 61.5
+            },
+            {
+              "champion": "Rakan",
+              "games": 13,
+              "wins": 10,
+              "win_rate_pct": 76.9
+            },
+            {
+              "champion": "Neeko",
+              "games": 10,
+              "wins": 8,
+              "win_rate_pct": 80.0
+            },
+            {
+              "champion": "Karma",
+              "games": 9,
+              "wins": 6,
+              "win_rate_pct": 66.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "preset_id": "c9_2026_split1",
+      "label": "C9 Kia 2025-2026 (APA / Zven)",
+      "season": "2025-2026",
+      "description": "Earlier Cloud9 Kia configuration featuring Zven (65.5% WR on C9) and APA (Split 1 2026, 65.2% WR on C9).",
+      "coaching_staff": [
+        "IWillDominate (HC)",
+        "Veigarv2 (AC)",
+        "YamatoCannon (AC)"
+      ],
+      "players": [
+        {
+          "player_id": "22956",
+          "player_name": "Thanatos",
+          "role": "TOP",
+          "group": "C9_2026_STARTER",
+          "badge": "2025-26 Starter",
+          "note": "90W/142G on Cloud9 Kia",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 187174,
+          "avg_vision": 41.0,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Renekton",
+            "Gnar",
+            "Ambessa",
+            "Rumble",
+            "K'Sante",
+            "Gwen"
+          ],
+          "top_champions": [
+            {
+              "champion": "Renekton",
+              "games": 21,
+              "wins": 14,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Gnar",
+              "games": 20,
+              "wins": 16,
+              "win_rate_pct": 80.0
+            },
+            {
+              "champion": "Ambessa",
+              "games": 16,
+              "wins": 11,
+              "win_rate_pct": 68.8
+            },
+            {
+              "champion": "Rumble",
+              "games": 15,
+              "wins": 9,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "K'Sante",
+              "games": 14,
+              "wins": 8,
+              "win_rate_pct": 57.1
+            },
+            {
+              "champion": "Gwen",
+              "games": 7,
+              "wins": 5,
+              "win_rate_pct": 71.4
+            }
+          ]
+        },
+        {
+          "player_id": "24165",
+          "player_name": "Blaber",
+          "role": "JUNGLE",
+          "group": "CORE_ANCHOR",
+          "badge": "Core Anchor",
+          "note": "90W/142G on Cloud9 Kia",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 313791,
+          "avg_vision": 57.0,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Vi",
+            "Wukong",
+            "Sejuani",
+            "Skarner",
+            "Jarvan IV",
+            "Xin Zhao"
+          ],
+          "top_champions": [
+            {
+              "champion": "Vi",
+              "games": 18,
+              "wins": 12,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Wukong",
+              "games": 15,
+              "wins": 10,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Sejuani",
+              "games": 15,
+              "wins": 9,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Skarner",
+              "games": 13,
+              "wins": 7,
+              "win_rate_pct": 53.8
+            },
+            {
+              "champion": "Jarvan IV",
+              "games": 12,
+              "wins": 7,
+              "win_rate_pct": 58.3
+            },
+            {
+              "champion": "Xin Zhao",
+              "games": 10,
+              "wins": 5,
+              "win_rate_pct": 50.0
+            }
+          ]
+        },
+        {
+          "player_id": "23510",
+          "player_name": "APA",
+          "role": "MID",
+          "group": "C9_2026_SUB",
+          "badge": "2026 Split 1",
+          "note": "30W/46G on Cloud9 Kia (102G w/ TL)",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 102,
+          "wins": 59,
+          "win_rate_pct": 57.8,
+          "eb_win_rate_pct": 57.1,
+          "c9_games": 46,
+          "c9_wins": 30,
+          "avg_damage": 198081,
+          "avg_vision": 44.8,
+          "recent_teams": [
+            "Cloud9 Kia",
+            "Team Liquid Honda",
+            "Team Liquid"
+          ],
+          "comfort_pool": [
+            "Taliyah",
+            "Ziggs",
+            "Annie",
+            "Azir",
+            "Cassiopeia",
+            "Neeko"
+          ],
+          "top_champions": [
+            {
+              "champion": "Taliyah",
+              "games": 19,
+              "wins": 13,
+              "win_rate_pct": 68.4
+            },
+            {
+              "champion": "Ziggs",
+              "games": 14,
+              "wins": 7,
+              "win_rate_pct": 50.0
+            },
+            {
+              "champion": "Annie",
+              "games": 13,
+              "wins": 7,
+              "win_rate_pct": 53.8
+            },
+            {
+              "champion": "Azir",
+              "games": 12,
+              "wins": 8,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Cassiopeia",
+              "games": 10,
+              "wins": 6,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Neeko",
+              "games": 6,
+              "wins": 4,
+              "win_rate_pct": 66.7
+            }
+          ]
+        },
+        {
+          "player_id": "27211",
+          "player_name": "Zven",
+          "role": "BOT",
+          "group": "C9_2026_SUB",
+          "badge": "2025-26 Bot",
+          "note": "72W/110G on Cloud9 Kia",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 110,
+          "wins": 72,
+          "win_rate_pct": 65.5,
+          "eb_win_rate_pct": 64.2,
+          "c9_games": 110,
+          "c9_wins": 72,
+          "avg_damage": 232690,
+          "avg_vision": 36.2,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Corki",
+            "Ezreal",
+            "Varus",
+            "Senna",
+            "Yunara",
+            "Jhin"
+          ],
+          "top_champions": [
+            {
+              "champion": "Corki",
+              "games": 18,
+              "wins": 14,
+              "win_rate_pct": 77.8
+            },
+            {
+              "champion": "Ezreal",
+              "games": 13,
+              "wins": 8,
+              "win_rate_pct": 61.5
+            },
+            {
+              "champion": "Varus",
+              "games": 12,
+              "wins": 10,
+              "win_rate_pct": 83.3
+            },
+            {
+              "champion": "Senna",
+              "games": 10,
+              "wins": 6,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Yunara",
+              "games": 9,
+              "wins": 4,
+              "win_rate_pct": 44.4
+            },
+            {
+              "champion": "Jhin",
+              "games": 8,
+              "wins": 5,
+              "win_rate_pct": 62.5
+            }
+          ]
+        },
+        {
+          "player_id": "24843",
+          "player_name": "Vulcan",
+          "role": "SUPPORT",
+          "group": "C9_2026_STARTER",
+          "badge": "2025-26 Support",
+          "note": "90W/142G on Cloud9 Kia",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 23366,
+          "avg_vision": 119.8,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Alistar",
+            "Nautilus",
+            "Bard",
+            "Rakan",
+            "Neeko",
+            "Karma"
+          ],
+          "top_champions": [
+            {
+              "champion": "Alistar",
+              "games": 17,
+              "wins": 13,
+              "win_rate_pct": 76.5
+            },
+            {
+              "champion": "Nautilus",
+              "games": 15,
+              "wins": 8,
+              "win_rate_pct": 53.3
+            },
+            {
+              "champion": "Bard",
+              "games": 13,
+              "wins": 8,
+              "win_rate_pct": 61.5
+            },
+            {
+              "champion": "Rakan",
+              "games": 13,
+              "wins": 10,
+              "win_rate_pct": 76.9
+            },
+            {
+              "champion": "Neeko",
+              "games": 10,
+              "wins": 8,
+              "win_rate_pct": 80.0
+            },
+            {
+              "champion": "Karma",
+              "games": 9,
+              "wins": 6,
+              "win_rate_pct": 66.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "preset_id": "c9_2027_rebuild",
+      "label": "C9 Kia 2027 (Confirmed Rebuild)",
+      "season": "2027",
+      "description": "2027 LCS rebuild pairing retained core Blaber + Loki with Yeon/CoreJJ (from TL) and Frog (from DRX Challengers).",
+      "coaching_staff": [
+        "IWillDominate (HC)",
+        "Veigarv2 (AC)",
+        "YamatoCannon (AC)"
+      ],
+      "players": [
+        {
+          "player_id": null,
+          "player_name": "Frog",
+          "role": "TOP",
+          "group": "C9_2027_SIGNING",
+          "badge": "2027 Signing",
+          "note": "Signed from DRX Challengers (0 Tier-1 GRID games in 2025-26 pack)",
+          "data_status": "EXTERNAL_NO_TIER1_GRID_SAMPLE",
+          "games": 0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "eb_win_rate_pct": 50.0,
+          "c9_games": 0,
+          "c9_wins": 0,
+          "recent_teams": [],
+          "comfort_pool": [
+            "Renekton",
+            "K'Sante",
+            "Rumble",
+            "Ambessa",
+            "Gnar"
+          ],
+          "top_champions": []
+        },
+        {
+          "player_id": "24165",
+          "player_name": "Blaber",
+          "role": "JUNGLE",
+          "group": "CORE_ANCHOR",
+          "badge": "Retained 2028",
+          "note": "Cloud9 Kia franchise jungler (142G)",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 142,
+          "wins": 90,
+          "win_rate_pct": 63.4,
+          "eb_win_rate_pct": 62.5,
+          "c9_games": 142,
+          "c9_wins": 90,
+          "avg_damage": 313791,
+          "avg_vision": 57.0,
+          "recent_teams": [
+            "Cloud9 Kia"
+          ],
+          "comfort_pool": [
+            "Vi",
+            "Wukong",
+            "Sejuani",
+            "Skarner",
+            "Jarvan IV",
+            "Xin Zhao"
+          ],
+          "top_champions": [
+            {
+              "champion": "Vi",
+              "games": 18,
+              "wins": 12,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Wukong",
+              "games": 15,
+              "wins": 10,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Sejuani",
+              "games": 15,
+              "wins": 9,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Skarner",
+              "games": 13,
+              "wins": 7,
+              "win_rate_pct": 53.8
+            },
+            {
+              "champion": "Jarvan IV",
+              "games": 12,
+              "wins": 7,
+              "win_rate_pct": 58.3
+            },
+            {
+              "champion": "Xin Zhao",
+              "games": 10,
+              "wins": 5,
+              "win_rate_pct": 50.0
+            }
+          ]
+        },
+        {
+          "player_id": null,
+          "player_name": "Loki",
+          "role": "MID",
+          "group": "CORE_ANCHOR",
+          "badge": "Retained 2027",
+          "note": "Cloud9 Kia mid laner (96G)",
+          "data_status": "EXTERNAL_NO_TIER1_GRID_SAMPLE",
+          "games": 0,
+          "wins": 0,
+          "win_rate_pct": 0.0,
+          "eb_win_rate_pct": 50.0,
+          "c9_games": 0,
+          "c9_wins": 0,
+          "recent_teams": [],
+          "comfort_pool": [],
+          "top_champions": []
+        },
+        {
+          "player_id": "21655",
+          "player_name": "Yeon",
+          "role": "BOT",
+          "group": "C9_2027_SIGNING",
+          "badge": "2027 Signing (TL)",
+          "note": "Marquee bot acquisition from Team Liquid (113G verified)",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 113,
+          "wins": 64,
+          "win_rate_pct": 56.6,
+          "eb_win_rate_pct": 56.1,
+          "c9_games": 0,
+          "c9_wins": 0,
+          "avg_damage": 240543,
+          "avg_vision": 40.5,
+          "recent_teams": [
+            "Team Liquid Alienware",
+            "Team Liquid Honda",
+            "Team Liquid"
+          ],
+          "comfort_pool": [
+            "Ezreal",
+            "Kai'Sa",
+            "Varus",
+            "Corki",
+            "Xayah",
+            "Ashe"
+          ],
+          "top_champions": [
+            {
+              "champion": "Ezreal",
+              "games": 15,
+              "wins": 8,
+              "win_rate_pct": 53.3
+            },
+            {
+              "champion": "Kai'Sa",
+              "games": 13,
+              "wins": 8,
+              "win_rate_pct": 61.5
+            },
+            {
+              "champion": "Varus",
+              "games": 11,
+              "wins": 8,
+              "win_rate_pct": 72.7
+            },
+            {
+              "champion": "Corki",
+              "games": 10,
+              "wins": 6,
+              "win_rate_pct": 60.0
+            },
+            {
+              "champion": "Xayah",
+              "games": 9,
+              "wins": 7,
+              "win_rate_pct": 77.8
+            },
+            {
+              "champion": "Ashe",
+              "games": 8,
+              "wins": 6,
+              "win_rate_pct": 75.0
+            }
+          ]
+        },
+        {
+          "player_id": "24153",
+          "player_name": "CoreJJ",
+          "role": "SUPPORT",
+          "group": "C9_2027_SIGNING",
+          "badge": "2027 Signing (TL)",
+          "note": "Veteran support acquisition from Team Liquid (113G verified)",
+          "data_status": "AGGREGATE_GRID_VERIFIED",
+          "games": 113,
+          "wins": 64,
+          "win_rate_pct": 56.6,
+          "eb_win_rate_pct": 56.1,
+          "c9_games": 0,
+          "c9_wins": 0,
+          "avg_damage": 19689,
+          "avg_vision": 126.5,
+          "recent_teams": [
+            "Team Liquid Alienware",
+            "Team Liquid Honda",
+            "Team Liquid"
+          ],
+          "comfort_pool": [
+            "Rakan",
+            "Rell",
+            "Nautilus",
+            "Alistar",
+            "Neeko",
+            "Renata Glasc"
+          ],
+          "top_champions": [
+            {
+              "champion": "Rakan",
+              "games": 16,
+              "wins": 9,
+              "win_rate_pct": 56.2
+            },
+            {
+              "champion": "Rell",
+              "games": 12,
+              "wins": 8,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Nautilus",
+              "games": 11,
+              "wins": 7,
+              "win_rate_pct": 63.6
+            },
+            {
+              "champion": "Alistar",
+              "games": 9,
+              "wins": 4,
+              "win_rate_pct": 44.4
+            },
+            {
+              "champion": "Neeko",
+              "games": 9,
+              "wins": 6,
+              "win_rate_pct": 66.7
+            },
+            {
+              "champion": "Renata Glasc",
+              "games": 8,
+              "wins": 4,
+              "win_rate_pct": 50.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scouting_pool": [
+    {
+      "player_id": "23510",
+      "player_name": "APA",
+      "role": "MID",
+      "group": "FORMER_C9_SUB",
+      "badge": "C9 2026 Split 1",
+      "note": "30W/46G w/ C9, 102G total",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 102,
+      "wins": 59,
+      "win_rate_pct": 57.8,
+      "eb_win_rate_pct": 57.1,
+      "c9_games": 46,
+      "c9_wins": 30,
+      "avg_damage": 198081,
+      "avg_vision": 44.8,
+      "recent_teams": [
+        "Cloud9 Kia",
+        "Team Liquid Honda",
+        "Team Liquid"
+      ],
+      "comfort_pool": [
+        "Taliyah",
+        "Ziggs",
+        "Annie",
+        "Azir",
+        "Cassiopeia",
+        "Neeko"
+      ],
+      "top_champions": [
+        {
+          "champion": "Taliyah",
+          "games": 19,
+          "wins": 13,
+          "win_rate_pct": 68.4
+        },
+        {
+          "champion": "Ziggs",
+          "games": 14,
+          "wins": 7,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Annie",
+          "games": 13,
+          "wins": 7,
+          "win_rate_pct": 53.8
+        },
+        {
+          "champion": "Azir",
+          "games": 12,
+          "wins": 8,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Cassiopeia",
+          "games": 10,
+          "wins": 6,
+          "win_rate_pct": 60.0
+        },
+        {
+          "champion": "Neeko",
+          "games": 6,
+          "wins": 4,
+          "win_rate_pct": 66.7
+        }
+      ]
+    },
+    {
+      "player_id": "27211",
+      "player_name": "Zven",
+      "role": "BOT",
+      "group": "FORMER_C9_SUB",
+      "badge": "C9 2025-26",
+      "note": "72W/110G w/ C9; OpTic 2027 link",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 110,
+      "wins": 72,
+      "win_rate_pct": 65.5,
+      "eb_win_rate_pct": 64.2,
+      "c9_games": 110,
+      "c9_wins": 72,
+      "avg_damage": 232690,
+      "avg_vision": 36.2,
+      "recent_teams": [
+        "Cloud9 Kia"
+      ],
+      "comfort_pool": [
+        "Corki",
+        "Ezreal",
+        "Varus",
+        "Senna",
+        "Yunara",
+        "Jhin"
+      ],
+      "top_champions": [
+        {
+          "champion": "Corki",
+          "games": 18,
+          "wins": 14,
+          "win_rate_pct": 77.8
+        },
+        {
+          "champion": "Ezreal",
+          "games": 13,
+          "wins": 8,
+          "win_rate_pct": 61.5
+        },
+        {
+          "champion": "Varus",
+          "games": 12,
+          "wins": 10,
+          "win_rate_pct": 83.3
+        },
+        {
+          "champion": "Senna",
+          "games": 10,
+          "wins": 6,
+          "win_rate_pct": 60.0
+        },
+        {
+          "champion": "Yunara",
+          "games": 9,
+          "wins": 4,
+          "win_rate_pct": 44.4
+        },
+        {
+          "champion": "Jhin",
+          "games": 8,
+          "wins": 5,
+          "win_rate_pct": 62.5
+        }
+      ]
+    },
+    {
+      "player_id": "23468",
+      "player_name": "Tactical",
+      "role": "BOT",
+      "group": "FORMER_C9_SUB",
+      "badge": "C9 2026 Summer",
+      "note": "18W/32G w/ C9; FlyQuest 2027 GCD",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 32,
+      "wins": 18,
+      "win_rate_pct": 56.2,
+      "eb_win_rate_pct": 54.8,
+      "c9_games": 32,
+      "c9_wins": 18,
+      "avg_damage": 286650,
+      "avg_vision": 46.1,
+      "recent_teams": [
+        "Cloud9 Kia"
+      ],
+      "comfort_pool": [
+        "Ezreal",
+        "Kalista",
+        "Ziggs",
+        "Caitlyn",
+        "Yunara",
+        "Cassiopeia"
+      ],
+      "top_champions": [
+        {
+          "champion": "Ezreal",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Kalista",
+          "games": 4,
+          "wins": 4,
+          "win_rate_pct": 100.0
+        },
+        {
+          "champion": "Ziggs",
+          "games": 3,
+          "wins": 2,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Caitlyn",
+          "games": 3,
+          "wins": 1,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Yunara",
+          "games": 3,
+          "wins": 1,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Cassiopeia",
+          "games": 2,
+          "wins": 1,
+          "win_rate_pct": 50.0
+        }
+      ]
+    },
+    {
+      "player_id": "22956",
+      "player_name": "Thanatos",
+      "role": "TOP",
+      "group": "FORMER_C9_SUB",
+      "badge": "Ex-C9 (2025-26)",
+      "note": "90W/142G w/ C9; BNK FEARX 2027",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 142,
+      "wins": 90,
+      "win_rate_pct": 63.4,
+      "eb_win_rate_pct": 62.5,
+      "c9_games": 142,
+      "c9_wins": 90,
+      "avg_damage": 187174,
+      "avg_vision": 41.0,
+      "recent_teams": [
+        "Cloud9 Kia"
+      ],
+      "comfort_pool": [
+        "Renekton",
+        "Gnar",
+        "Ambessa",
+        "Rumble",
+        "K'Sante",
+        "Gwen"
+      ],
+      "top_champions": [
+        {
+          "champion": "Renekton",
+          "games": 21,
+          "wins": 14,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Gnar",
+          "games": 20,
+          "wins": 16,
+          "win_rate_pct": 80.0
+        },
+        {
+          "champion": "Ambessa",
+          "games": 16,
+          "wins": 11,
+          "win_rate_pct": 68.8
+        },
+        {
+          "champion": "Rumble",
+          "games": 15,
+          "wins": 9,
+          "win_rate_pct": 60.0
+        },
+        {
+          "champion": "K'Sante",
+          "games": 14,
+          "wins": 8,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Gwen",
+          "games": 7,
+          "wins": 5,
+          "win_rate_pct": 71.4
+        }
+      ]
+    },
+    {
+      "player_id": "24843",
+      "player_name": "Vulcan",
+      "role": "SUPPORT",
+      "group": "FORMER_C9_SUB",
+      "badge": "Ex-C9 (2025-26)",
+      "note": "90W/142G w/ C9; Shopify 2027",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 142,
+      "wins": 90,
+      "win_rate_pct": 63.4,
+      "eb_win_rate_pct": 62.5,
+      "c9_games": 142,
+      "c9_wins": 90,
+      "avg_damage": 23366,
+      "avg_vision": 119.8,
+      "recent_teams": [
+        "Cloud9 Kia"
+      ],
+      "comfort_pool": [
+        "Alistar",
+        "Nautilus",
+        "Bard",
+        "Rakan",
+        "Neeko",
+        "Karma"
+      ],
+      "top_champions": [
+        {
+          "champion": "Alistar",
+          "games": 17,
+          "wins": 13,
+          "win_rate_pct": 76.5
+        },
+        {
+          "champion": "Nautilus",
+          "games": 15,
+          "wins": 8,
+          "win_rate_pct": 53.3
+        },
+        {
+          "champion": "Bard",
+          "games": 13,
+          "wins": 8,
+          "win_rate_pct": 61.5
+        },
+        {
+          "champion": "Rakan",
+          "games": 13,
+          "wins": 10,
+          "win_rate_pct": 76.9
+        },
+        {
+          "champion": "Neeko",
+          "games": 10,
+          "wins": 8,
+          "win_rate_pct": 80.0
+        },
+        {
+          "champion": "Karma",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        }
+      ]
+    },
+    {
+      "player_id": "26575",
+      "player_name": "Jojopyun",
+      "role": "MID",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (MKOI)",
+      "note": "LEC Movistar KOI starter",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 131,
+      "wins": 75,
+      "win_rate_pct": 57.3,
+      "eb_win_rate_pct": 56.7,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 222668,
+      "avg_vision": 41.1,
+      "recent_teams": [
+        "Movistar KOI",
+        "MAD Lions KOI"
+      ],
+      "comfort_pool": [
+        "Azir",
+        "Taliyah",
+        "Yone",
+        "Ryze",
+        "Ahri",
+        "Viktor"
+      ],
+      "top_champions": [
+        {
+          "champion": "Azir",
+          "games": 24,
+          "wins": 11,
+          "win_rate_pct": 45.8
+        },
+        {
+          "champion": "Taliyah",
+          "games": 17,
+          "wins": 14,
+          "win_rate_pct": 82.4
+        },
+        {
+          "champion": "Yone",
+          "games": 16,
+          "wins": 11,
+          "win_rate_pct": 68.8
+        },
+        {
+          "champion": "Ryze",
+          "games": 12,
+          "wins": 6,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Ahri",
+          "games": 10,
+          "wins": 4,
+          "win_rate_pct": 40.0
+        },
+        {
+          "champion": "Viktor",
+          "games": 6,
+          "wins": 4,
+          "win_rate_pct": 66.7
+        }
+      ]
+    },
+    {
+      "player_id": "24292",
+      "player_name": "Berserker",
+      "role": "BOT",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (LYON)",
+      "note": "DN Freecs / LYON 2025-27",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 149,
+      "wins": 63,
+      "win_rate_pct": 42.3,
+      "eb_win_rate_pct": 42.8,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 253252,
+      "avg_vision": 39.5,
+      "recent_teams": [
+        "DN FREECS",
+        "LYON"
+      ],
+      "comfort_pool": [
+        "Lucian",
+        "Yunara",
+        "Kai'Sa",
+        "Corki",
+        "Ezreal",
+        "Varus"
+      ],
+      "top_champions": [
+        {
+          "champion": "Lucian",
+          "games": 15,
+          "wins": 4,
+          "win_rate_pct": 26.7
+        },
+        {
+          "champion": "Yunara",
+          "games": 13,
+          "wins": 9,
+          "win_rate_pct": 69.2
+        },
+        {
+          "champion": "Kai'Sa",
+          "games": 12,
+          "wins": 7,
+          "win_rate_pct": 58.3
+        },
+        {
+          "champion": "Corki",
+          "games": 12,
+          "wins": 4,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Ezreal",
+          "games": 12,
+          "wins": 4,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Varus",
+          "games": 10,
+          "wins": 4,
+          "win_rate_pct": 40.0
+        }
+      ]
+    },
+    {
+      "player_id": "24269",
+      "player_name": "Fudge",
+      "role": "TOP",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (SR)",
+      "note": "Shopify Rebellion 2025-26",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 93,
+      "wins": 32,
+      "win_rate_pct": 34.4,
+      "eb_win_rate_pct": 35.9,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 193266,
+      "avg_vision": 36.3,
+      "recent_teams": [
+        "Shopify Rebellion"
+      ],
+      "comfort_pool": [
+        "Rumble",
+        "Ambessa",
+        "Sion",
+        "Gnar",
+        "K'Sante",
+        "Jayce"
+      ],
+      "top_champions": [
+        {
+          "champion": "Rumble",
+          "games": 13,
+          "wins": 5,
+          "win_rate_pct": 38.5
+        },
+        {
+          "champion": "Ambessa",
+          "games": 10,
+          "wins": 4,
+          "win_rate_pct": 40.0
+        },
+        {
+          "champion": "Sion",
+          "games": 10,
+          "wins": 4,
+          "win_rate_pct": 40.0
+        },
+        {
+          "champion": "Gnar",
+          "games": 9,
+          "wins": 3,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "K'Sante",
+          "games": 8,
+          "wins": 1,
+          "win_rate_pct": 12.5
+        },
+        {
+          "champion": "Jayce",
+          "games": 7,
+          "wins": 1,
+          "win_rate_pct": 14.3
+        }
+      ]
+    },
+    {
+      "player_id": "26987",
+      "player_name": "Contractz",
+      "role": "JUNGLE",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (SR)",
+      "note": "Shopify Rebellion 2025-26",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 93,
+      "wins": 32,
+      "win_rate_pct": 34.4,
+      "eb_win_rate_pct": 35.9,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 286429,
+      "avg_vision": 50.6,
+      "recent_teams": [
+        "Shopify Rebellion"
+      ],
+      "comfort_pool": [
+        "Xin Zhao",
+        "Vi",
+        "Wukong",
+        "Sejuani",
+        "Jarvan IV",
+        "Pantheon"
+      ],
+      "top_champions": [
+        {
+          "champion": "Xin Zhao",
+          "games": 14,
+          "wins": 7,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Vi",
+          "games": 9,
+          "wins": 3,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Wukong",
+          "games": 8,
+          "wins": 1,
+          "win_rate_pct": 12.5
+        },
+        {
+          "champion": "Sejuani",
+          "games": 7,
+          "wins": 2,
+          "win_rate_pct": 28.6
+        },
+        {
+          "champion": "Jarvan IV",
+          "games": 7,
+          "wins": 4,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Pantheon",
+          "games": 7,
+          "wins": 1,
+          "win_rate_pct": 14.3
+        }
+      ]
+    },
+    {
+      "player_id": "26791",
+      "player_name": "Impact",
+      "role": "TOP",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (SUP swap)",
+      "note": "TL/Sentinels; LYON 2027 SUP swap",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 99,
+      "wins": 47,
+      "win_rate_pct": 47.5,
+      "eb_win_rate_pct": 47.7,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 169157,
+      "avg_vision": 35.7,
+      "recent_teams": [
+        "Sentinels",
+        "Team Liquid Honda",
+        "Team Liquid"
+      ],
+      "comfort_pool": [
+        "Renekton",
+        "Sion",
+        "Rumble",
+        "K'Sante",
+        "Galio",
+        "Jax"
+      ],
+      "top_champions": [
+        {
+          "champion": "Renekton",
+          "games": 17,
+          "wins": 8,
+          "win_rate_pct": 47.1
+        },
+        {
+          "champion": "Sion",
+          "games": 17,
+          "wins": 7,
+          "win_rate_pct": 41.2
+        },
+        {
+          "champion": "Rumble",
+          "games": 14,
+          "wins": 7,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "K'Sante",
+          "games": 8,
+          "wins": 4,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Galio",
+          "games": 6,
+          "wins": 3,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Jax",
+          "games": 4,
+          "wins": 2,
+          "win_rate_pct": 50.0
+        }
+      ]
+    },
+    {
+      "player_id": "27317",
+      "player_name": "Zeyzal",
+      "role": "SUPPORT",
+      "group": "FORMER_C9",
+      "badge": "Ex-C9 (SR)",
+      "note": "Former C9 support",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 13,
+      "wins": 3,
+      "win_rate_pct": 23.1,
+      "eb_win_rate_pct": 34.8,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 17729,
+      "avg_vision": 111.2,
+      "recent_teams": [
+        "Shopify Rebellion"
+      ],
+      "comfort_pool": [
+        "Nautilus",
+        "Leona",
+        "Rell",
+        "Alistar",
+        "Maokai",
+        "Braum"
+      ],
+      "top_champions": [
+        {
+          "champion": "Nautilus",
+          "games": 3,
+          "wins": 1,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Leona",
+          "games": 2,
+          "wins": 1,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Rell",
+          "games": 2,
+          "wins": 1,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Alistar",
+          "games": 2,
+          "wins": 0,
+          "win_rate_pct": 0.0
+        },
+        {
+          "champion": "Maokai",
+          "games": 1,
+          "wins": 0,
+          "win_rate_pct": 0.0
+        },
+        {
+          "champion": "Braum",
+          "games": 1,
+          "wins": 0,
+          "win_rate_pct": 0.0
+        }
+      ]
+    },
+    {
+      "player_id": null,
+      "player_name": "Frog",
+      "role": "TOP",
+      "group": "C9_2027_SIGNING",
+      "badge": "2027 C9 Signing",
+      "note": "DRX Challengers -> C9 2027 (no Tier-1 sample)",
+      "data_status": "EXTERNAL_NO_TIER1_GRID_SAMPLE",
+      "games": 0,
+      "wins": 0,
+      "win_rate_pct": 0.0,
+      "eb_win_rate_pct": 50.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "recent_teams": [],
+      "comfort_pool": [
+        "Renekton",
+        "K'Sante",
+        "Rumble",
+        "Ambessa",
+        "Gnar"
+      ],
+      "top_champions": []
+    },
+    {
+      "player_id": "21655",
+      "player_name": "Yeon",
+      "role": "BOT",
+      "group": "C9_2027_SIGNING",
+      "badge": "2027 C9 Signing",
+      "note": "Team Liquid -> C9 2027",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 113,
+      "wins": 64,
+      "win_rate_pct": 56.6,
+      "eb_win_rate_pct": 56.1,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 240543,
+      "avg_vision": 40.5,
+      "recent_teams": [
+        "Team Liquid Alienware",
+        "Team Liquid Honda",
+        "Team Liquid"
+      ],
+      "comfort_pool": [
+        "Ezreal",
+        "Kai'Sa",
+        "Varus",
+        "Corki",
+        "Xayah",
+        "Ashe"
+      ],
+      "top_champions": [
+        {
+          "champion": "Ezreal",
+          "games": 15,
+          "wins": 8,
+          "win_rate_pct": 53.3
+        },
+        {
+          "champion": "Kai'Sa",
+          "games": 13,
+          "wins": 8,
+          "win_rate_pct": 61.5
+        },
+        {
+          "champion": "Varus",
+          "games": 11,
+          "wins": 8,
+          "win_rate_pct": 72.7
+        },
+        {
+          "champion": "Corki",
+          "games": 10,
+          "wins": 6,
+          "win_rate_pct": 60.0
+        },
+        {
+          "champion": "Xayah",
+          "games": 9,
+          "wins": 7,
+          "win_rate_pct": 77.8
+        },
+        {
+          "champion": "Ashe",
+          "games": 8,
+          "wins": 6,
+          "win_rate_pct": 75.0
+        }
+      ]
+    },
+    {
+      "player_id": "24153",
+      "player_name": "CoreJJ",
+      "role": "SUPPORT",
+      "group": "C9_2027_SIGNING",
+      "badge": "2027 C9 Signing",
+      "note": "Team Liquid -> C9 2027",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 113,
+      "wins": 64,
+      "win_rate_pct": 56.6,
+      "eb_win_rate_pct": 56.1,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 19689,
+      "avg_vision": 126.5,
+      "recent_teams": [
+        "Team Liquid Alienware",
+        "Team Liquid Honda",
+        "Team Liquid"
+      ],
+      "comfort_pool": [
+        "Rakan",
+        "Rell",
+        "Nautilus",
+        "Alistar",
+        "Neeko",
+        "Renata Glasc"
+      ],
+      "top_champions": [
+        {
+          "champion": "Rakan",
+          "games": 16,
+          "wins": 9,
+          "win_rate_pct": 56.2
+        },
+        {
+          "champion": "Rell",
+          "games": 12,
+          "wins": 8,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Nautilus",
+          "games": 11,
+          "wins": 7,
+          "win_rate_pct": 63.6
+        },
+        {
+          "champion": "Alistar",
+          "games": 9,
+          "wins": 4,
+          "win_rate_pct": 44.4
+        },
+        {
+          "champion": "Neeko",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Renata Glasc",
+          "games": 8,
+          "wins": 4,
+          "win_rate_pct": 50.0
+        }
+      ]
+    },
+    {
+      "player_id": "23969",
+      "player_name": "Bwipo",
+      "role": "TOP",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (FLY)",
+      "note": "Veteran flexible weak/strong-side top",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 61,
+      "wins": 49,
+      "win_rate_pct": 80.3,
+      "eb_win_rate_pct": 76.1,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 186966,
+      "avg_vision": 35.3,
+      "recent_teams": [
+        "FlyQuest"
+      ],
+      "comfort_pool": [
+        "Sion",
+        "Renekton",
+        "K'Sante",
+        "Ambessa",
+        "Rumble",
+        "Gragas"
+      ],
+      "top_champions": [
+        {
+          "champion": "Sion",
+          "games": 7,
+          "wins": 4,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Renekton",
+          "games": 7,
+          "wins": 6,
+          "win_rate_pct": 85.7
+        },
+        {
+          "champion": "K'Sante",
+          "games": 6,
+          "wins": 6,
+          "win_rate_pct": 100.0
+        },
+        {
+          "champion": "Ambessa",
+          "games": 5,
+          "wins": 5,
+          "win_rate_pct": 100.0
+        },
+        {
+          "champion": "Rumble",
+          "games": 4,
+          "wins": 3,
+          "win_rate_pct": 75.0
+        },
+        {
+          "champion": "Gragas",
+          "games": 4,
+          "wins": 4,
+          "win_rate_pct": 100.0
+        }
+      ]
+    },
+    {
+      "player_id": "21900",
+      "player_name": "Dhokla",
+      "role": "TOP",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (LYON/OpTic)",
+      "note": "High-WR domestic top laner",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 90,
+      "wins": 63,
+      "win_rate_pct": 70.0,
+      "eb_win_rate_pct": 68.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 186487,
+      "avg_vision": 39.3,
+      "recent_teams": [
+        "LYON",
+        "100 Thieves"
+      ],
+      "comfort_pool": [
+        "Rumble",
+        "K'Sante",
+        "Sion",
+        "Renekton",
+        "Gnar",
+        "Ambessa"
+      ],
+      "top_champions": [
+        {
+          "champion": "Rumble",
+          "games": 16,
+          "wins": 13,
+          "win_rate_pct": 81.2
+        },
+        {
+          "champion": "K'Sante",
+          "games": 11,
+          "wins": 6,
+          "win_rate_pct": 54.5
+        },
+        {
+          "champion": "Sion",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Renekton",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Gnar",
+          "games": 7,
+          "wins": 4,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Ambessa",
+          "games": 5,
+          "wins": 4,
+          "win_rate_pct": 80.0
+        }
+      ]
+    },
+    {
+      "player_id": "22125",
+      "player_name": "Clear",
+      "role": "TOP",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (BFX/SR)",
+      "note": "LCK top import",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 92,
+      "wins": 41,
+      "win_rate_pct": 44.6,
+      "eb_win_rate_pct": 45.1,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 157789,
+      "avg_vision": 30.2,
+      "recent_teams": [
+        "BNK FearX"
+      ],
+      "comfort_pool": [
+        "Rumble",
+        "Sion",
+        "K'Sante",
+        "Renekton",
+        "Gwen",
+        "Jayce"
+      ],
+      "top_champions": [
+        {
+          "champion": "Rumble",
+          "games": 18,
+          "wins": 9,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Sion",
+          "games": 11,
+          "wins": 6,
+          "win_rate_pct": 54.5
+        },
+        {
+          "champion": "K'Sante",
+          "games": 10,
+          "wins": 4,
+          "win_rate_pct": 40.0
+        },
+        {
+          "champion": "Renekton",
+          "games": 10,
+          "wins": 7,
+          "win_rate_pct": 70.0
+        },
+        {
+          "champion": "Gwen",
+          "games": 10,
+          "wins": 2,
+          "win_rate_pct": 20.0
+        },
+        {
+          "champion": "Jayce",
+          "games": 9,
+          "wins": 4,
+          "win_rate_pct": 44.4
+        }
+      ]
+    },
+    {
+      "player_id": "24936",
+      "player_name": "Sniper",
+      "role": "TOP",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (100T)",
+      "note": "Aggressive carry top prospect",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 37,
+      "wins": 19,
+      "win_rate_pct": 51.4,
+      "eb_win_rate_pct": 51.1,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 178455,
+      "avg_vision": 35.4,
+      "recent_teams": [
+        "100 Thieves"
+      ],
+      "comfort_pool": [
+        "Gnar",
+        "Jayce",
+        "Gwen",
+        "K'Sante",
+        "Jax",
+        "Riven"
+      ],
+      "top_champions": [
+        {
+          "champion": "Gnar",
+          "games": 7,
+          "wins": 3,
+          "win_rate_pct": 42.9
+        },
+        {
+          "champion": "Jayce",
+          "games": 4,
+          "wins": 2,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Gwen",
+          "games": 4,
+          "wins": 2,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "K'Sante",
+          "games": 3,
+          "wins": 2,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Jax",
+          "games": 3,
+          "wins": 3,
+          "win_rate_pct": 100.0
+        },
+        {
+          "champion": "Riven",
+          "games": 3,
+          "wins": 2,
+          "win_rate_pct": 66.7
+        }
+      ]
+    },
+    {
+      "player_id": "20697",
+      "player_name": "Inspired",
+      "role": "JUNGLE",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (FLY/LYON)",
+      "note": "Highest-WR NA jungler in 2025-26",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 127,
+      "wins": 95,
+      "win_rate_pct": 74.8,
+      "eb_win_rate_pct": 73.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 330057,
+      "avg_vision": 51.2,
+      "recent_teams": [
+        "FlyQuest",
+        "LYON"
+      ],
+      "comfort_pool": [
+        "Xin Zhao",
+        "Sejuani",
+        "Wukong",
+        "Vi",
+        "Nocturne",
+        "Trundle"
+      ],
+      "top_champions": [
+        {
+          "champion": "Xin Zhao",
+          "games": 23,
+          "wins": 18,
+          "win_rate_pct": 78.3
+        },
+        {
+          "champion": "Sejuani",
+          "games": 13,
+          "wins": 13,
+          "win_rate_pct": 100.0
+        },
+        {
+          "champion": "Wukong",
+          "games": 13,
+          "wins": 10,
+          "win_rate_pct": 76.9
+        },
+        {
+          "champion": "Vi",
+          "games": 12,
+          "wins": 8,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Nocturne",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Trundle",
+          "games": 8,
+          "wins": 7,
+          "win_rate_pct": 87.5
+        }
+      ]
+    },
+    {
+      "player_id": "22660",
+      "player_name": "River",
+      "role": "JUNGLE",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (100T)",
+      "note": "Playmaking tempo jungler",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 69,
+      "wins": 40,
+      "win_rate_pct": 58.0,
+      "eb_win_rate_pct": 57.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 292471,
+      "avg_vision": 51.4,
+      "recent_teams": [
+        "100 Thieves"
+      ],
+      "comfort_pool": [
+        "Sejuani",
+        "Wukong",
+        "Naafiri",
+        "Jarvan IV",
+        "Maokai",
+        "Xin Zhao"
+      ],
+      "top_champions": [
+        {
+          "champion": "Sejuani",
+          "games": 9,
+          "wins": 5,
+          "win_rate_pct": 55.6
+        },
+        {
+          "champion": "Wukong",
+          "games": 8,
+          "wins": 5,
+          "win_rate_pct": 62.5
+        },
+        {
+          "champion": "Naafiri",
+          "games": 8,
+          "wins": 4,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Jarvan IV",
+          "games": 7,
+          "wins": 4,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Maokai",
+          "games": 6,
+          "wins": 4,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Xin Zhao",
+          "games": 5,
+          "wins": 3,
+          "win_rate_pct": 60.0
+        }
+      ]
+    },
+    {
+      "player_id": "23109",
+      "player_name": "Josedeodo",
+      "role": "JUNGLE",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (TL)",
+      "note": "2026-27 Team Liquid jungler",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 107,
+      "wins": 58,
+      "win_rate_pct": 54.2,
+      "eb_win_rate_pct": 53.8,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 294073,
+      "avg_vision": 56.9,
+      "recent_teams": [
+        "Team Liquid Alienware",
+        "Isurus Estral",
+        "Isurus"
+      ],
+      "comfort_pool": [
+        "Vi",
+        "Xin Zhao",
+        "Jarvan IV",
+        "Wukong",
+        "Lee Sin",
+        "Pantheon"
+      ],
+      "top_champions": [
+        {
+          "champion": "Vi",
+          "games": 15,
+          "wins": 6,
+          "win_rate_pct": 40.0
+        },
+        {
+          "champion": "Xin Zhao",
+          "games": 12,
+          "wins": 5,
+          "win_rate_pct": 41.7
+        },
+        {
+          "champion": "Jarvan IV",
+          "games": 11,
+          "wins": 6,
+          "win_rate_pct": 54.5
+        },
+        {
+          "champion": "Wukong",
+          "games": 10,
+          "wins": 6,
+          "win_rate_pct": 60.0
+        },
+        {
+          "champion": "Lee Sin",
+          "games": 9,
+          "wins": 7,
+          "win_rate_pct": 77.8
+        },
+        {
+          "champion": "Pantheon",
+          "games": 9,
+          "wins": 7,
+          "win_rate_pct": 77.8
+        }
+      ]
+    },
+    {
+      "player_id": "24908",
+      "player_name": "Quad",
+      "role": "MID",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (FLY/SR)",
+      "note": "Control-mage mid anchor",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 113,
+      "wins": 75,
+      "win_rate_pct": 66.4,
+      "eb_win_rate_pct": 65.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 195693,
+      "avg_vision": 39.5,
+      "recent_teams": [
+        "FlyQuest"
+      ],
+      "comfort_pool": [
+        "Taliyah",
+        "Viktor",
+        "Azir",
+        "Cassiopeia",
+        "Orianna",
+        "Annie"
+      ],
+      "top_champions": [
+        {
+          "champion": "Taliyah",
+          "games": 14,
+          "wins": 10,
+          "win_rate_pct": 71.4
+        },
+        {
+          "champion": "Viktor",
+          "games": 13,
+          "wins": 7,
+          "win_rate_pct": 53.8
+        },
+        {
+          "champion": "Azir",
+          "games": 11,
+          "wins": 8,
+          "win_rate_pct": 72.7
+        },
+        {
+          "champion": "Cassiopeia",
+          "games": 10,
+          "wins": 8,
+          "win_rate_pct": 80.0
+        },
+        {
+          "champion": "Orianna",
+          "games": 10,
+          "wins": 7,
+          "win_rate_pct": 70.0
+        },
+        {
+          "champion": "Annie",
+          "games": 10,
+          "wins": 7,
+          "win_rate_pct": 70.0
+        }
+      ]
+    },
+    {
+      "player_id": "23783",
+      "player_name": "Quid",
+      "role": "MID",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (100T/TL)",
+      "note": "High-ceiling carry mid",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 126,
+      "wins": 75,
+      "win_rate_pct": 59.5,
+      "eb_win_rate_pct": 58.8,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 217668,
+      "avg_vision": 40.3,
+      "recent_teams": [
+        "100 Thieves",
+        "Team Liquid Alienware"
+      ],
+      "comfort_pool": [
+        "Ryze",
+        "Orianna",
+        "Viktor",
+        "Yone",
+        "Aurora",
+        "Azir"
+      ],
+      "top_champions": [
+        {
+          "champion": "Ryze",
+          "games": 17,
+          "wins": 11,
+          "win_rate_pct": 64.7
+        },
+        {
+          "champion": "Orianna",
+          "games": 14,
+          "wins": 7,
+          "win_rate_pct": 50.0
+        },
+        {
+          "champion": "Viktor",
+          "games": 13,
+          "wins": 8,
+          "win_rate_pct": 61.5
+        },
+        {
+          "champion": "Yone",
+          "games": 13,
+          "wins": 9,
+          "win_rate_pct": 69.2
+        },
+        {
+          "champion": "Aurora",
+          "games": 12,
+          "wins": 7,
+          "win_rate_pct": 58.3
+        },
+        {
+          "champion": "Azir",
+          "games": 10,
+          "wins": 3,
+          "win_rate_pct": 30.0
+        }
+      ]
+    },
+    {
+      "player_id": "26878",
+      "player_name": "Saint",
+      "role": "MID",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (LYON)",
+      "note": "KR mid import",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 94,
+      "wins": 53,
+      "win_rate_pct": 56.4,
+      "eb_win_rate_pct": 55.8,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 228147,
+      "avg_vision": 49.8,
+      "recent_teams": [
+        "LYON"
+      ],
+      "comfort_pool": [
+        "Ryze",
+        "Azir",
+        "Ahri",
+        "Sylas",
+        "Aurora",
+        "Yone"
+      ],
+      "top_champions": [
+        {
+          "champion": "Ryze",
+          "games": 11,
+          "wins": 8,
+          "win_rate_pct": 72.7
+        },
+        {
+          "champion": "Azir",
+          "games": 11,
+          "wins": 5,
+          "win_rate_pct": 45.5
+        },
+        {
+          "champion": "Ahri",
+          "games": 9,
+          "wins": 3,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Sylas",
+          "games": 8,
+          "wins": 5,
+          "win_rate_pct": 62.5
+        },
+        {
+          "champion": "Aurora",
+          "games": 7,
+          "wins": 5,
+          "win_rate_pct": 71.4
+        },
+        {
+          "champion": "Yone",
+          "games": 7,
+          "wins": 7,
+          "win_rate_pct": 100.0
+        }
+      ]
+    },
+    {
+      "player_id": "26927",
+      "player_name": "Massu",
+      "role": "BOT",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (FLY/SR)",
+      "note": "Top-tier NA hyper-carry",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 113,
+      "wins": 75,
+      "win_rate_pct": 66.4,
+      "eb_win_rate_pct": 65.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 232336,
+      "avg_vision": 32.7,
+      "recent_teams": [
+        "FlyQuest"
+      ],
+      "comfort_pool": [
+        "Ezreal",
+        "Jhin",
+        "Varus",
+        "Corki",
+        "Lucian",
+        "Senna"
+      ],
+      "top_champions": [
+        {
+          "champion": "Ezreal",
+          "games": 16,
+          "wins": 9,
+          "win_rate_pct": 56.2
+        },
+        {
+          "champion": "Jhin",
+          "games": 13,
+          "wins": 7,
+          "win_rate_pct": 53.8
+        },
+        {
+          "champion": "Varus",
+          "games": 13,
+          "wins": 10,
+          "win_rate_pct": 76.9
+        },
+        {
+          "champion": "Corki",
+          "games": 12,
+          "wins": 10,
+          "win_rate_pct": 83.3
+        },
+        {
+          "champion": "Lucian",
+          "games": 9,
+          "wins": 6,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Senna",
+          "games": 6,
+          "wins": 5,
+          "win_rate_pct": 83.3
+        }
+      ]
+    },
+    {
+      "player_id": "20579",
+      "player_name": "FBI",
+      "role": "BOT",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (100T/DIG/TL)",
+      "note": "Consistent weak-side ADC",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 94,
+      "wins": 46,
+      "win_rate_pct": 48.9,
+      "eb_win_rate_pct": 49.0,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 228726,
+      "avg_vision": 36.8,
+      "recent_teams": [
+        "100 Thieves",
+        "Dignitas"
+      ],
+      "comfort_pool": [
+        "Jhin",
+        "Corki",
+        "Ezreal",
+        "Varus",
+        "Miss Fortune",
+        "Ashe"
+      ],
+      "top_champions": [
+        {
+          "champion": "Jhin",
+          "games": 13,
+          "wins": 5,
+          "win_rate_pct": 38.5
+        },
+        {
+          "champion": "Corki",
+          "games": 9,
+          "wins": 5,
+          "win_rate_pct": 55.6
+        },
+        {
+          "champion": "Ezreal",
+          "games": 8,
+          "wins": 5,
+          "win_rate_pct": 62.5
+        },
+        {
+          "champion": "Varus",
+          "games": 7,
+          "wins": 5,
+          "win_rate_pct": 71.4
+        },
+        {
+          "champion": "Miss Fortune",
+          "games": 7,
+          "wins": 4,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Ashe",
+          "games": 7,
+          "wins": 1,
+          "win_rate_pct": 14.3
+        }
+      ]
+    },
+    {
+      "player_id": "23604",
+      "player_name": "Busio",
+      "role": "SUPPORT",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (FLY/KC)",
+      "note": "Highest-WR support in dataset",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 137,
+      "wins": 100,
+      "win_rate_pct": 73.0,
+      "eb_win_rate_pct": 71.4,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 20967,
+      "avg_vision": 129.1,
+      "recent_teams": [
+        "Karmine Corp",
+        "FlyQuest"
+      ],
+      "comfort_pool": [
+        "Alistar",
+        "Rakan",
+        "Neeko",
+        "Nami",
+        "Bard",
+        "Seraphine"
+      ],
+      "top_champions": [
+        {
+          "champion": "Alistar",
+          "games": 17,
+          "wins": 11,
+          "win_rate_pct": 64.7
+        },
+        {
+          "champion": "Rakan",
+          "games": 15,
+          "wins": 12,
+          "win_rate_pct": 80.0
+        },
+        {
+          "champion": "Neeko",
+          "games": 14,
+          "wins": 11,
+          "win_rate_pct": 78.6
+        },
+        {
+          "champion": "Nami",
+          "games": 14,
+          "wins": 8,
+          "win_rate_pct": 57.1
+        },
+        {
+          "champion": "Bard",
+          "games": 13,
+          "wins": 9,
+          "win_rate_pct": 69.2
+        },
+        {
+          "champion": "Seraphine",
+          "games": 10,
+          "wins": 8,
+          "win_rate_pct": 80.0
+        }
+      ]
+    },
+    {
+      "player_id": "20131",
+      "player_name": "Ackerman",
+      "role": "SUPPORT",
+      "group": "TRANSFER_TARGET",
+      "badge": "Target (ISG/TL)",
+      "note": "2027 Team Liquid support",
+      "data_status": "AGGREGATE_GRID_VERIFIED",
+      "games": 50,
+      "wins": 23,
+      "win_rate_pct": 46.0,
+      "eb_win_rate_pct": 46.7,
+      "c9_games": 0,
+      "c9_wins": 0,
+      "avg_damage": 25392,
+      "avg_vision": 116.7,
+      "recent_teams": [
+        "Isurus Estral",
+        "Isurus"
+      ],
+      "comfort_pool": [
+        "Alistar",
+        "Rakan",
+        "Nautilus",
+        "Bard",
+        "Leona",
+        "Neeko"
+      ],
+      "top_champions": [
+        {
+          "champion": "Alistar",
+          "games": 10,
+          "wins": 9,
+          "win_rate_pct": 90.0
+        },
+        {
+          "champion": "Rakan",
+          "games": 8,
+          "wins": 2,
+          "win_rate_pct": 25.0
+        },
+        {
+          "champion": "Nautilus",
+          "games": 7,
+          "wins": 2,
+          "win_rate_pct": 28.6
+        },
+        {
+          "champion": "Bard",
+          "games": 3,
+          "wins": 1,
+          "win_rate_pct": 33.3
+        },
+        {
+          "champion": "Leona",
+          "games": 3,
+          "wins": 2,
+          "win_rate_pct": 66.7
+        },
+        {
+          "champion": "Neeko",
+          "games": 3,
+          "wins": 2,
+          "win_rate_pct": 66.7
+        }
+      ]
+    }
+  ]
+}

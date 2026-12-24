@@ -129,9 +129,11 @@ class PlayerPickRecord:
     player_name: str
     role: Role
     champion: str
+    player_id: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "player_id": self.player_id,
             "player_name": self.player_name,
             "role": self.role,
             "champion": self.champion,
@@ -140,7 +142,12 @@ class PlayerPickRecord:
 
 @dataclass(frozen=True, slots=True)
 class TeamGameStats:
-    """Single-team telemetry for one competitive League of Legends game."""
+    """Single-team telemetry for one competitive League of Legends game.
+
+    Fields sourced from GRID `.jsonl.zst` event streams (`gold_diff_15`, objectives,
+    first-tower, first-blood, bans) are strictly `None` when a stream is unavailable —
+    never fabricated or guessed from match outcome.
+    """
 
     team_id: str
     team_name: str
@@ -148,22 +155,29 @@ class TeamGameStats:
     won: bool
     kills: int
     deaths: int
-    gold_diff_15: int
-    voidgrubs: int
-    dragons: int
-    heralds: int
-    barons: int
-    first_tower: bool
-    first_blood: bool
+    gold_diff_15: int | None
+    voidgrubs: int | None
+    dragons: int | None
+    heralds: int | None
+    barons: int | None
+    first_tower: bool | None
+    first_blood: bool | None
     picks: tuple[str, ...]
     bans: tuple[str, ...]
     player_picks: tuple[PlayerPickRecord, ...] = ()
     damage_dealt: int = 0
     vision_score: float = 0.0
+    has_real_telemetry: bool = True
+    dragon_types: dict[str, int] = field(default_factory=dict)
 
     @property
-    def secured_feats_of_strength(self) -> bool:
-        """2025-2026 LoL Feats of Strength proxy: >= 2 of (First Blood, First Tower, >=3 early Epics)."""
+    def secured_feats_of_strength(self) -> bool | None:
+        """2025-2026 LoL Feats of Strength proxy: >= 2 of (First Blood, First Tower, >=3 early Epics).
+
+        Returns `None` when underlying objective/first-event telemetry is unavailable.
+        """
+        if self.first_blood is None or self.first_tower is None or self.voidgrubs is None or self.dragons is None:
+            return None
         early_epics = (self.voidgrubs >= 3) or ((self.voidgrubs + self.dragons) >= 4)
         score = int(self.first_blood) + int(self.first_tower) + int(early_epics)
         return score >= 2
@@ -184,6 +198,8 @@ class TeamGameStats:
             "first_tower": self.first_tower,
             "first_blood": self.first_blood,
             "secured_feats_of_strength": self.secured_feats_of_strength,
+            "has_real_telemetry": self.has_real_telemetry,
+            "dragon_types": dict(self.dragon_types),
             "picks": list(self.picks),
             "bans": list(self.bans),
             "player_picks": [pp.to_dict() for pp in self.player_picks],
@@ -373,6 +389,8 @@ class CouncilReport:
     comp_diagnostics: dict[str, Any] = field(default_factory=dict)
     search_space_funnel: dict[str, Any] = field(default_factory=dict)
     win_probability_breakdown: dict[str, Any] = field(default_factory=dict)
+    calibrated_eval: dict[str, Any] = field(default_factory=dict)
+    uncertainty_band: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -398,6 +416,8 @@ class CouncilReport:
             "comp_diagnostics": self.comp_diagnostics,
             "search_space_funnel": self.search_space_funnel,
             "win_probability_breakdown": self.win_probability_breakdown,
+            "calibrated_eval": self.calibrated_eval,
+            "uncertainty_band": self.uncertainty_band,
             "verifier_passed": self.verifier_passed,
             "rejected_hallucinations": self.rejected_hallucinations,
             "generated_ms": round(self.generated_ms, 2),

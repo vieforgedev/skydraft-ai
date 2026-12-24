@@ -71,18 +71,41 @@ def wilson_lower_bound(wins: int, games: int, z: float = 1.645) -> float:
     return max(0.0, min(1.0, (center - margin) / denom))
 
 
+_TEAM_ALIAS_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("team liquid", "team liquid honda", "team liquid alienware"),
+    ("drx", "kiwoom drx"),
+    ("fluxo", "fluxo w7m"),
+    ("isurus", "isurus estral"),
+    ("leviatán", "leviatan", "leviatán esports", "leviatan esports"),
+    ("movistar koi", "mad lions koi"),
+    ("oksavingsbank brion", "hanjin brion"),
+    ("shifters", "team bds"),
+)
+
+_TEAM_ALIAS_LOOKUP: dict[str, str] = {
+    alias: group[0]
+    for group in _TEAM_ALIAS_GROUPS
+    for alias in group
+}
+
+
+def _canonical_team_key(name: str) -> str:
+    low = name.strip().lower()
+    return _TEAM_ALIAS_LOOKUP.get(low, low)
+
+
 def _iter_team_appearances(
     series_list: tuple[SeriesRecord, ...],
     team_name: str,
 ) -> list[tuple[SeriesRecord, GameRecord, TeamGameStats, TeamGameStats]]:
-    """Return `(series, game, team_stats, opponent_stats)` for every match of `team_name`."""
-    target = team_name.strip().lower()
+    """Return `(series, game, team_stats, opponent_stats)` for every match of `team_name` (alias-aware)."""
+    target = _canonical_team_key(team_name)
     rows: list[tuple[SeriesRecord, GameRecord, TeamGameStats, TeamGameStats]] = []
     for series in series_list:
         for game in series.games:
-            if game.blue.team_name.strip().lower() == target:
+            if _canonical_team_key(game.blue.team_name) == target:
                 rows.append((series, game, game.blue, game.red))
-            elif game.red.team_name.strip().lower() == target:
+            elif _canonical_team_key(game.red.team_name) == target:
                 rows.append((series, game, game.red, game.blue))
     return rows
 
@@ -219,6 +242,15 @@ def build_team_macro_profile(
         sorted(c for c, roles in roles_seen_by_champ.items() if len(roles) >= 2 or (pick_games[c] >= 2 and is_flex_champion(c)))
     )
 
+    gd_vals = [float(t.gold_diff_15) for _, _, t, _ in rows if t.gold_diff_15 is not None]
+    gr_vals = [float(t.voidgrubs) for _, _, t, _ in rows if t.voidgrubs is not None]
+    dr_vals = [float(t.dragons) for _, _, t, _ in rows if t.dragons is not None]
+    hr_vals = [float(t.heralds) for _, _, t, _ in rows if t.heralds is not None]
+    ft_vals = [1.0 if t.first_tower else 0.0 for _, _, t, _ in rows if t.first_tower is not None]
+    fb_vals = [1.0 if t.first_blood else 0.0 for _, _, t, _ in rows if t.first_blood is not None]
+    feats_vals = [1.0 if t.secured_feats_of_strength else 0.0 for _, _, t, _ in rows if t.secured_feats_of_strength is not None]
+    dur_vals = [float(g.duration_sec) / 60.0 for _, g, _, _ in rows if g.duration_sec > 0]
+
     return TeamMacroProfile(
         team_name=rows[0][2].team_name,
         games_played=games_played,
@@ -227,14 +259,14 @@ def build_team_macro_profile(
         blue_wins=sum(1 for _, _, t, _ in blue_rows if t.won),
         red_games=len(red_rows),
         red_wins=sum(1 for _, _, t, _ in red_rows if t.won),
-        avg_gold_diff_15=sum(t.gold_diff_15 for _, _, t, _ in rows) / games_played,
-        avg_voidgrubs=sum(t.voidgrubs for _, _, t, _ in rows) / games_played,
-        avg_dragons=sum(t.dragons for _, _, t, _ in rows) / games_played,
-        avg_heralds=sum(t.heralds for _, _, t, _ in rows) / games_played,
-        first_tower_rate=sum(1 for _, _, t, _ in rows if t.first_tower) / games_played,
-        first_blood_rate=sum(1 for _, _, t, _ in rows if t.first_blood) / games_played,
-        feats_of_strength_rate=sum(1 for _, _, t, _ in rows if t.secured_feats_of_strength) / games_played,
-        avg_duration_min=sum(g.duration_sec for _, g, _, _ in rows) / (games_played * 60.0),
+        avg_gold_diff_15=(sum(gd_vals) / len(gd_vals)) if gd_vals else 0.0,
+        avg_voidgrubs=(sum(gr_vals) / len(gr_vals)) if gr_vals else 0.0,
+        avg_dragons=(sum(dr_vals) / len(dr_vals)) if dr_vals else 0.0,
+        avg_heralds=(sum(hr_vals) / len(hr_vals)) if hr_vals else 0.0,
+        first_tower_rate=(sum(ft_vals) / len(ft_vals)) if ft_vals else 0.0,
+        first_blood_rate=(sum(fb_vals) / len(fb_vals)) if fb_vals else 0.0,
+        feats_of_strength_rate=(sum(feats_vals) / len(feats_vals)) if feats_vals else 0.0,
+        avg_duration_min=(sum(dur_vals) / len(dur_vals)) if dur_vals else 0.0,
         wilson_win_rate_lower=wilson_lower_bound(wins, games_played),
         top_picks=top_picks,
         top_bans_against=top_bans_against,
@@ -538,7 +570,10 @@ class PoolScoutAgent:
                         series_id=series.series_id,
                         game_number=game.game_number,
                         tournament=series.tournament_name,
-                        detail=f"{t.team_name} picked {champ} ({'WIN' if t.won else 'LOSS'}, GD@15 {t.gold_diff_15:+d})",
+                        detail=(
+                            f"{t.team_name} picked {champ} ({'WIN' if t.won else 'LOSS'}, "
+                            f"GD@15 {f'{t.gold_diff_15:+d}' if t.gold_diff_15 is not None else 'N/A'})"
+                        ),
                     )
                 )
 
@@ -555,7 +590,10 @@ class PoolScoutAgent:
                         series_id=series.series_id,
                         game_number=game.game_number,
                         tournament=series.tournament_name,
-                        detail=f"{t.team_name} played {champ} ({'WIN' if t.won else 'LOSS'}, Grubs {t.voidgrubs})",
+                        detail=(
+                            f"{t.team_name} played {champ} ({'WIN' if t.won else 'LOSS'}, "
+                            f"Grubs {t.voidgrubs if t.voidgrubs is not None else 'N/A'})"
+                        ),
                     )
                 )
             for ban in opp.bans:
@@ -960,7 +998,10 @@ def run_scouting_council(
         **live_winrate,
         "blue_win_prob_pct": win_breakdown["blue_win_prob_pct"],
         "red_win_prob_pct": win_breakdown["red_win_prob_pct"],
-        "model": "10-Player Conditional Logistic (5 factors)",
+        "sigma_pct": win_breakdown.get("sigma_pct", 0.0),
+        "p10_pct": win_breakdown.get("p10_pct", win_breakdown["blue_win_prob_pct"]),
+        "p90_pct": win_breakdown.get("p90_pct", win_breakdown["blue_win_prob_pct"]),
+        "model": "Empirical Bayes + L2 Logistic + Expectimax MC (v4.0)",
     }
 
     if slot is None or state.is_series_over or acting_side is None or action_type is None:
@@ -991,6 +1032,8 @@ def run_scouting_council(
             comp_diagnostics=ten_p["comp_diagnostics"],
             search_space_funnel=ten_p["search_space_funnel"],
             win_probability_breakdown=win_breakdown,
+            calibrated_eval=ten_p.get("calibrated_eval", {}),
+            uncertainty_band=ten_p.get("uncertainty_band", {}),
         )
 
     order, _phase, side, act = slot
@@ -1061,4 +1104,6 @@ def run_scouting_council(
         comp_diagnostics=ten_p["comp_diagnostics"],
         search_space_funnel=ten_p["search_space_funnel"],
         win_probability_breakdown=win_breakdown,
+        calibrated_eval=ten_p.get("calibrated_eval", {}),
+        uncertainty_band=ten_p.get("uncertainty_band", {}),
     )

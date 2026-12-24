@@ -14,6 +14,10 @@ import math
 from collections import Counter, defaultdict
 from typing import Any
 
+from core.calibrated_winprob import (
+    expectimax_monte_carlo_completion,
+    load_calibrated_model,
+)
 from core.champion_catalog import CHAMPION_CATALOG, canonical_champion_name, resolve_champion
 from core.fearless_engine import FearlessSeriesState
 from core.models import (
@@ -126,13 +130,18 @@ def infer_default_roster_for_team(
 ) -> tuple[ActivePlayerSlot, ...]:
     """Infer the 5 active starters and top verified comfort champions per role from dataset history."""
     target = team_name.strip().lower()
+    # Map renamed orgs cleanly so roster lookups match historic splits
+    if target in ("team liquid", "team liquid honda", "team liquid alienware"):
+        targets = {"team liquid", "team liquid honda", "team liquid alienware"}
+    else:
+        targets = {target}
     role_player_counts: dict[Role, Counter[str]] = defaultdict(Counter)
     player_champ_counts: dict[tuple[Role, str], Counter[str]] = defaultdict(Counter)
 
     for series in series_list:
         for game in series.games:
             for side_stats in (game.blue, game.red):
-                if side_stats.team_name.strip().lower() != target:
+                if side_stats.team_name.strip().lower() not in targets:
                     continue
                 for pp in side_stats.player_picks:
                     role_player_counts[pp.role][pp.player_name] += 1
@@ -189,6 +198,7 @@ def _player_history_index(
 ) -> tuple[dict[tuple[str, str], tuple[int, int]], dict[tuple[Role, str], tuple[int, int]]]:
     """Build `(player_lower, champ) -> (games, wins)` and `(role, champ) -> (games, wins)` for a team."""
     target = team_name.strip().lower()
+    targets = {"team liquid", "team liquid honda", "team liquid alienware"} if target in ("team liquid", "team liquid honda", "team liquid alienware") else {target}
     p_games: Counter[tuple[str, str]] = Counter()
     p_wins: Counter[tuple[str, str]] = Counter()
     r_games: Counter[tuple[Role, str]] = Counter()
@@ -197,7 +207,7 @@ def _player_history_index(
     for series in series_list:
         for game in series.games:
             for st in (game.blue, game.red):
-                if st.team_name.strip().lower() != target:
+                if st.team_name.strip().lower() not in targets:
                     continue
                 for pp in st.player_picks:
                     pkey = (pp.player_name.strip().lower(), pp.champion)
@@ -569,73 +579,88 @@ def analyze_ten_players_and_prune(
             }
         )
 
-    # 5-Factor Transparent Logistic Win Probability Model: P(Blue Win | 10 players & current board)
-    f_mastery = max(-0.45, min(0.45, (blue_mastery_s - red_mastery_s) * 0.14))
-    blue_vuln_pen = sum(0.12 if v["severity"] == "HIGH" else 0.06 for v in blue_comp["vulnerabilities"])
-    red_vuln_pen = sum(0.12 if v["severity"] == "HIGH" else 0.06 for v in red_comp["vulnerabilities"])
-    f_comp = max(
-        -0.45,
-        min(
-            0.45,
-            ((blue_comp["synergy_score"] - red_comp["synergy_score"]) * 0.02) + (red_vuln_pen - blue_vuln_pen),
-        ),
+    # SkyDraft v4.0: Calibrated Empirical Bayes + L2 Logistic Regression + Expectimax/MC uncertainty band
+    b_r_names = tuple(s.player_name for s in blue_roster)
+    r_r_names = tuple(s.player_name for s in red_roster)
+    b_fb = (
+        blue_profile.wilson_win_rate_lower if blue_profile.games_played else 0.5,
+        blue_profile.avg_gold_diff_15,
+        blue_profile.first_tower_rate if blue_profile.games_played else 0.5,
+        blue_profile.first_blood_rate if blue_profile.games_played else 0.5,
+        blue_profile.avg_voidgrubs if blue_profile.games_played else 1.95,
+        blue_profile.avg_dragons if blue_profile.games_played else 2.30,
     )
-    f_counter = max(-0.35, min(0.35, (blue_comp["counter_score"] - red_comp["counter_score"]) * 0.025))
-    f_open_pool = max(-0.30, min(0.30, (blue_open_eq - red_open_eq) * 0.08))
-    b_wr = blue_profile.wilson_win_rate_lower if blue_profile.games_played else 0.45
-    r_wr = red_profile.wilson_win_rate_lower if red_profile.games_played else 0.45
-    f_macro = max(
-        -0.40,
-        min(
-            0.40,
-            ((b_wr - r_wr) * 1.1)
-            + ((blue_profile.feats_of_strength_rate - red_profile.feats_of_strength_rate) * 0.35)
-            + 0.06,  # mild pro blue-side first-pick prior
-        ),
+    r_fb = (
+        red_profile.wilson_win_rate_lower if red_profile.games_played else 0.5,
+        red_profile.avg_gold_diff_15,
+        red_profile.first_tower_rate if red_profile.games_played else 0.5,
+        red_profile.first_blood_rate if red_profile.games_played else 0.5,
+        red_profile.avg_voidgrubs if red_profile.games_played else 1.95,
+        red_profile.avg_dragons if red_profile.games_played else 2.30,
     )
-
-    logit = f_mastery + f_comp + f_counter + f_open_pool + f_macro
-    blue_prob = 1.0 / (1.0 + math.exp(-logit))
-    blue_pct = round(max(18.0, min(82.0, blue_prob * 100.0)), 1)
-    red_pct = round(100.0 - blue_pct, 1)
-
-    def _logit_to_pct_pts(x: float) -> float:
-        return round(x * 22.0, 1)
-
+    b_roster_tuples = tuple((s.role, s.player_name, s.comfort_pool) for s in blue_roster)
+    r_roster_tuples = tuple((s.role, s.player_name, s.comfort_pool) for s in red_roster)
+    unavail_pick = state.unavailable_for_slot("BLUE", "PICK") | state.unavailable_for_slot("RED", "PICK")
+    mc = expectimax_monte_carlo_completion(
+        blue_team=state.blue_team,
+        red_team=state.red_team,
+        blue_picks=blue_picks,
+        red_picks=red_picks,
+        blue_assigned=blue_assigned,
+        red_assigned=red_assigned,
+        blue_roster=b_roster_tuples,
+        red_roster=r_roster_tuples,
+        unavailable=unavail_pick,
+        blue_p_hist=blue_p_hist,
+        red_p_hist=red_p_hist,
+        blue_macro_fallback=b_fb,
+        red_macro_fallback=r_fb,
+        rollouts=64,
+    )
+    cal_model = load_calibrated_model()
+    blue_pct = float(mc["expected_blue_pct"])
+    red_pct = float(mc["expected_red_pct"])
+    sigma_pct = float(mc["sigma_pct"])
     win_breakdown = {
         "blue_win_prob_pct": blue_pct,
         "red_win_prob_pct": red_pct,
+        "sigma_pct": sigma_pct,
+        "p10_pct": float(mc["p10_pct"]),
+        "p90_pct": float(mc["p90_pct"]),
+        "r5_counter_risk_pct": float(mc["r5_counter_risk_pct"]),
+        "open_slots_remaining": int(mc["open_slots_remaining"]),
+        "rollouts": int(mc["rollouts"]),
+        "method": str(mc["method"]),
         "locked_players_count": len(blue_picks) + len(red_picks),
         "blue_locked_count": len(blue_picks),
         "red_locked_count": len(red_picks),
-        "factors": [
+        "factors": mc["base_factors"] if mc["base_factors"] else [
             {
-                "key": "locked_player_mastery",
-                "label": f"Locked Player Mastery ({len(blue_picks)}B vs {len(red_picks)}R picks)",
-                "blue_delta_pct": _logit_to_pct_pts(f_mastery),
-            },
-            {
-                "key": "comp_balance_and_synergy",
-                "label": "Comp Balance, AD/AP & Synergy",
-                "blue_delta_pct": _logit_to_pct_pts(f_comp),
-            },
-            {
-                "key": "direct_counter_exploit",
-                "label": "Direct Matchup Counters",
-                "blue_delta_pct": _logit_to_pct_pts(f_counter),
-            },
-            {
-                "key": "open_roster_pool_equity",
-                "label": "Open Roster Fearless Pool Depth",
-                "blue_delta_pct": _logit_to_pct_pts(f_open_pool),
-            },
-            {
-                "key": "macro_feats_and_side",
-                "label": "2026 Feats of Strength & Side Prior",
-                "blue_delta_pct": _logit_to_pct_pts(f_macro),
-            },
+                "key": "fallback_prior",
+                "label": "Calibrated Blue-Side Prior",
+                "blue_delta_pct": 2.7,
+            }
         ],
     }
+    uncertainty_band = {
+        "expected_blue_pct": blue_pct,
+        "expected_red_pct": red_pct,
+        "sigma_pct": sigma_pct,
+        "p10_pct": float(mc["p10_pct"]),
+        "p90_pct": float(mc["p90_pct"]),
+        "r5_counter_risk_pct": float(mc["r5_counter_risk_pct"]),
+        "open_slots_remaining": int(mc["open_slots_remaining"]),
+        "rollouts": int(mc["rollouts"]),
+        "method": str(mc["method"]),
+    }
+    calibrated_eval = {
+        "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_stdlib"),
+        "valid_games": (cal_model.get("dataset_summary") or {}).get("valid_games", 0),
+        "blue_side_win_rate_pct": round(float((cal_model.get("dataset_summary") or {}).get("blue_side_win_rate", 0.5268)) * 100.0, 2),
+        "cv_5fold": (cal_model.get("validation") or {}).get("cv_5fold", {}),
+        "time_split_2026_holdout": (cal_model.get("validation") or {}).get("time_split_2026_holdout", {}),
+    }
+    _unused_roster_check = (b_r_names, r_r_names)
 
     # Search-Space Pruning & Weakness Exploitation Bonus Map for the active turn
     exploit_bonus: dict[str, tuple[int, str]] = {}
@@ -809,5 +834,7 @@ def analyze_ten_players_and_prune(
         },
         "search_space_funnel": funnel,
         "win_probability_breakdown": win_breakdown,
+        "calibrated_eval": calibrated_eval,
+        "uncertainty_band": uncertainty_band,
         "exploit_bonus_map": exploit_bonus,
     }

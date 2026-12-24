@@ -15,6 +15,7 @@
     timerSec: 30,
     timerHandle: null,
     autoEnemyBusy: false,
+    scoutGroupFilter: "ALL",
     champMap: new Map(),
   };
 
@@ -50,6 +51,7 @@
     blueWinProbLabel: document.getElementById("blueWinProbLabel"),
     blueWinProbFill: document.getElementById("blueWinProbFill"),
     redWinProbLabel: document.getElementById("redWinProbLabel"),
+    winProbMetaLine: document.getElementById("winProbMetaLine"),
     blueFlexBadge: document.getElementById("blueFlexBadge"),
     redFlexBadge: document.getElementById("redFlexBadge"),
     blueBansList: document.getElementById("blueBansList"),
@@ -74,11 +76,16 @@
     depletionAlerts: document.getElementById("depletionAlerts"),
     recommendationsList: document.getElementById("recommendationsList"),
     latencyBadge: document.getElementById("latencyBadge"),
+    calibratedEvalCard: document.getElementById("calibratedEvalCard"),
     winProbFactorsList: document.getElementById("winProbFactorsList"),
     provenanceCard: document.getElementById("provenanceCard"),
     provenanceBody: document.getElementById("provenanceBody"),
     closeProvenanceBtn: document.getElementById("closeProvenanceBtn"),
     saveRostersBtn: document.getElementById("saveRostersBtn"),
+    c9ChallengersNote: document.getElementById("c9ChallengersNote"),
+    c9PresetButtons: document.getElementById("c9PresetButtons"),
+    scoutGroupFilters: document.getElementById("scoutGroupFilters"),
+    c9ScoutingPoolGrid: document.getElementById("c9ScoutingPoolGrid"),
     blueRosterEditor: document.getElementById("blueRosterEditor"),
     redRosterEditor: document.getElementById("redRosterEditor"),
     vaultSummaryMeta: document.getElementById("vaultSummaryMeta"),
@@ -331,9 +338,18 @@
     const wb = council.win_probability_breakdown || council.live_winrate_impact || {};
     const bPct = wb.blue_win_prob_pct !== undefined ? wb.blue_win_prob_pct : 50;
     const rPct = wb.red_win_prob_pct !== undefined ? wb.red_win_prob_pct : 50;
+    const sigma = wb.sigma_pct !== undefined ? Number(wb.sigma_pct).toFixed(1) : "0.0";
     els.blueWinProbLabel.textContent = `${bPct}%`;
     els.redWinProbLabel.textContent = `${rPct}%`;
     els.blueWinProbFill.style.width = `${bPct}%`;
+    if (els.winProbMetaLine) {
+      const cal = council.calibrated_eval || {};
+      const cv4 = (cal.cv_5fold && cal.cv_5fold.v4_calibrated) || {};
+      const brierStr = cv4.brier !== undefined ? cv4.brier.toFixed(4) : "--";
+      const aucStr = cv4.auc !== undefined ? cv4.auc.toFixed(3) : "--";
+      const r5Risk = wb.r5_counter_risk_pct !== undefined ? Number(wb.r5_counter_risk_pct).toFixed(1) : "0.0";
+      els.winProbMetaLine.textContent = `E[P(Blue)] ${bPct}% ± ${sigma}% (${wb.p10_pct ?? bPct}–${wb.p90_pct ?? bPct}%) · R5 Risk -${r5Risk}% · CV Brier ${brierStr} · AUC ${aucStr}`;
+    }
 
     const nextSlot = session.next_slot;
     if (session.is_series_over) {
@@ -361,7 +377,7 @@
   function renderPruningAndQuickRecs(council) {
     const funnel = council.search_space_funnel || {};
     const openRoles = (funnel.open_roles_target || []).join("/") || "DONE";
-    els.pruningStepsBadge.textContent = `${funnel.catalog_total || 70} -> ${funnel.after_fearless_and_bans || 0} legal -> ${funnel.role_legal_candidates || 0} open (${openRoles}) -> ${funnel.weakness_targeted_candidates || 0} exploits`;
+    els.pruningStepsBadge.textContent = `${funnel.catalog_total || 173} -> ${funnel.after_fearless_and_bans || 0} legal -> ${funnel.role_legal_candidates || 0} open (${openRoles}) -> ${funnel.weakness_targeted_candidates || 0} exploits`;
 
     clearNode(els.exploitPills);
     const exploits = funnel.active_exploits || [];
@@ -482,6 +498,24 @@
       });
     }
 
+    if (els.calibratedEvalCard) {
+      clearNode(els.calibratedEvalCard);
+      const cal = council.calibrated_eval || {};
+      const wb = council.win_probability_breakdown || {};
+      const cv = cal.cv_5fold || {};
+      const v4 = cv.v4_calibrated || {};
+      const ts = (cal.time_split_2026_holdout && cal.time_split_2026_holdout.v4_calibrated) || {};
+      els.calibratedEvalCard.appendChild(
+        el("div", "", `Model: EB + L2 Logistic + Expectimax MC (${wb.rollouts || 0} rollouts, ${wb.open_slots_remaining || 0} open slots)`)
+      );
+      els.calibratedEvalCard.appendChild(
+        el("div", "", `5-Fold CV (${cal.valid_games || 0}G): Brier ${v4.brier ?? "--"} · AUC ${v4.auc ?? "--"} · Acc ${v4.accuracy ? (v4.accuracy * 100).toFixed(1) + "%" : "--"} · ECE ${v4.ece ?? "--"}`)
+      );
+      els.calibratedEvalCard.appendChild(
+        el("div", "", `2026 Time-Split Holdout: Brier ${ts.brier ?? "--"} · AUC ${ts.auc ?? "--"} · Blue Prior ${cal.blue_side_win_rate_pct ?? 52.68}%`)
+      );
+    }
+
     clearNode(els.winProbFactorsList);
     const wb = council.win_probability_breakdown || {};
     (wb.factors || []).forEach((f) => {
@@ -539,6 +573,106 @@
     };
     buildEditor(els.blueRosterEditor, tp.blue_players, "BLUE");
     buildEditor(els.redRosterEditor, tp.red_players, "RED");
+    renderC9EcosystemSection();
+  }
+
+  function renderC9EcosystemSection() {
+    if (!state.meta || !els.c9PresetButtons || !els.c9ScoutingPoolGrid) return;
+    const eco = state.meta.c9_ecosystem || {};
+    if (els.c9ChallengersNote && eco.c9_challengers_status) {
+      els.c9ChallengersNote.textContent = `C9 Challengers: ${eco.c9_challengers_status}`;
+    }
+
+    clearNode(els.c9PresetButtons);
+    (eco.roster_presets || []).forEach((preset) => {
+      const btn = el("button", `hex-btn btn-sm ${preset.season === "2027" ? "hex-btn-cyan" : "hex-btn-blue"}`, preset.label);
+      btn.type = "button";
+      btn.title = `${preset.description || ""} | Staff: ${(preset.coaching_staff || []).join(", ")}`;
+      btn.addEventListener("click", () => applyC9Preset(preset));
+      els.c9PresetButtons.appendChild(btn);
+    });
+
+    const groups = [
+      ["ALL", "All"],
+      ["C9_2027_SIGNING", "2027 Signings"],
+      ["FORMER_C9_SUB", "2026 Subs / Ex-C9"],
+      ["FORMER_C9", "Former C9"],
+      ["TRANSFER_TARGET", "Transfer Targets"],
+    ];
+    clearNode(els.scoutGroupFilters);
+    groups.forEach(([key, label]) => {
+      const btn = el("button", `role-btn ${state.scoutGroupFilter === key ? "active" : ""}`, label);
+      btn.type = "button";
+      btn.addEventListener("click", () => {
+        state.scoutGroupFilter = key;
+        renderC9EcosystemSection();
+      });
+      els.scoutGroupFilters.appendChild(btn);
+    });
+
+    clearNode(els.c9ScoutingPoolGrid);
+    (eco.scouting_pool || []).forEach((p) => {
+      if (state.scoutGroupFilter !== "ALL" && p.group !== state.scoutGroupFilter) return;
+      const gCls = p.group === "C9_2027_SIGNING" ? "group-signing" : p.group.startsWith("FORMER") ? "group-former" : "";
+      const card = el("div", `scout-card ${gCls}`);
+      const head = el("div", "scout-card-head");
+      head.appendChild(el("strong", "", `${p.player_name} (${p.role})`));
+      head.appendChild(el("span", "fit-pill fit-OPEN", p.badge || p.group));
+      card.appendChild(head);
+
+      const recLine = p.games > 0
+        ? `${p.wins}W/${p.games}G (${p.win_rate_pct}% · EB ${p.eb_win_rate_pct}%)`
+        : "0 Tier-1 GRID games (2027 signing)";
+      card.appendChild(el("div", "scout-meta", recLine));
+      if (p.note) card.appendChild(el("div", "scout-meta", p.note));
+      const poolTxt = (p.top_champions || []).length
+        ? p.top_champions.slice(0, 4).map((tc) => `${tc.champion}(${tc.games})`).join(", ")
+        : (p.comfort_pool || []).join(", ");
+      card.appendChild(el("div", "scout-champs", `Pool: ${poolTxt || "--"}`));
+
+      const swapBtn = el("button", "hex-btn hex-btn-gold btn-sm", `Swap into Blue ${p.role}`);
+      swapBtn.type = "button";
+      swapBtn.addEventListener("click", () => swapPlayerIntoBlueRoster(p));
+      card.appendChild(swapBtn);
+      els.c9ScoutingPoolGrid.appendChild(card);
+    });
+  }
+
+  async function applyC9Preset(preset) {
+    if (!state.bundle) return;
+    hideError();
+    const blueRoster = (preset.players || []).map((p) => ({
+      role: p.role,
+      player_name: p.player_name,
+      comfort_pool: p.comfort_pool || [],
+    }));
+    const redRows = Array.from(els.redRosterEditor.querySelectorAll(".roster-row")).map((row) => ({
+      role: row.dataset.role,
+      player_name: row.querySelector(".roster-name-inp").value.trim(),
+      comfort_pool: row.querySelector(".roster-pool-inp").value,
+    }));
+    try {
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/roster`, {
+        method: "POST",
+        body: JSON.stringify({ blue_roster: blueRoster, red_roster: redRows }),
+      });
+      renderAll(bundle);
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function swapPlayerIntoBlueRoster(player) {
+    if (!state.bundle) return;
+    const targetRow = Array.from(els.blueRosterEditor.querySelectorAll(".roster-row")).find(
+      (r) => r.dataset.role === player.role
+    );
+    if (targetRow) {
+      targetRow.querySelector(".roster-name-inp").value = player.player_name;
+      targetRow.querySelector(".roster-pool-inp").value = (player.comfort_pool || []).join(", ");
+    }
+    await saveActiveRosters();
   }
 
   function renderCompRadarSvg(blueRadar, redRadar) {
@@ -854,18 +988,28 @@
       const data = await apiJson(`/api/series/${encodeURIComponent(seriesId)}/games/${gameNum}`);
       const g = data.game;
       clearNode(els.provenanceBody);
-      els.provenanceBody.appendChild(el("div", "mono-gold", `${data.series_id} · Game ${g.game_number} · ${data.tournament_name} (Patch ${g.patch} · ${g.duration_min}m)`));
+      els.provenanceBody.appendChild(el("div", "mono-gold", `${data.series_id} · Game ${g.game_number} · ${data.tournament_name} (Patch ${g.patch} · ${g.duration_min > 0 ? g.duration_min + "m" : "duration N/A"})`));
       [
         { label: "BLUE", cls: "blue-text", t: g.blue },
         { label: "RED", cls: "red-text", t: g.red },
       ].forEach(({ label, cls, t }) => {
         const box = el("div", "curve-box");
         box.appendChild(el("strong", cls, `${label}: ${t.team_name} (${t.won ? "WIN" : "LOSS"}) · K/D ${t.kills}/${t.deaths}`));
-        box.appendChild(el("div", "mono-micro", `GD@15: ${t.gold_diff_15 >= 0 ? "+" : ""}${t.gold_diff_15} · Grubs: ${t.voidgrubs} · Drakes: ${t.dragons} · Feats: ${t.secured_feats_of_strength ? "YES" : "NO"}`));
+        const gdStr = t.gold_diff_15 !== null && t.gold_diff_15 !== undefined ? `${t.gold_diff_15 >= 0 ? "+" : ""}${t.gold_diff_15}` : "N/A";
+        const grStr = t.voidgrubs !== null && t.voidgrubs !== undefined ? String(t.voidgrubs) : "N/A";
+        const drStr = t.dragons !== null && t.dragons !== undefined ? String(t.dragons) : "N/A";
+        const ftStr = t.secured_feats_of_strength === null || t.secured_feats_of_strength === undefined ? "N/A" : (t.secured_feats_of_strength ? "YES" : "NO");
+        box.appendChild(el("div", "mono-micro", `GD@15: ${gdStr} · Grubs: ${grStr} · Drakes: ${drStr} · Feats: ${ftStr}`));
         box.appendChild(el("div", "", `Picks: ${(t.picks || []).join(", ")}`));
-        box.appendChild(el("div", "mono-micro", `Bans: ${(t.bans || []).join(", ")}`));
+        box.appendChild(el("div", "mono-micro", `Bans: ${(t.bans && t.bans.length) ? t.bans.join(", ") : "N/A (no .zst stream)"}`));
         els.provenanceBody.appendChild(box);
       });
+      if (data.early_jungle_path && data.early_jungle_path.length) {
+        const jp = el("div", "jungle-path-box");
+        const pts = data.early_jungle_path.slice(0, 6).map((pt) => `${Math.round(pt.t_sec / 60)}m:${pt.player}(${pt.x},${pt.y})`).join(" | ");
+        jp.textContent = `Early Pathing Samples (.zst): ${pts}`;
+        els.provenanceBody.appendChild(jp);
+      }
       switchTab("council");
       els.provenanceCard.classList.remove("hidden");
     } catch (err) {

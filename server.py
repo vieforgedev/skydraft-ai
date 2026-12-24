@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
 
+from core.calibrated_winprob import load_c9_ecosystem_rosters, load_calibrated_model
 from core.champion_catalog import CHAMPION_CATALOG, DDRAGON_VERSION, ddragon_champion_key
 from core.fearless_engine import (
     TOURNAMENT_DRAFT_SLOTS,
@@ -34,6 +35,7 @@ from core.fearless_engine import (
 from core.grid_client import (
     GridGraphQLClient,
     dataset_window_summary,
+    enrich_single_stl_series,
     find_game_record,
     load_series_with_fallback,
     resolve_stl_data_dir,
@@ -212,19 +214,22 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                     {
                         "status": "ok",
                         "service": "skydraft-ai",
-                        "version": "0.2.0",
+                        "version": "0.4.0",
                         "data_source": ctx.data_source,
                         "data_status": ctx.data_status,
                         "dataset_window": dataset_window_summary(ctx.series),
                         "quarantined_games": ctx.quarantined_games,
                         "grid_live_configured": ctx.grid_client.is_live_configured,
                         "series_count": len(ctx.series),
+                        "champion_count": len(CHAMPION_CATALOG),
                         "uptime_sec": round(time.monotonic() - ctx.started_monotonic, 2),
                     },
                 )
                 return
 
             if path == "/api/meta":
+                cal_model = load_calibrated_model()
+                c9_eco = load_c9_ecosystem_rosters()
                 self._send_json(
                     HTTPStatus.OK,
                     {
@@ -239,6 +244,13 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                         "team_rosters": {
                             team: [slot.to_dict() for slot in infer_default_roster_for_team(ctx.series, team)]
                             for team in list_known_teams(ctx.series)
+                        },
+                        "c9_ecosystem": c9_eco,
+                        "calibrated_model_summary": {
+                            "schema_version": cal_model.get("schema_version", "4.0"),
+                            "model_type": cal_model.get("model_type", "empirical_bayes_l2_logistic_stdlib"),
+                            "dataset_summary": cal_model.get("dataset_summary", {}),
+                            "validation": cal_model.get("validation", {}),
                         },
                         "champions": [
                             {
@@ -279,6 +291,18 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                         self._send_json(HTTPStatus.NOT_FOUND, {"error": f"GRID game {series_id}:G{game_num} not found"})
                         return
                     series_rec, game_rec = found
+                    early_jungle_path: list[dict[str, Any]] = []
+                    # On-demand real `.jsonl.zst` stream enrichment if game lacks streamed telemetry
+                    if (
+                        not game_rec.blue.has_real_telemetry
+                        and ctx.stl_data_dir is not None
+                        and series_rec.series_id.startswith("GRID-")
+                    ):
+                        enriched_series, paths_map = enrich_single_stl_series(ctx.stl_data_dir, series_rec)
+                        re_found = find_game_record((enriched_series,), series_id, game_num)
+                        if re_found is not None:
+                            series_rec, game_rec = re_found
+                            early_jungle_path = paths_map.get(game_num, [])
                     self._send_json(
                         HTTPStatus.OK,
                         {
@@ -288,6 +312,7 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                             "format_bo": series_rec.format_bo,
                             "source": series_rec.source,
                             "game": game_rec.to_dict(),
+                            "early_jungle_path": early_jungle_path,
                         },
                     )
                     return
@@ -419,6 +444,25 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
             mode: FearlessMode = mode_raw  # type: ignore[assignment]
             preset_game2 = bool(body.get("preset_game2_demo", False))
             preset_mid_draft = bool(body.get("preset_mid_draft_7picks", False))
+            blue_preset_id = str(body.get("blue_preset_id") or "").strip()
+
+            blue_roster = infer_default_roster_for_team(ctx.series, blue_team)
+            if blue_preset_id:
+                c9_eco = load_c9_ecosystem_rosters()
+                preset = next(
+                    (p for p in c9_eco.get("roster_presets") or [] if p.get("preset_id") == blue_preset_id),
+                    None,
+                )
+                if preset is not None:
+                    blue_roster = tuple(
+                        ActivePlayerSlot(
+                            role=p["role"],
+                            player_name=str(p["player_name"]),
+                            comfort_pool=tuple(str(c) for c in p.get("comfort_pool", [])),
+                        )
+                        for p in preset.get("players") or []
+                        if p.get("role") in VALID_ROLES
+                    )
 
             session_id = f"wr-{secrets.token_hex(4)}"
             state = FearlessSeriesState(
@@ -427,7 +471,7 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 red_team=red_team,
                 format_bo=fmt,
                 mode=mode,
-                blue_roster=infer_default_roster_for_team(ctx.series, blue_team),
+                blue_roster=blue_roster,
                 red_roster=infer_default_roster_for_team(ctx.series, red_team),
             )
 

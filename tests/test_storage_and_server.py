@@ -84,6 +84,12 @@ def test_live_http_server_end_to_end_and_negative_cases(tmp_path: Path) -> None:
         assert headers.get("X-Content-Type-Options") == "nosniff"
         assert headers.get("X-Frame-Options") == "DENY"
         assert "default-src 'self'" in headers.get("Content-Security-Policy", "")
+        assert health["champion_count"] >= 170
+
+        code_meta, meta_resp, _ = _http_json(base_url, "/api/meta")
+        assert code_meta == 200
+        assert len(meta_resp["c9_ecosystem"]["roster_presets"]) == 3
+        assert meta_resp["calibrated_model_summary"]["dataset_summary"]["valid_games"] == 1697
 
         code_html, html_resp, _ = _http_json(base_url, "/")
         assert code_html == 200

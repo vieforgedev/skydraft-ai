@@ -79,12 +79,15 @@ def test_mid_draft_3v4_seven_locked_players_exposes_enemy_flaws_and_prunes_space
     assert funnel["weakness_targeted_candidates"] >= 1
     assert len(funnel["active_exploits"]) >= 2
 
-    # 5-factor logistic breakdown sums cleanly and matches live winrate
+    # Calibrated v4.0 breakdown (6 L2 Logistic features + calibrated Blue-side prior = 7 rows)
     wb = report.win_probability_breakdown
     assert wb["locked_players_count"] == 7
-    assert len(wb["factors"]) == 5
+    assert len(wb["factors"]) == 7
+    assert wb["sigma_pct"] >= 0.0
+    assert wb["open_slots_remaining"] == 3
     assert round(wb["blue_win_prob_pct"] + wb["red_win_prob_pct"], 1) == 100.0
     assert report.live_winrate_impact["blue_win_prob_pct"] == wb["blue_win_prob_pct"]
+    assert report.calibrated_eval["valid_games"] == 1697
 
     # Top recommendations must carry active exploit reasoning & remain 100% Fearless-legal
     assert report.verifier_passed is True

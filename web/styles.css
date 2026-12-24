@@ -1268,6 +1268,92 @@ body {
   font-size: 0.77rem;
 }
 
+.prob-meta {
+  text-align: center;
+  margin-top: 3px;
+  color: #99f6e4;
+}
+
+.cal-eval-box {
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  background: rgba(10, 200, 185, 0.08);
+  border: 1px solid rgba(10, 200, 185, 0.35);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #ccfbf1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.preset-card,
+.scout-pool-card {
+  margin-bottom: 12px;
+}
+
+.preset-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.scout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.scout-card {
+  padding: 9px 10px;
+  background: rgba(14, 26, 44, 0.85);
+  border: 1px solid var(--border-hex);
+  border-left: 3px solid var(--cyan-hex);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.scout-card.group-former {
+  border-left-color: var(--gold-metal);
+}
+
+.scout-card.group-signing {
+  border-left-color: var(--blue-team);
+}
+
+.scout-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.scout-meta {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--text-muted);
+}
+
+.scout-champs {
+  font-size: 0.71rem;
+  color: var(--text-soft);
+}
+
+.jungle-path-box {
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: rgba(10, 200, 185, 0.07);
+  border: 1px solid rgba(10, 200, 185, 0.25);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: #99f6e4;
+}
+
 /* Legal Footer */
 .legal-footer {
   margin-top: 6px;

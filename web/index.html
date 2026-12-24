@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyDraft AI v3.0 — Hextech Fearless Draft War Room &amp; 10-Player Scouting</title>
+  <title>SkyDraft AI v4.0 — Calibrated Hextech Fearless Draft War Room</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,7 +22,7 @@
       </div>
       <div>
         <h1 class="brand-title">SKYDRAFT AI</h1>
-        <p class="brand-subtitle">Hextech Fearless Draft Stage &amp; 10-Player Conditional Scouting</p>
+        <p class="brand-subtitle">Calibrated Fearless Draft Stage · 173 Champions · Empirical Bayes + Expectimax MC</p>
       </div>
     </div>
 
@@ -99,13 +99,14 @@
           </div>
         </div>
         <div id="activeTurnLabel" class="turn-headline">Initializing Hextech Stage...</div>
-        <div class="winprob-bar-wrap" aria-label="10-Player Conditional Win Probability">
+        <div class="winprob-bar-wrap" aria-label="Calibrated Win Probability with Uncertainty Band">
           <span id="blueWinProbLabel" class="prob-num blue-text">50.0%</span>
           <div class="winprob-track">
             <div id="blueWinProbFill" class="winprob-fill"></div>
           </div>
           <span id="redWinProbLabel" class="prob-num red-text">50.0%</span>
         </div>
+        <div id="winProbMetaLine" class="mono-micro prob-meta">E[P(Win)] ± --% · 5-Fold CV Brier -- · AUC --</div>
       </div>
 
       <div class="team-crest red-side">
@@ -139,7 +140,7 @@
         <div class="pruning-strip" aria-label="Dynamic Search-Space Pruning Funnel">
           <div class="pruning-head">
             <span class="mono-gold">CONDITIONAL SEARCH-SPACE PRUNING</span>
-            <span id="pruningStepsBadge" class="mono-micro">70 -> -- -> --</span>
+            <span id="pruningStepsBadge" class="mono-micro">173 -> -- -> --</span>
           </div>
           <div id="exploitPills" class="exploit-pills"></div>
         </div>
@@ -226,9 +227,10 @@
           <div class="council-side">
             <div class="sub-card">
               <div class="pane-head">
-                <h3>10-Player Win Probability Breakdown</h3>
+                <h3>Calibrated Win Probability &amp; CV Proof</h3>
                 <span id="latencyBadge" class="hex-badge badge-neutral">0 ms</span>
               </div>
+              <div id="calibratedEvalCard" class="cal-eval-box"></div>
               <div id="winProbFactorsList" class="factors-stack"></div>
             </div>
 
@@ -247,10 +249,17 @@
       <div id="tab-rosters" class="tab-pane">
         <div class="pane-head">
           <div>
-            <h2>10 Active Match Players &amp; Comfort Pools</h2>
-            <p class="muted-note">Edit active starter names or comfort champions below to immediately recompute 10-player win probability and search-space pruning.</p>
+            <h2>Cloud9 Kia Roster Depth, 2027 Rebuild &amp; 10-Player Comfort Pools</h2>
+            <p class="muted-note">Switch between 2026 active/Split 1 lineups, the confirmed 2027 rebuild (Frog, Blaber, Loki, Yeon, CoreJJ), or swap any substitute/transfer target below to recompute E[P(Win)] ± σ% instantly.</p>
           </div>
           <button id="saveRostersBtn" class="hex-btn hex-btn-gold btn-sm" type="button">Apply 10-Player Roster</button>
+        </div>
+        <div class="sub-card preset-card">
+          <div class="pane-head">
+            <h3>Cloud9 Kia Era Switcher (1-Click Presets)</h3>
+            <span id="c9ChallengersNote" class="mono-micro">C9 Challengers: inactive since 2023</span>
+          </div>
+          <div id="c9PresetButtons" class="preset-btn-row"></div>
         </div>
         <div class="rosters-two-col">
           <div class="sub-card">
@@ -261,6 +270,14 @@
             <h3 class="red-text">RED 5 STARTERS</h3>
             <div id="redRosterEditor" class="roster-editor-list"></div>
           </div>
+        </div>
+
+        <div class="sub-card scout-pool-card">
+          <div class="pane-head">
+            <h3>Cloud9 Ecosystem: Substitutes, Former Stars &amp; Transfer Targets (What-If Swap)</h3>
+            <div id="scoutGroupFilters" class="role-filters"></div>
+          </div>
+          <div id="c9ScoutingPoolGrid" class="scout-grid"></div>
         </div>
 
         <div class="sub-card vault-card">
@@ -335,7 +352,7 @@
 
     <footer class="legal-footer">
       <p>
-        SkyDraft AI v3.0 (MIT Codebase) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
+        SkyDraft AI v4.0 (MIT Codebase) &mdash; Built with JetBrains PyCharm, JetBrains Air &amp; Junie Guardrails.
         SkyDraft AI isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
       </p>
     </footer>
