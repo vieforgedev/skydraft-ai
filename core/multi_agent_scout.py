@@ -37,6 +37,7 @@ from core.models import (
     TeamGameStats,
     TeamMacroProfile,
 )
+from core.ten_player_engine import analyze_ten_players_and_prune
 
 
 @dataclass(frozen=True, slots=True)
@@ -941,7 +942,28 @@ def run_scouting_council(
     }
 
     slot = state.next_slot
-    if slot is None or state.is_series_over:
+    acting_side: Side | None = slot[2] if (slot is not None and not state.is_series_over) else None
+    action_type: ActionType | None = slot[3] if (slot is not None and not state.is_series_over) else None
+
+    ten_p = analyze_ten_players_and_prune(
+        state=state,
+        series_list=series_list,
+        blue_profile=blue_profile,
+        red_profile=red_profile,
+        blue_assigned=blue_roles,
+        red_assigned=red_roles,
+        acting_side=acting_side,
+        action_type=action_type,
+    )
+    win_breakdown = ten_p["win_probability_breakdown"]
+    live_winrate = {
+        **live_winrate,
+        "blue_win_prob_pct": win_breakdown["blue_win_prob_pct"],
+        "red_win_prob_pct": win_breakdown["red_win_prob_pct"],
+        "model": "10-Player Conditional Logistic (5 factors)",
+    }
+
+    if slot is None or state.is_series_over or acting_side is None or action_type is None:
         elapsed_ms = (time.monotonic() - t0) * 1000.0
         return CouncilReport(
             session_id=state.session_id,
@@ -965,20 +987,50 @@ def run_scouting_council(
             verifier_passed=True,
             rejected_hallucinations=0,
             generated_ms=elapsed_ms,
+            ten_player_analysis=ten_p["ten_player_analysis"],
+            comp_diagnostics=ten_p["comp_diagnostics"],
+            search_space_funnel=ten_p["search_space_funnel"],
+            win_probability_breakdown=win_breakdown,
         )
 
-    order, _phase, side, action_type = slot
+    order, _phase, side, act = slot
     ally_profile = blue_profile if side == "BLUE" else red_profile
     enemy_profile = red_profile if side == "BLUE" else blue_profile
 
-    raw_candidates = pool_agent.propose_candidates(state, series_list, side, action_type)
+    raw_candidates = pool_agent.propose_candidates(state, series_list, side, act)
     macro_scored = macro_agent.score_and_annotate(state, side, ally_profile, enemy_profile, raw_candidates)
+
+    # Inject 10-player conditional search-space exploit bonuses (synergy, counters, weakness exploitation)
+    exploit_map: dict[str, tuple[int, str]] = ten_p["exploit_bonus_map"]
+    pruned_scored: list[_RawCandidate] = []
+    for cand in macro_scored:
+        ex_pts, ex_reason = exploit_map.get(cand.champion, (0, ""))
+        if ex_pts > 0 and ex_reason:
+            new_macro = f"[EXPLOIT +{ex_pts}] {ex_reason.capitalize()}. {cand.macro_note}"
+            pruned_scored.append(
+                _RawCandidate(
+                    champion=cand.champion,
+                    action_type=cand.action_type,
+                    target_role=cand.target_role,
+                    base_score=max(10, min(99, cand.base_score + ex_pts)),
+                    sample_size=cand.sample_size,
+                    wilson_lower_pct=cand.wilson_lower_pct,
+                    flex_opportunity_warning=cand.flex_opportunity_warning,
+                    pool_note=cand.pool_note,
+                    macro_note=new_macro,
+                    raw_citations=cand.raw_citations,
+                )
+            )
+        else:
+            pruned_scored.append(cand)
+    pruned_scored.sort(key=lambda c: (-c.base_score, -c.wilson_lower_pct, c.champion))
+
     verified_recs, rejected = verifier_agent.verify_candidates(
         state,
         series_list,
         side,
-        action_type,
-        macro_scored,
+        act,
+        pruned_scored,
         top_k=top_k,
     )
 
@@ -988,7 +1040,7 @@ def run_scouting_council(
         game_number=state.current_game_number,
         next_order=order,
         next_side=side,
-        next_action=action_type,
+        next_action=act,
         fearless_mode=state.mode,
         data_source=data_source,
         dataset_window=window_stamp,
@@ -1005,4 +1057,8 @@ def run_scouting_council(
         verifier_passed=all(r.verified_legality for r in verified_recs),
         rejected_hallucinations=rejected,
         generated_ms=elapsed_ms,
+        ten_player_analysis=ten_p["ten_player_analysis"],
+        comp_diagnostics=ten_p["comp_diagnostics"],
+        search_space_funnel=ten_p["search_space_funnel"],
+        win_probability_breakdown=win_breakdown,
     )

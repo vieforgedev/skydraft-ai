@@ -10,6 +10,7 @@ from core.models import (
     VALID_MODES,
     VALID_ROLES,
     ActionType,
+    ActivePlayerSlot,
     CompletedGameSnapshot,
     DraftAction,
     DraftPhase,
@@ -64,6 +65,8 @@ class FearlessSeriesState:
     current_game_number: int = 1
     current_actions: tuple[DraftAction, ...] = ()
     completed_games: tuple[CompletedGameSnapshot, ...] = ()
+    blue_roster: tuple[ActivePlayerSlot, ...] = ()
+    red_roster: tuple[ActivePlayerSlot, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.session_id.strip():
@@ -205,6 +208,8 @@ class FearlessSeriesState:
             "red_bans": list(self.current_bans("RED")),
             "blue_picks": list(self.current_picks("BLUE")),
             "red_picks": list(self.current_picks("RED")),
+            "blue_roster": [p.to_dict() for p in self.blue_roster],
+            "red_roster": [p.to_dict() for p in self.red_roster],
             "fearless_lockouts": [r.to_dict() for r in lockouts],
             "completed_games": [g.to_dict() for g in self.completed_games],
             "remaining_role_pool_blue": self.remaining_role_pool_counts("BLUE"),
@@ -251,6 +256,24 @@ class FearlessSeriesState:
         if fmt not in (3, 5):
             raise ValueError(f"Invalid format_bo: {fmt}")
         fmt_lit: Literal[3, 5] = 3 if fmt == 3 else 5
+        blue_roster = tuple(
+            ActivePlayerSlot(
+                role=p["role"],
+                player_name=str(p["player_name"]),
+                comfort_pool=tuple(str(c) for c in p.get("comfort_pool", [])),
+            )
+            for p in payload.get("blue_roster", [])
+            if p.get("role") in VALID_ROLES
+        )
+        red_roster = tuple(
+            ActivePlayerSlot(
+                role=p["role"],
+                player_name=str(p["player_name"]),
+                comfort_pool=tuple(str(c) for c in p.get("comfort_pool", [])),
+            )
+            for p in payload.get("red_roster", [])
+            if p.get("role") in VALID_ROLES
+        )
         return cls(
             session_id=str(payload["session_id"]),
             blue_team=str(payload["blue_team"]),
@@ -260,6 +283,8 @@ class FearlessSeriesState:
             current_game_number=int(payload.get("current_game_number", 1)),
             current_actions=actions,
             completed_games=completed,
+            blue_roster=blue_roster,
+            red_roster=red_roster,
         )
 
 
@@ -310,6 +335,8 @@ def apply_draft_action(
         current_game_number=state.current_game_number,
         current_actions=(*state.current_actions, new_action),
         completed_games=state.completed_games,
+        blue_roster=state.blue_roster,
+        red_roster=state.red_roster,
     )
 
 
@@ -326,6 +353,28 @@ def undo_last_action(state: FearlessSeriesState) -> FearlessSeriesState:
         current_game_number=state.current_game_number,
         current_actions=state.current_actions[:-1],
         completed_games=state.completed_games,
+        blue_roster=state.blue_roster,
+        red_roster=state.red_roster,
+    )
+
+
+def update_active_rosters(
+    state: FearlessSeriesState,
+    blue_roster: tuple[ActivePlayerSlot, ...],
+    red_roster: tuple[ActivePlayerSlot, ...],
+) -> FearlessSeriesState:
+    """Update the 10 active match players and custom comfort pools without mutating draft picks."""
+    return FearlessSeriesState(
+        session_id=state.session_id,
+        blue_team=state.blue_team,
+        red_team=state.red_team,
+        format_bo=state.format_bo,
+        mode=state.mode,
+        current_game_number=state.current_game_number,
+        current_actions=state.current_actions,
+        completed_games=state.completed_games,
+        blue_roster=blue_roster,
+        red_roster=red_roster,
     )
 
 
@@ -355,6 +404,8 @@ def complete_game_and_advance(
 
     next_blue = state.red_team if swap_sides_next_game else state.blue_team
     next_red = state.blue_team if swap_sides_next_game else state.red_team
+    next_blue_roster = state.red_roster if swap_sides_next_game else state.blue_roster
+    next_red_roster = state.blue_roster if swap_sides_next_game else state.red_roster
     next_game_num = min(state.current_game_number + 1, state.format_bo)
 
     return FearlessSeriesState(
@@ -366,6 +417,8 @@ def complete_game_and_advance(
         current_game_number=next_game_num,
         current_actions=(),
         completed_games=completed,
+        blue_roster=next_blue_roster,
+        red_roster=next_red_roster,
     )
 
 

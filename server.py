@@ -20,7 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Literal
 
-from core.champion_catalog import CHAMPION_CATALOG
+from core.champion_catalog import CHAMPION_CATALOG, DDRAGON_VERSION, ddragon_champion_key
 from core.fearless_engine import (
     TOURNAMENT_DRAFT_SLOTS,
     DraftRuleViolationError,
@@ -29,6 +29,7 @@ from core.fearless_engine import (
     complete_game_and_advance,
     simulate_what_if,
     undo_last_action,
+    update_active_rosters,
 )
 from core.grid_client import (
     GridGraphQLClient,
@@ -37,7 +38,7 @@ from core.grid_client import (
     load_series_with_fallback,
     resolve_stl_data_dir,
 )
-from core.models import DataSourceKind, FearlessMode, SeriesRecord, Side
+from core.models import VALID_ROLES, ActivePlayerSlot, DataSourceKind, FearlessMode, Role, SeriesRecord, Side
 from core.multi_agent_scout import (
     build_anti_strat_briefing_markdown,
     build_team_macro_profile,
@@ -45,6 +46,7 @@ from core.multi_agent_scout import (
     run_scouting_council,
 )
 from core.storage import WarRoomStore
+from core.ten_player_engine import infer_default_roster_for_team
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "sample_grid_series.json"
@@ -143,7 +145,7 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 "default-src 'self'; "
                 "style-src 'self' https://fonts.googleapis.com; "
                 "font-src 'self' https://fonts.gstatic.com; "
-                "img-src 'self' data:; "
+                "img-src 'self' data: https://ddragon.leagueoflegends.com; "
                 "script-src 'self'; "
                 "connect-src 'self'",
             )
@@ -232,10 +234,16 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                         "quarantined_games": ctx.quarantined_games,
                         "grid_live_configured": ctx.grid_client.is_live_configured,
                         "series_count": len(ctx.series),
+                        "ddragon_version": DDRAGON_VERSION,
                         "teams": list(list_known_teams(ctx.series)),
+                        "team_rosters": {
+                            team: [slot.to_dict() for slot in infer_default_roster_for_team(ctx.series, team)]
+                            for team in list_known_teams(ctx.series)
+                        },
                         "champions": [
                             {
                                 "name": c.name,
+                                "ddragon_key": ddragon_champion_key(c.name),
                                 "roles": list(c.roles),
                                 "archetype": c.archetype,
                                 "damage_profile": c.damage_profile,
@@ -358,6 +366,10 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 self._handle_create_session(body)
                 return
 
+            if path == "/api/sessions/import":
+                self._handle_import_session(body)
+                return
+
             if path.startswith("/api/sessions/"):
                 rest = path[len("/api/sessions/") :]
                 parts = rest.split("/")
@@ -383,6 +395,12 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 if verb == "what-if":
                     self._handle_what_if(state, body)
                     return
+                if verb == "roster":
+                    self._handle_update_roster(state, body)
+                    return
+                if verb == "auto-step":
+                    self._handle_auto_step(state)
+                    return
 
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Route not found"})
 
@@ -400,6 +418,7 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 return
             mode: FearlessMode = mode_raw  # type: ignore[assignment]
             preset_game2 = bool(body.get("preset_game2_demo", False))
+            preset_mid_draft = bool(body.get("preset_mid_draft_7picks", False))
 
             session_id = f"wr-{secrets.token_hex(4)}"
             state = FearlessSeriesState(
@@ -408,9 +427,11 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 red_team=red_team,
                 format_bo=fmt,
                 mode=mode,
+                blue_roster=infer_default_roster_for_team(ctx.series, blue_team),
+                red_roster=infer_default_roster_for_team(ctx.series, red_team),
             )
 
-            if preset_game2:
+            if preset_game2 or preset_mid_draft:
                 demo_g1_sequence = (
                     "Aurora", "Yone", "Kalista", "Azir", "K'Sante", "Zyra",
                     "Rumble", "Gnar", "Sejuani", "Skarner", "Ahri", "Orianna",
@@ -420,6 +441,18 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 for champ in demo_g1_sequence:
                     state = apply_draft_action(state, champ)
                 state = complete_game_and_advance(state, winner_side="BLUE", swap_sides_next_game=False)
+
+            if preset_mid_draft:
+                # 17 actions in Game 2 -> Blue has 3 picks, Red has 4 picks (7/10 locked), next is Step 18 Blue Pick 4!
+                # Red exposes an AD-heavy + immobile carry setup so the coach sees live weakness pruning immediately.
+                mid_g2_sequence = (
+                    "Poppy", "Taliyah", "Ambessa", "Corki", "Braum", "Maokai",  # 6 bans
+                    "Jax", "Renekton", "Lee Sin", "Xin Zhao", "Syndra", "Jinx",  # 6 picks (3B, 3R)
+                    "Nami", "Lulu", "Thresh", "Milio",  # 4 Phase-2 bans
+                    "Jayce",  # Step 17: Red Pick 4 (4/4 AD + exposed immobile Jinx -> 7/10 locked, next is Blue Pick 4!)
+                )
+                for champ in mid_g2_sequence:
+                    state = apply_draft_action(state, champ)
 
             ctx.store.save_session(state)
             ctx.store.append_audit_event(
@@ -496,6 +529,81 @@ def make_handler(ctx: SkyDraftAppContext) -> type[BaseHTTPRequestHandler]:
                 self._send_json(HTTPStatus.CONFLICT, {"error": str(exc)})
                 return
             self._send_json(HTTPStatus.OK, {"simulation": result})
+
+        def _parse_roster_payload(self, raw_list: Any) -> tuple[ActivePlayerSlot, ...]:
+            if not isinstance(raw_list, list):
+                return ()
+            parsed: list[ActivePlayerSlot] = []
+            seen_roles: set[Role] = set()
+            for item in raw_list:
+                if not isinstance(item, dict):
+                    continue
+                role_raw = str(item.get("role") or "").upper()
+                if role_raw not in VALID_ROLES:
+                    continue
+                role: Role = role_raw  # type: ignore[assignment]
+                if role in seen_roles:
+                    continue
+                seen_roles.add(role)
+                pname = str(item.get("player_name") or "").strip()[:32]
+                pool_raw = item.get("comfort_pool")
+                if isinstance(pool_raw, str):
+                    pool_items = [c.strip() for c in pool_raw.split(",") if c.strip()]
+                elif isinstance(pool_raw, list):
+                    pool_items = [str(c).strip() for c in pool_raw if str(c).strip()]
+                else:
+                    pool_items = []
+                parsed.append(ActivePlayerSlot(role=role, player_name=pname or role.title(), comfort_pool=tuple(pool_items[:8])))
+            return tuple(parsed)
+
+        def _handle_update_roster(self, state: FearlessSeriesState, body: dict[str, Any]) -> None:
+            blue_roster = self._parse_roster_payload(body.get("blue_roster")) or state.blue_roster
+            red_roster = self._parse_roster_payload(body.get("red_roster")) or state.red_roster
+            updated = update_active_rosters(state, blue_roster, red_roster)
+            ctx.store.save_session(updated)
+            self._send_json(HTTPStatus.OK, ctx.build_session_bundle(updated))
+
+        def _handle_auto_step(self, state: FearlessSeriesState) -> None:
+            if state.is_series_over or state.next_slot is None:
+                self._send_json(HTTPStatus.CONFLICT, {"error": "No open draft turn available for auto-step"})
+                return
+            council = run_scouting_council(
+                state,
+                ctx.series,
+                data_source=ctx.data_source,
+                quarantined_games=ctx.quarantined_games,
+                top_k=3,
+            )
+            if not council.recommendations:
+                self._send_json(HTTPStatus.CONFLICT, {"error": "No legal recommendations available"})
+                return
+            top = council.recommendations[0]
+            self._handle_draft_action(state, {"champion": top.champion, "role_hint": top.target_role})
+
+        def _handle_import_session(self, body: dict[str, Any]) -> None:
+            payload = body.get("session") if isinstance(body.get("session"), dict) else body
+            if not isinstance(payload, dict) or not payload.get("blue_team") or not payload.get("red_team"):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid session snapshot JSON"})
+                return
+            try:
+                imported = FearlessSeriesState.from_dict(
+                    {
+                        **payload,
+                        "session_id": f"wr-{secrets.token_hex(4)}",
+                    }
+                )
+            except (KeyError, ValueError, TypeError) as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Snapshot import error: {exc}"})
+                return
+            ctx.store.save_session(imported)
+            ctx.store.append_audit_event(
+                session_id=imported.session_id,
+                game_number=imported.current_game_number,
+                action_index=0,
+                event_type="SESSION_IMPORTED",
+                payload={"blue_team": imported.blue_team, "red_team": imported.red_team},
+            )
+            self._send_json(HTTPStatus.CREATED, ctx.build_session_bundle(imported))
 
     return SkyDraftHandler
 

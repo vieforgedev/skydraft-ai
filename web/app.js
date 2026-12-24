@@ -1,13 +1,21 @@
-/* SkyDraft AI v2.0 War Room Client — Strict DOM creation / XSS-safe */
+/* SkyDraft AI v3.0 — Hextech 10-Player Conditional War Room Client (Zero XSS Sinks) */
 
 (() => {
   "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const ROLES = ["TOP", "JUNGLE", "MID", "BOT", "SUPPORT"];
 
   const state = {
     meta: null,
     bundle: null,
     roleFilter: "ALL",
     searchQuery: "",
+    activeTab: "council",
+    timerSec: 30,
+    timerHandle: null,
+    autoEnemyBusy: false,
+    champMap: new Map(),
   };
 
   const els = {
@@ -15,6 +23,7 @@
     datasetWindowBadge: document.getElementById("datasetWindowBadge"),
     auditChainBadge: document.getElementById("auditChainBadge"),
     exportBriefingBtn: document.getElementById("exportBriefingBtn"),
+    exportJsonBtn: document.getElementById("exportJsonBtn"),
     refreshGridBtn: document.getElementById("refreshGridBtn"),
     errorBanner: document.getElementById("errorBanner"),
     errorText: document.getElementById("errorText"),
@@ -25,21 +34,34 @@
     modeSelect: document.getElementById("modeSelect"),
     newSeriesBtn: document.getElementById("newSeriesBtn"),
     demoGame2Btn: document.getElementById("demoGame2Btn"),
+    demoMidDraftBtn: document.getElementById("demoMidDraftBtn"),
+    autoEnemyToggle: document.getElementById("autoEnemyToggle"),
     blueTeamLabel: document.getElementById("blueTeamLabel"),
     redTeamLabel: document.getElementById("redTeamLabel"),
+    blueCompMini: document.getElementById("blueCompMini"),
+    redCompMini: document.getElementById("redCompMini"),
     blueScoreLabel: document.getElementById("blueScoreLabel"),
     redScoreLabel: document.getElementById("redScoreLabel"),
     gamePhaseLabel: document.getElementById("gamePhaseLabel"),
+    stageTimerValue: document.getElementById("stageTimerValue"),
+    timerToggleBtn: document.getElementById("timerToggleBtn"),
+    timerResetBtn: document.getElementById("timerResetBtn"),
     activeTurnLabel: document.getElementById("activeTurnLabel"),
     blueWinProbLabel: document.getElementById("blueWinProbLabel"),
     blueWinProbFill: document.getElementById("blueWinProbFill"),
     redWinProbLabel: document.getElementById("redWinProbLabel"),
-    applyTopRecBtn: document.getElementById("applyTopRecBtn"),
-    undoBtn: document.getElementById("undoBtn"),
+    blueFlexBadge: document.getElementById("blueFlexBadge"),
+    redFlexBadge: document.getElementById("redFlexBadge"),
     blueBansList: document.getElementById("blueBansList"),
     redBansList: document.getElementById("redBansList"),
     bluePicksList: document.getElementById("bluePicksList"),
     redPicksList: document.getElementById("redPicksList"),
+    pruningStepsBadge: document.getElementById("pruningStepsBadge"),
+    exploitPills: document.getElementById("exploitPills"),
+    applyTopRecBtn: document.getElementById("applyTopRecBtn"),
+    autoStepBtn: document.getElementById("autoStepBtn"),
+    undoBtn: document.getElementById("undoBtn"),
+    quickRecStrip: document.getElementById("quickRecStrip"),
     completeGamePanel: document.getElementById("completeGamePanel"),
     swapSidesCheckbox: document.getElementById("swapSidesCheckbox"),
     blueWinBtn: document.getElementById("blueWinBtn"),
@@ -48,32 +70,45 @@
     roleFilters: document.getElementById("roleFilters"),
     championGrid: document.getElementById("championGrid"),
     lockoutCountBadge: document.getElementById("lockoutCountBadge"),
-    fearlessVaultList: document.getElementById("fearlessVaultList"),
-    equityBadge: document.getElementById("equityBadge"),
-    equitySummaryBox: document.getElementById("equitySummaryBox"),
-    fearlessShiftBox: document.getElementById("fearlessShiftBox"),
     verifierBadge: document.getElementById("verifierBadge"),
     depletionAlerts: document.getElementById("depletionAlerts"),
     recommendationsList: document.getElementById("recommendationsList"),
+    latencyBadge: document.getElementById("latencyBadge"),
+    winProbFactorsList: document.getElementById("winProbFactorsList"),
     provenanceCard: document.getElementById("provenanceCard"),
     provenanceBody: document.getElementById("provenanceBody"),
     closeProvenanceBtn: document.getElementById("closeProvenanceBtn"),
+    saveRostersBtn: document.getElementById("saveRostersBtn"),
+    blueRosterEditor: document.getElementById("blueRosterEditor"),
+    redRosterEditor: document.getElementById("redRosterEditor"),
+    vaultSummaryMeta: document.getElementById("vaultSummaryMeta"),
+    fearlessVaultList: document.getElementById("fearlessVaultList"),
+    compRadarContainer: document.getElementById("compRadarContainer"),
+    powerCurveStrip: document.getElementById("powerCurveStrip"),
+    vulnerabilitiesGrid: document.getElementById("vulnerabilitiesGrid"),
+    jungleBlueprintBox: document.getElementById("jungleBlueprintBox"),
+    fearlessShiftBox: document.getElementById("fearlessShiftBox"),
     runWhatIfBtn: document.getElementById("runWhatIfBtn"),
     whatIfOutput: document.getElementById("whatIfOutput"),
+    equityBadge: document.getElementById("equityBadge"),
+    equitySummaryBox: document.getElementById("equitySummaryBox"),
     macroComparison: document.getElementById("macroComparison"),
-    latencyBadge: document.getElementById("latencyBadge"),
   };
 
   function clearNode(node) {
-    while (node.firstChild) {
-      node.removeChild(node.firstChild);
-    }
+    while (node.firstChild) node.removeChild(node.firstChild);
   }
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, String(v)));
     return node;
   }
 
@@ -87,46 +122,105 @@
     els.errorText.textContent = "";
   }
 
+  function portraitUrl(champName) {
+    if (!state.meta || !champName) return "";
+    const spec = state.champMap.get(champName);
+    const key = spec && spec.ddragon_key ? spec.ddragon_key : champName.replace(/[^A-Za-z0-9]/g, "");
+    return `https://ddragon.leagueoflegends.com/cdn/${state.meta.ddragon_version || "16.24.1"}/img/champion/${key}.png`;
+  }
+
+  function makePortraitBox(champName, placeholderText) {
+    const box = el("div", "champ-portrait");
+    const fallback = champName ? champName.slice(0, 2).toUpperCase() : (placeholderText || "?");
+    box.appendChild(el("span", "", fallback));
+    if (champName) {
+      const img = document.createElement("img");
+      img.src = portraitUrl(champName);
+      img.alt = champName;
+      img.loading = "lazy";
+      img.addEventListener("error", () => {
+        img.remove();
+      });
+      box.appendChild(img);
+    }
+    return box;
+  }
+
   async function apiJson(url, options) {
     const resp = await fetch(url, {
       headers: { "Content-Type": "application/json" },
       ...options,
     });
     const data = await resp.json().catch(() => ({ error: `HTTP ${resp.status}` }));
-    if (!resp.ok) {
-      throw new Error(data.error || `Request failed (${resp.status})`);
-    }
+    if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
     return data;
   }
 
-  function renderTelemetryMeta(meta) {
-    const isLive = meta.data_source === "GRID_LIVE";
-    const isStarter = meta.data_source === "GRID_OFFICIAL_STARTER";
-    if (isLive) {
-      els.dataSourceBadge.textContent = `LIVE GRID GraphQL (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "badge badge-success";
-    } else if (isStarter) {
-      els.dataSourceBadge.textContent = `Official Cloud9 x GRID Data (${meta.series_count} LoL series)`;
-      els.dataSourceBadge.className = "badge badge-success";
+  /* 30-Second Stage Timer */
+  function renderTimer() {
+    els.stageTimerValue.textContent = `${state.timerSec}s`;
+    els.stageTimerValue.classList.toggle("urgent", state.timerSec <= 9);
+    els.timerToggleBtn.textContent = state.timerHandle ? "Pause" : "Start";
+  }
+
+  function resetTimer() {
+    state.timerSec = 30;
+    renderTimer();
+  }
+
+  function toggleTimer() {
+    if (state.timerHandle) {
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
     } else {
-      els.dataSourceBadge.textContent = `Offline Verified GRID Schema (${meta.series_count} series)`;
-      els.dataSourceBadge.className = "badge badge-warn";
+      state.timerHandle = setInterval(() => {
+        if (state.timerSec > 0) {
+          state.timerSec -= 1;
+          renderTimer();
+        }
+      }, 1000);
+    }
+    renderTimer();
+  }
+
+  /* Tabs */
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    document.querySelectorAll(".deck-tab").forEach((btn) => {
+      const isAct = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.id === `tab-${tabId}`);
+    });
+  }
+
+  function renderTelemetryMeta(meta) {
+    if (meta.data_source === "GRID_LIVE") {
+      els.dataSourceBadge.textContent = `LIVE GRID (${meta.series_count} series)`;
+      els.dataSourceBadge.className = "hex-badge badge-success";
+    } else if (meta.data_source === "GRID_OFFICIAL_STARTER") {
+      els.dataSourceBadge.textContent = `Cloud9 x GRID (${meta.series_count} series)`;
+      els.dataSourceBadge.className = "hex-badge badge-success";
+    } else {
+      els.dataSourceBadge.textContent = `Verified GRID Schema (${meta.series_count} series)`;
+      els.dataSourceBadge.className = "hex-badge badge-warn";
     }
     els.datasetWindowBadge.textContent = meta.dataset_window || "Window: --";
   }
 
   function populateTeamSelectors(teams) {
-    const fallback = ["Cloud9 Kia", "Team Liquid", "FlyQuest", "T1", "Gen.G", "G2 Esports"];
-    const list = teams && teams.length ? teams : fallback;
+    const list = teams && teams.length ? teams : ["Cloud9 Kia", "Team Liquid", "FlyQuest", "T1", "Gen.G", "G2 Esports"];
     clearNode(els.blueTeamSelect);
     clearNode(els.redTeamSelect);
-    list.forEach((team) => {
-      const optB = el("option", "", team);
-      optB.value = team;
-      const optR = el("option", "", team);
-      optR.value = team;
-      els.blueTeamSelect.appendChild(optB);
-      els.redTeamSelect.appendChild(optR);
+    list.forEach((t) => {
+      const ob = el("option", "", t);
+      ob.value = t;
+      const or = el("option", "", t);
+      or.value = t;
+      els.blueTeamSelect.appendChild(ob);
+      els.redTeamSelect.appendChild(or);
     });
     if (list.includes("Cloud9 Kia")) els.blueTeamSelect.value = "Cloud9 Kia";
     if (list.includes("Team Liquid")) els.redTeamSelect.value = "Team Liquid";
@@ -134,10 +228,10 @@
   }
 
   function renderRoleFilters() {
-    const roles = ["ALL", "TOP", "JUNGLE", "MID", "BOT", "SUPPORT"];
+    const roles = ["ALL", ...ROLES];
     clearNode(els.roleFilters);
     roles.forEach((role) => {
-      const btn = el("button", `role-btn ${state.roleFilter === role ? "active" : ""}`, role);
+      const btn = el("button", `role-btn ${state.roleFilter === role ? "active" : ""}`, role === "JUNGLE" ? "JGL" : role === "SUPPORT" ? "SUP" : role);
       btn.type = "button";
       btn.addEventListener("click", () => {
         state.roleFilter = role;
@@ -148,390 +242,541 @@
     });
   }
 
-  function renderDraftBoard(session) {
+  function renderBanStrip(container, bans, side, nextSlot) {
+    clearNode(container);
+    for (let i = 0; i < 5; i += 1) {
+      const champ = bans[i];
+      const isNext = nextSlot && nextSlot.side === side && nextSlot.action_type === "BAN" && i === bans.length;
+      const slot = el("div", `ban-slot ${champ ? "filled" : ""} ${isNext ? "active-slot" : ""}`);
+      if (champ) {
+        const img = document.createElement("img");
+        img.src = portraitUrl(champ);
+        img.alt = champ;
+        img.loading = "lazy";
+        img.addEventListener("error", () => img.remove());
+        slot.appendChild(img);
+        slot.appendChild(el("span", "ban-abbr", champ.slice(0, 4).toUpperCase()));
+        slot.title = `Banned: ${champ}`;
+      } else {
+        slot.textContent = `${side[0]}B${i + 1}`;
+      }
+      container.appendChild(slot);
+    }
+  }
+
+  function renderPickWing(container, picks, side, nextSlot, playerRows) {
+    clearNode(container);
+    const byChamp = new Map();
+    const openPlayers = [];
+    (playerRows || []).forEach((p) => {
+      if (p.locked_champion) byChamp.set(p.locked_champion, p);
+      else openPlayers.push(p);
+    });
+    let openIdx = 0;
+
+    for (let i = 0; i < 5; i += 1) {
+      const champ = picks[i];
+      const isNext = nextSlot && nextSlot.side === side && nextSlot.action_type === "PICK" && i === picks.length;
+      const card = el("div", `pick-slot ${champ ? "filled" : ""} ${isNext ? "active-slot" : ""}`);
+      const pInfo = champ ? byChamp.get(champ) : openPlayers[openIdx++];
+
+      card.appendChild(makePortraitBox(champ, `${side[0]}${i + 1}`));
+      const info = el("div", "pick-info");
+      const top = el("div", "pick-top-line");
+      top.appendChild(el("span", "pick-champ-name", champ || (isNext ? "LOCKING NOW..." : `Open Slot ${side[0]}${i + 1}`)));
+      const fitCode = pInfo ? pInfo.pool_fit : "OPEN";
+      const fitLabel = fitCode === "SIGNATURE" ? "SIG" : fitCode === "COMFORT" ? "COMFORT" : fitCode === "OFF_POOL" ? "OFF-POOL" : "OPEN";
+      top.appendChild(el("span", `fit-pill fit-${fitCode}`, fitLabel));
+      info.appendChild(top);
+
+      const pLine = el("div", "pick-player-line");
+      if (pInfo) {
+        const leftTxt = `${pInfo.role} · ${pInfo.player_name}`;
+        const rightTxt = champ && pInfo.games_on_pick > 0
+          ? `${pInfo.wins_on_pick}W/${pInfo.games_on_pick}G`
+          : `${(pInfo.available_comfort || []).length} open`;
+        pLine.appendChild(el("span", "", leftTxt));
+        pLine.appendChild(el("span", "mono-micro", rightTxt));
+      } else {
+        pLine.appendChild(el("span", "", `Slot ${side[0]}${i + 1}`));
+      }
+      info.appendChild(pLine);
+      card.appendChild(info);
+      container.appendChild(card);
+    }
+  }
+
+  function renderStageAndBoard(session, council) {
     els.blueTeamLabel.textContent = session.blue_team;
     els.redTeamLabel.textContent = session.red_team;
     els.blueScoreLabel.textContent = String(session.blue_series_wins);
     els.redScoreLabel.textContent = String(session.red_series_wins);
     els.gamePhaseLabel.textContent = `GAME ${session.current_game_number} · BO${session.format_bo} · ${session.mode.replace("_", " ")}`;
 
+    const bComp = council.comp_diagnostics && council.comp_diagnostics.blue;
+    const rComp = council.comp_diagnostics && council.comp_diagnostics.red;
+    if (bComp) {
+      const d = bComp.damage_split;
+      els.blueCompMini.textContent = `AD ${d.ad_pct}% · AP ${d.ap_pct}% · TANK ${d.tank_pct}%`;
+    }
+    if (rComp) {
+      const d = rComp.damage_split;
+      els.redCompMini.textContent = `AD ${d.ad_pct}% · AP ${d.ap_pct}% · TANK ${d.tank_pct}%`;
+    }
+
+    const fa = council.flex_ambiguity || {};
+    els.blueFlexBadge.textContent = `Flex: ${fa.blue_legal_assignments || 0} paths`;
+    els.redFlexBadge.textContent = `Flex: ${fa.red_legal_assignments || 0} paths`;
+
+    const wb = council.win_probability_breakdown || council.live_winrate_impact || {};
+    const bPct = wb.blue_win_prob_pct !== undefined ? wb.blue_win_prob_pct : 50;
+    const rPct = wb.red_win_prob_pct !== undefined ? wb.red_win_prob_pct : 50;
+    els.blueWinProbLabel.textContent = `${bPct}%`;
+    els.redWinProbLabel.textContent = `${rPct}%`;
+    els.blueWinProbFill.style.width = `${bPct}%`;
+
+    const nextSlot = session.next_slot;
     if (session.is_series_over) {
       const winner = session.blue_series_wins > session.red_series_wins ? session.blue_team : session.red_team;
-      els.activeTurnLabel.textContent = `Series Complete — Winner: ${winner}`;
-    } else if (session.next_slot) {
-      const s = session.next_slot;
-      els.activeTurnLabel.textContent = `Step ${s.order}/20 · ${s.team} (${s.side}) — ${s.action_type} [${s.phase}]`;
+      els.activeTurnLabel.textContent = `SERIES COMPLETE — WINNER: ${winner}`;
+    } else if (nextSlot) {
+      const lockedTotal = (session.blue_picks || []).length + (session.red_picks || []).length;
+      els.activeTurnLabel.textContent = `STEP ${nextSlot.order}/20 · ${nextSlot.team} (${nextSlot.side}) ${nextSlot.action_type} [${nextSlot.phase}] · ${lockedTotal}/10 LOCKED`;
     } else {
-      els.activeTurnLabel.textContent = "Draft Complete (20/20) — Record Game Winner";
+      els.activeTurnLabel.textContent = `GAME ${session.current_game_number} DRAFT COMPLETE (20/20)`;
     }
 
-    clearNode(els.blueBansList);
-    clearNode(els.redBansList);
-    for (let i = 0; i < 5; i += 1) {
-      const bChamp = session.blue_bans[i];
-      els.blueBansList.appendChild(el("div", `ban-slot ${bChamp ? "filled" : ""}`, bChamp || `B-Ban ${i + 1}`));
-      const rChamp = session.red_bans[i];
-      els.redBansList.appendChild(el("div", `ban-slot ${rChamp ? "filled" : ""}`, rChamp || `R-Ban ${i + 1}`));
-    }
+    const tp = council.ten_player_analysis || {};
+    renderBanStrip(els.blueBansList, session.blue_bans, "BLUE", nextSlot);
+    renderBanStrip(els.redBansList, session.red_bans, "RED", nextSlot);
+    renderPickWing(els.bluePicksList, session.blue_picks, "BLUE", nextSlot, tp.blue_players);
+    renderPickWing(els.redPicksList, session.red_picks, "RED", nextSlot, tp.red_players);
 
-    clearNode(els.bluePicksList);
-    clearNode(els.redPicksList);
-    for (let i = 0; i < 5; i += 1) {
-      const bPick = session.blue_picks[i];
-      const bRow = el("div", `pick-slot ${bPick ? "blue-filled" : ""}`);
-      bRow.appendChild(el("span", "mono-label", `B${i + 1}`));
-      bRow.appendChild(el("strong", "", bPick || "Open Slot"));
-      els.bluePicksList.appendChild(bRow);
-
-      const rPick = session.red_picks[i];
-      const rRow = el("div", `pick-slot ${rPick ? "red-filled" : ""}`);
-      rRow.appendChild(el("span", "mono-label", `R${i + 1}`));
-      rRow.appendChild(el("strong", "", rPick || "Open Slot"));
-      els.redPicksList.appendChild(rRow);
-    }
-
-    const showComplete = session.is_current_game_draft_complete && !session.is_series_over;
-    els.completeGamePanel.classList.toggle("hidden", !showComplete);
-    els.undoBtn.disabled = session.current_actions.length === 0;
-    els.applyTopRecBtn.disabled = !session.next_slot || session.is_series_over;
+    els.completeGamePanel.classList.toggle("hidden", !session.is_current_game_draft_complete || session.is_series_over);
+    els.undoBtn.disabled = !session.current_actions || session.current_actions.length === 0;
+    els.applyTopRecBtn.disabled = !council.recommendations || council.recommendations.length === 0;
+    els.autoStepBtn.disabled = els.applyTopRecBtn.disabled;
   }
 
-  function renderFearlessVault(session) {
-    const lockouts = session.fearless_lockouts || [];
-    els.lockoutCountBadge.textContent = `${lockouts.length} Locked`;
-    clearNode(els.fearlessVaultList);
-    if (!lockouts.length) {
-      els.fearlessVaultList.appendChild(
-        el("span", "muted-note", "Vault empty in Game 1. Complete Game 1 (or click 'Load Game 2 Fearless Demo') to lock all 10 picked champions.")
-      );
-      return;
-    }
-    lockouts.forEach((rec) => {
-      const chip = el("span", "vault-chip", `${rec.champion} · G${rec.origin_game} (${rec.picked_by_side})`);
-      els.fearlessVaultList.appendChild(chip);
-    });
-  }
+  function renderPruningAndQuickRecs(council) {
+    const funnel = council.search_space_funnel || {};
+    const openRoles = (funnel.open_roles_target || []).join("/") || "DONE";
+    els.pruningStepsBadge.textContent = `${funnel.catalog_total || 70} -> ${funnel.after_fearless_and_bans || 0} legal -> ${funnel.role_legal_candidates || 0} open (${openRoles}) -> ${funnel.weakness_targeted_candidates || 0} exploits`;
 
-  function renderEquityAndSideAdvisor(council) {
-    const eq = council.remaining_draft_equity;
-    const adv = council.side_selection_advice;
-    const flex = council.flex_ambiguity;
-    if (!eq || !adv) return;
-
-    els.equityBadge.textContent = `Edge: ${eq.advantage}`;
-    clearNode(els.equitySummaryBox);
-
-    const r1 = el("div", "equity-row");
-    r1.appendChild(el("span", "blue-text", `BLUE ${eq.blue.team_name}`));
-    r1.appendChild(
-      el(
-        "span",
-        "stat-val",
-        `Equity ${eq.blue.equity_score}/100 · Flex Amb: ${flex ? flex.blue_legal_assignments : 0}x`
-      )
-    );
-    els.equitySummaryBox.appendChild(r1);
-
-    const r2 = el("div", "equity-row");
-    r2.appendChild(el("span", "red-text", `RED ${eq.red.team_name}`));
-    r2.appendChild(
-      el(
-        "span",
-        "stat-val",
-        `Equity ${eq.red.equity_score}/100 · Flex Amb: ${flex ? flex.red_legal_assignments : 0}x`
-      )
-    );
-    els.equitySummaryBox.appendChild(r2);
-
-    const r3 = el("div", "equity-row");
-    r3.appendChild(el("strong", "", `Next-Game Side Pick: ${adv.recommended_side_next_game}`));
-    r3.appendChild(el("span", "mono-label", `B/R Delta: ${adv.blue_vs_red_wr_delta_pct >= 0 ? "+" : ""}${adv.blue_vs_red_wr_delta_pct}%`));
-    els.equitySummaryBox.appendChild(r3);
-
-    els.equitySummaryBox.appendChild(el("p", "muted-note", adv.rationale));
-
-    // Render Live Draft Win-Rate Impact Meter
-    const wr = council.live_winrate_impact;
-    if (wr && els.blueWinProbLabel && els.redWinProbLabel && els.blueWinProbFill) {
-      els.blueWinProbLabel.textContent = `Blue ${wr.blue_win_prob_pct}%`;
-      els.redWinProbLabel.textContent = `Red ${wr.red_win_prob_pct}%`;
-      els.blueWinProbFill.style.width = `${wr.blue_win_prob_pct}%`;
-    }
-
-    // Render Game 1-2 vs Game 3-5 Fearless Shift & How to Win insights
-    const shift = council.fearless_shift_insights;
-    if (shift && els.fearlessShiftBox) {
-      clearNode(els.fearlessShiftBox);
-      [
-        { label: "BLUE", s: shift.blue, cls: "blue-text" },
-        { label: "RED", s: shift.red, cls: "red-text" },
-      ].forEach(({ label, s, cls }) => {
-        const card = el("div", "macro-card");
-        card.appendChild(
-          el(
-            "h3",
-            cls,
-            `${label} ${s.team_name} · G1–2: ${s.early_win_rate_pct}% (n=${s.early_games_count}) -> G3–5: ${s.late_win_rate_pct}% (n=${s.late_games_count})`
-          )
-        );
-        card.appendChild(el("p", "agent-line", s.how_to_win));
-        els.fearlessShiftBox.appendChild(card);
+    clearNode(els.exploitPills);
+    const exploits = funnel.active_exploits || [];
+    if (!exploits.length) {
+      els.exploitPills.appendChild(el("span", "mono-micro", funnel.pruning_summary || "Select picks to expose enemy comp flaws."));
+    } else {
+      exploits.forEach((ex) => {
+        els.exploitPills.appendChild(el("span", "exploit-pill", ex));
       });
     }
+
+    clearNode(els.quickRecStrip);
+    const recs = (council.recommendations || []).slice(0, 3);
+    if (!recs.length) {
+      els.quickRecStrip.appendChild(el("span", "mono-micro", "Draft complete — commit game winner to advance Fearless series."));
+      return;
+    }
+    recs.forEach((rec, idx) => {
+      const btn = el("button", "quick-rec-card");
+      btn.type = "button";
+      btn.appendChild(makePortraitBox(rec.champion));
+      const body = el("div", "quick-rec-body");
+      body.appendChild(el("div", "quick-rec-title", `#${idx + 1} ${rec.action_type} ${rec.champion}`));
+      body.appendChild(el("div", "quick-rec-meta", `${rec.target_role || "FLEX"} · ${rec.score}/100 · +${rec.winrate_delta_pct}% WR`));
+      btn.appendChild(body);
+      btn.addEventListener("click", () => submitAction(rec.champion, rec.target_role));
+      els.quickRecStrip.appendChild(btn);
+    });
   }
 
   function renderChampionGrid() {
-    clearNode(els.championGrid);
     if (!state.meta || !state.bundle) return;
-    const session = state.bundle.session;
-    const usedNow = new Set((session.current_actions || []).map((a) => a.champion));
-    const fearlessLocked = new Set((session.fearless_lockouts || []).map((r) => r.champion));
+    const { session, council } = state.bundle;
     const nextSlot = session.next_slot;
+    const usedSet = new Set((session.current_actions || []).map((a) => a.champion));
+    const lockMap = new Map();
+    (session.fearless_lockouts || []).forEach((r) => {
+      if (session.mode === "HARD_FEARLESS" || (nextSlot && r.picked_by_team === nextSlot.team)) {
+        lockMap.set(r.champion, `G${r.origin_game}`);
+      }
+    });
+    const topRecSet = new Set((council.recommendations || []).slice(0, 3).map((r) => r.champion));
     const q = state.searchQuery.trim().toLowerCase();
 
-    const filtered = state.meta.champions.filter((c) => {
-      if (state.roleFilter !== "ALL" && !c.roles.includes(state.roleFilter)) return false;
-      if (q) {
-        const hay = `${c.name} ${c.roles.join(" ")} ${c.archetype} ${c.damage_profile}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+    clearNode(els.championGrid);
+    state.meta.champions.forEach((c) => {
+      if (state.roleFilter !== "ALL" && !c.roles.includes(state.roleFilter)) return;
+      const hay = `${c.name} ${c.roles.join(" ")} ${c.archetype} ${c.damage_profile}`.toLowerCase();
+      if (q && !hay.includes(q)) return;
+
+      const isUsed = usedSet.has(c.name);
+      const lockedGame = lockMap.get(c.name);
+      const disabled = !nextSlot || session.is_series_over || isUsed || Boolean(lockedGame && (session.mode === "HARD_FEARLESS" || nextSlot.action_type === "PICK"));
+
+      const tile = el("button", `champ-tile ${topRecSet.has(c.name) && !disabled ? "recommended-tile" : ""}`);
+      tile.type = "button";
+      tile.disabled = disabled;
+      tile.appendChild(makePortraitBox(c.name));
+      tile.appendChild(el("span", "champ-tile-name", c.name));
+      tile.appendChild(el("span", "champ-tile-sub", `${c.damage_profile} · ${c.roles[0].slice(0, 3)}`));
+      if (lockedGame) {
+        tile.appendChild(el("span", "tile-lock-tag", lockedGame));
+      } else if (isUsed) {
+        tile.appendChild(el("span", "tile-lock-tag", "USED"));
       }
-      return true;
-    });
-
-    if (!filtered.length) {
-      els.championGrid.appendChild(el("p", "muted-note", "No champions match the current filter."));
-      return;
-    }
-
-    filtered.forEach((c) => {
-      const isUsed = usedNow.has(c.name);
-      const isHardLocked = session.mode === "HARD_FEARLESS" && fearlessLocked.has(c.name);
-      const isSoftLocked =
-        session.mode === "SOFT_FEARLESS" &&
-        nextSlot &&
-        nextSlot.action_type === "PICK" &&
-        (session.fearless_lockouts || []).some(
-          (r) => r.champion === c.name && r.picked_by_team === nextSlot.team
-        );
-      const disabled = !nextSlot || session.is_series_over || isUsed || isHardLocked || isSoftLocked;
-
-      const btn = el("button", `champ-btn ${isHardLocked || isSoftLocked ? "locked-fearless" : ""}`);
-      btn.type = "button";
-      btn.disabled = disabled;
-      btn.appendChild(el("span", "champ-name", c.name));
-      const statusTag = isHardLocked || isSoftLocked ? "LOCKED" : isUsed ? "USED" : c.roles.join("/");
-      btn.appendChild(el("span", "champ-meta", `${statusTag} · ${c.damage_profile}`));
-      btn.addEventListener("click", () => applyChampion(c.name));
-      els.championGrid.appendChild(btn);
+      tile.addEventListener("click", () => submitAction(c.name, c.roles[0]));
+      els.championGrid.appendChild(tile);
     });
   }
 
-  async function inspectProvenance(seriesId, gameNumber) {
-    hideError();
-    try {
-      const sid = encodeURIComponent(seriesId);
-      const data = await apiJson(`/api/series/${sid}/games/${gameNumber}`, { method: "GET" });
-      const g = data.game;
-      clearNode(els.provenanceBody);
-      els.provenanceBody.appendChild(
-        el(
-          "div",
-          "mono-label",
-          `${data.series_id} · Game ${g.game_number} · ${data.tournament_name} · Patch ${g.patch} · ${g.duration_min}m`
-        )
-      );
-
-      [
-        { label: "BLUE", t: g.blue, cls: "blue-text" },
-        { label: "RED", t: g.red, cls: "red-text" },
-      ].forEach(({ label, t, cls }) => {
-        const box = el("div", "macro-card");
-        box.appendChild(
-          el("h3", cls, `${label}: ${t.team_name} (${t.won ? "WIN" : "LOSS"}) · K/D ${t.kills}/${t.deaths}`)
-        );
-        box.appendChild(
-          el(
-            "div",
-            "mono-label",
-            `GD@15: ${t.gold_diff_15 >= 0 ? "+" : ""}${t.gold_diff_15} · Grubs: ${t.voidgrubs} · Drakes: ${t.dragons} · Feats: ${t.secured_feats_of_strength ? "YES" : "NO"}`
-          )
-        );
-        box.appendChild(el("p", "agent-line", `Picks: ${t.picks.join(", ")}`));
-        box.appendChild(el("p", "agent-line", `Bans: ${t.bans.join(", ")}`));
-        els.provenanceBody.appendChild(box);
-      });
-
-      els.provenanceCard.classList.remove("hidden");
-    } catch (err) {
-      showError(`Provenance lookup failed: ${err.message}`);
-    }
-  }
-
-  function renderCouncil(council, auditChain) {
-    els.latencyBadge.textContent = `${council.generated_ms} ms`;
-    els.datasetWindowBadge.textContent = council.dataset_window || "Window: --";
-    els.auditChainBadge.textContent = auditChain.valid
-      ? `SHA-256 Chain: OK (${auditChain.entries})`
-      : "SHA-256 Chain: TAMPERED";
-    els.auditChainBadge.className = `badge ${auditChain.valid ? "badge-success" : "badge-danger"}`;
-
+  function renderCouncilTab(council) {
     els.verifierBadge.textContent = council.verifier_passed
       ? `Verifier PASS (0 illegal · ${council.rejected_hallucinations} dropped)`
-      : "Verifier Alert";
-    els.verifierBadge.className = `badge ${council.verifier_passed ? "badge-success" : "badge-danger"}`;
+      : `Verifier Alert (${council.rejected_hallucinations} dropped)`;
+    els.verifierBadge.className = `hex-badge ${council.verifier_passed ? "badge-success" : "badge-danger"}`;
+    els.latencyBadge.textContent = `${council.generated_ms} ms`;
 
     clearNode(els.depletionAlerts);
-    (council.depletion_alerts || []).forEach((txt) => {
-      els.depletionAlerts.appendChild(el("div", "alert-item", txt));
+    (council.depletion_alerts || []).forEach((msg) => {
+      els.depletionAlerts.appendChild(el("div", "alert-item", msg));
     });
 
     clearNode(els.recommendationsList);
     const recs = council.recommendations || [];
     if (!recs.length) {
-      els.recommendationsList.appendChild(
-        el("p", "muted-note", "No active draft slot remaining. Record the game winner to advance to the next Fearless game.")
-      );
-      return;
+      els.recommendationsList.appendChild(el("p", "muted-note", "Draft complete — advance to next game."));
+    } else {
+      recs.forEach((rec) => {
+        const card = el("article", "rec-card");
+        const head = el("div", "rec-card-head");
+        const tg = el("div", "rec-title-group");
+        tg.appendChild(el("span", `side-tag ${rec.action_type === "BAN" ? "red" : "blue"}`, rec.action_type));
+        tg.appendChild(el("strong", "", rec.champion));
+        tg.appendChild(el("span", "mono-micro", rec.target_role || "FLEX"));
+        tg.appendChild(el("span", "rec-score", `${rec.score}/100 · +${rec.winrate_delta_pct}% WR · Wilson ${rec.wilson_lower_pct}% (n=${rec.sample_size})`));
+        head.appendChild(tg);
+        const applyBtn = el("button", "hex-btn hex-btn-gold btn-sm", `Apply ${rec.action_type}`);
+        applyBtn.type = "button";
+        applyBtn.addEventListener("click", () => submitAction(rec.champion, rec.target_role));
+        head.appendChild(applyBtn);
+        card.appendChild(head);
+
+        card.appendChild(el("p", "rec-note", `[POOL SCOUT] ${rec.pool_scout_note}`));
+        card.appendChild(el("p", "rec-note", `[MACRO & EXPLOIT] ${rec.macro_tempo_note}`));
+        card.appendChild(el("p", "rec-note", `[VERIFIER] ${rec.skeptic_note}`));
+
+        if (rec.verified_citations && rec.verified_citations.length) {
+          const cRow = el("div", "rec-citations");
+          rec.verified_citations.forEach((cit) => {
+            const cBtn = el("button", "citation-btn", `GRID[${cit.series_id} · G${cit.game_number}] ${cit.detail}`);
+            cBtn.type = "button";
+            cBtn.addEventListener("click", () => inspectGridGame(cit.series_id, cit.game_number));
+            cRow.appendChild(cBtn);
+          });
+          card.appendChild(cRow);
+        }
+        els.recommendationsList.appendChild(card);
+      });
     }
 
-    recs.forEach((rec) => {
-      const card = el("article", "rec-card");
-      const top = el("div", "rec-top");
-      const titleGroup = el("div", "rec-title-group");
-      titleGroup.appendChild(el("span", `badge ${rec.action_type === "BAN" ? "badge-danger" : "badge-success"}`, rec.action_type));
-      titleGroup.appendChild(el("span", "rec-champ", rec.champion));
-      if (rec.target_role) {
-        titleGroup.appendChild(el("span", "badge badge-neutral", rec.target_role));
-      }
-      titleGroup.appendChild(
-        el(
-          "span",
-          "rec-score",
-          `${rec.score}/100 · +${rec.winrate_delta_pct}% WR · Wilson ${rec.wilson_lower_pct}% (n=${rec.sample_size}) · ${rec.confidence}`
-        )
-      );
-      top.appendChild(titleGroup);
-
-      const useBtn = el("button", "btn btn-ghost btn-sm", `Apply ${rec.action_type}`);
-      useBtn.type = "button";
-      useBtn.addEventListener("click", () => applyChampion(rec.champion));
-      top.appendChild(useBtn);
-      card.appendChild(top);
-
-      if (rec.flex_opportunity_warning) {
-        card.appendChild(el("p", "flex-warn-line", rec.flex_opportunity_warning));
-      }
-
-      const p1 = el("p", "agent-line");
-      p1.appendChild(el("span", "agent-tag", "[POOL SCOUT]"));
-      p1.appendChild(document.createTextNode(rec.pool_scout_note));
-      card.appendChild(p1);
-
-      const p2 = el("p", "agent-line");
-      p2.appendChild(el("span", "agent-tag", "[MACRO TEMPO]"));
-      p2.appendChild(document.createTextNode(rec.macro_tempo_note));
-      card.appendChild(p2);
-
-      const p3 = el("p", "agent-line");
-      p3.appendChild(el("span", "agent-tag", "[VERIFIER]"));
-      p3.appendChild(document.createTextNode(rec.skeptic_note));
-      card.appendChild(p3);
-
-      if (rec.verified_citations && rec.verified_citations.length) {
-        const citBox = el("div", "citation-list");
-        rec.verified_citations.forEach((cit) => {
-          const btn = el(
-            "button",
-            "citation-btn",
-            `GRID[${cit.series_id} · G${cit.game_number}] ${cit.detail}`
-          );
-          btn.type = "button";
-          btn.addEventListener("click", () => inspectProvenance(cit.series_id, cit.game_number));
-          citBox.appendChild(btn);
-        });
-        card.appendChild(citBox);
-      }
-
-      els.recommendationsList.appendChild(card);
+    clearNode(els.winProbFactorsList);
+    const wb = council.win_probability_breakdown || {};
+    (wb.factors || []).forEach((f) => {
+      const row = el("div", "factor-row");
+      row.appendChild(el("span", "", f.label));
+      const d = Number(f.blue_delta_pct || 0);
+      const cls = d > 0 ? "blue-text" : d < 0 ? "red-text" : "mono-micro";
+      row.appendChild(el("span", `factor-delta ${cls}`, `${d >= 0 ? "+" : ""}${d}% Blue`));
+      els.winProbFactorsList.appendChild(row);
     });
   }
 
-  function renderMacroComparison(matchup) {
-    clearNode(els.macroComparison);
-    if (!matchup) return;
+  function renderRostersAndVaultTab(session, council) {
+    const lockouts = session.fearless_lockouts || [];
+    els.lockoutCountBadge.textContent = `${lockouts.length} Locked`;
+    els.vaultSummaryMeta.textContent = `${lockouts.length} champions locked across prior games`;
+
+    clearNode(els.fearlessVaultList);
+    if (!lockouts.length) {
+      els.fearlessVaultList.appendChild(el("span", "muted-note", "Game 1 open — no Fearless lockouts yet."));
+    } else {
+      lockouts.forEach((r) => {
+        els.fearlessVaultList.appendChild(el("span", "vault-chip", `${r.champion} (G${r.origin_game} · ${r.picked_by_team})`));
+      });
+    }
+
+    const tp = council.ten_player_analysis || {};
+    const buildEditor = (container, players, sideKey) => {
+      clearNode(container);
+      (players || []).forEach((p) => {
+        const row = el("div", "roster-row");
+        row.dataset.role = p.role;
+        row.dataset.side = sideKey;
+        row.appendChild(el("span", "roster-role-tag", p.role));
+
+        const nameInp = document.createElement("input");
+        nameInp.type = "text";
+        nameInp.value = p.player_name || p.role;
+        nameInp.setAttribute("aria-label", `${sideKey} ${p.role} player name`);
+        nameInp.className = "roster-name-inp";
+        row.appendChild(nameInp);
+
+        const poolInp = document.createElement("input");
+        poolInp.type = "text";
+        poolInp.value = (p.comfort_pool || []).join(", ");
+        poolInp.placeholder = "Comfort champs (comma-separated)";
+        poolInp.setAttribute("aria-label", `${sideKey} ${p.role} comfort pool`);
+        poolInp.className = "roster-pool-inp";
+        row.appendChild(poolInp);
+
+        const badge = p.locked_champion ? `${p.locked_champion} (${p.pool_fit})` : `${(p.available_comfort || []).length} open`;
+        row.appendChild(el("span", `fit-pill fit-${p.pool_fit}`, badge));
+        container.appendChild(row);
+      });
+    };
+    buildEditor(els.blueRosterEditor, tp.blue_players, "BLUE");
+    buildEditor(els.redRosterEditor, tp.red_players, "RED");
+  }
+
+  function renderCompRadarSvg(blueRadar, redRadar) {
+    clearNode(els.compRadarContainer);
+    const axes = [
+      ["engage", "Engage"],
+      ["poke", "Poke"],
+      ["pick", "Pick"],
+      ["protect", "Protect"],
+      ["split", "Split"],
+      ["scaling", "Scaling"],
+    ];
+    const cx = 170;
+    const cy = 140;
+    const maxR = 96;
+    const svg = svgEl("svg", { viewBox: "0 0 340 280", role: "img", "aria-label": "6-Axis Team Composition Radar" });
+
+    // Concentric Hextech hexagons
+    [0.33, 0.66, 1.0].forEach((lvl) => {
+      const pts = axes.map((_, i) => {
+        const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+        return `${(cx + Math.cos(ang) * maxR * lvl).toFixed(1)},${(cy + Math.sin(ang) * maxR * lvl).toFixed(1)}`;
+      }).join(" ");
+      svg.appendChild(svgEl("polygon", { points: pts, fill: "none", stroke: "#2b3a4f", "stroke-width": "1" }));
+    });
+
+    axes.forEach(([, label], i) => {
+      const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+      const x2 = cx + Math.cos(ang) * maxR;
+      const y2 = cy + Math.sin(ang) * maxR;
+      svg.appendChild(svgEl("line", { x1: cx, y1: cy, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: "#2b3a4f", "stroke-width": "1" }));
+      const lx = cx + Math.cos(ang) * (maxR + 22);
+      const ly = cy + Math.sin(ang) * (maxR + 18) + 4;
+      const txt = svgEl("text", { x: lx.toFixed(1), y: ly.toFixed(1), fill: "#c8aa6e", "font-size": "11", "font-family": "Fira Code, monospace", "text-anchor": "middle" });
+      txt.textContent = label;
+      svg.appendChild(txt);
+    });
+
+    const addPoly = (radar, fill, stroke) => {
+      const pts = axes.map(([key], i) => {
+        const val = Math.max(8, Number((radar || {})[key] || 0)) / 100;
+        const ang = (Math.PI * 2 * i) / axes.length - Math.PI / 2;
+        return `${(cx + Math.cos(ang) * maxR * val).toFixed(1)},${(cy + Math.sin(ang) * maxR * val).toFixed(1)}`;
+      }).join(" ");
+      svg.appendChild(svgEl("polygon", { points: pts, fill, stroke, "stroke-width": "2" }));
+    };
+
+    addPoly(blueRadar, "rgba(30, 167, 253, 0.25)", "#1ea7fd");
+    addPoly(redRadar, "rgba(232, 64, 87, 0.22)", "#e84057");
+    els.compRadarContainer.appendChild(svg);
+  }
+
+  function renderCompTab(council) {
+    const cd = council.comp_diagnostics || {};
+    const b = cd.blue || {};
+    const r = cd.red || {};
+    renderCompRadarSvg(b.radar, r.radar);
+
+    clearNode(els.powerCurveStrip);
     [
-      { label: "BLUE", data: matchup.blue, cls: "blue-text" },
-      { label: "RED", data: matchup.red, cls: "red-text" },
-    ].forEach(({ label, data, cls }) => {
-      const box = el("div", "macro-card");
-      box.appendChild(el("h3", cls, `${label}: ${data.team_name}`));
+      { side: "BLUE", cls: "blue-text", data: b },
+      { side: "RED", cls: "red-text", data: r },
+    ].forEach(({ side, cls, data }) => {
+      const box = el("div", "curve-box");
+      box.appendChild(el("strong", cls, `${side}: ${data.team_name || side}`));
+      const pc = data.power_curve || { early: 5, mid: 5, late: 5 };
+      const ds = data.damage_split || { ad_pct: 0, ap_pct: 0, tank_pct: 0 };
+      box.appendChild(el("div", "mono-micro", `Early ${pc.early}/10 · Mid ${pc.mid}/10 · Late ${pc.late}/10`));
+      box.appendChild(el("div", "mono-micro", `Damage: AD ${ds.ad_pct}% | AP ${ds.ap_pct}% | Tank ${ds.tank_pct}%`));
+      els.powerCurveStrip.appendChild(box);
+    });
+
+    clearNode(els.vulnerabilitiesGrid);
+    [
+      { side: "BLUE", cls: "blue-text", data: b },
+      { side: "RED", cls: "red-text", data: r },
+    ].forEach(({ side, cls, data }) => {
+      const col = el("div", "vuln-col");
+      col.appendChild(el("strong", cls, `${side}: ${data.team_name || side}`));
+      (data.vulnerabilities || []).forEach((v) => {
+        col.appendChild(el("div", "vuln-item", `[FLAW · ${v.severity}] ${v.label} -> ${v.exploit}`));
+      });
+      (data.strengths || []).forEach((s) => {
+        col.appendChild(el("div", "strength-item", `[STRENGTH] ${s}`));
+      });
+      if (!(data.vulnerabilities || []).length && !(data.strengths || []).length) {
+        col.appendChild(el("p", "muted-note", "Lock picks to activate live comp vulnerability scanner."));
+      }
+      els.vulnerabilitiesGrid.appendChild(col);
+    });
+
+    clearNode(els.jungleBlueprintBox);
+    [
+      { cls: "blue-text", data: b },
+      { cls: "red-text", data: r },
+    ].forEach(({ cls, data }) => {
+      const jb = data.jungle_blueprint || {};
+      const box = el("div", "curve-box");
+      box.appendChild(el("strong", cls, data.team_name || ""));
+      box.appendChild(el("p", "rec-note", `Pathing: ${jb.pathing_call || "--"}`));
+      box.appendChild(el("p", "rec-note", `Objective: ${jb.objective_priority || "--"}`));
+      box.appendChild(el("p", "rec-note", `Win Condition: ${jb.win_condition || "--"}`));
+      els.jungleBlueprintBox.appendChild(box);
+    });
+
+    clearNode(els.fearlessShiftBox);
+    const fs = council.fearless_shift_insights || {};
+    (fs.how_to_win_bullets || []).forEach((line) => {
+      els.fearlessShiftBox.appendChild(el("div", "strength-item", line));
+    });
+  }
+
+  function renderWhatIfAndMacroTab(council) {
+    const eq = council.remaining_draft_equity || {};
+    const adv = council.side_selection_advice || {};
+    els.equityBadge.textContent = `Edge: ${eq.advantage || "EVEN"}`;
+    clearNode(els.equitySummaryBox);
+    els.equitySummaryBox.appendChild(
+      el("div", "", `Remaining Verified Pool Equity: Blue ${eq.blue ? eq.blue.equity_score : 0} vs Red ${eq.red ? eq.red.equity_score : 0}`)
+    );
+    els.equitySummaryBox.appendChild(
+      el("div", "", `Next-Game Side Advisor: Recommend ${adv.recommended_side_next_game || "BLUE"} — ${adv.rationale || ""}`)
+    );
+
+    clearNode(els.macroComparison);
+    const mm = council.macro_matchup || {};
+    [
+      { label: "BLUE", cls: "blue-text", m: mm.blue || {} },
+      { label: "RED", cls: "red-text", m: mm.red || {} },
+    ].forEach(({ label, cls, m }) => {
+      const card = el("div", "macro-card");
+      card.appendChild(el("strong", cls, `${label}: ${m.team_name || ""}`));
       const metrics = [
-        ["Verified Record", `${data.wins}W/${data.games_played}G (${data.win_rate_pct}%)`],
-        ["Wilson Lower Bound", `${data.wilson_lower_pct}%`],
-        ["2026 Feats of Strength", `${data.feats_of_strength_rate_pct}%`],
-        ["Blue / Red WR", `${data.blue_win_rate_pct}% / ${data.red_win_rate_pct}%`],
-        ["Avg GD@15", `${data.avg_gold_diff_15 >= 0 ? "+" : ""}${data.avg_gold_diff_15}`],
-        ["Avg Grubs / Drakes", `${data.avg_voidgrubs} / ${data.avg_dragons}`],
-        ["First Tower", `${data.first_tower_rate_pct}%`],
-        ["Flex Picks", data.flex_champions.slice(0, 4).join(", ") || "None"],
+        ["Verified Record", `${m.wins || 0}W/${m.games_played || 0}G (${m.win_rate_pct || 0}%)`],
+        ["Wilson Lower Bound", `${m.wilson_lower_pct || 0}%`],
+        ["2026 Feats of Strength", `${m.feats_of_strength_rate_pct || 0}%`],
+        ["Avg GD@15", `${Number(m.avg_gold_diff_15 || 0) >= 0 ? "+" : ""}${m.avg_gold_diff_15 || 0}`],
+        ["Avg Voidgrubs / Dragons", `${m.avg_voidgrubs || 0} / ${m.avg_dragons || 0}`],
+        ["Blue / Red Win Rate", `${m.blue_win_rate_pct || 0}% / ${m.red_win_rate_pct || 0}%`],
       ];
       metrics.forEach(([k, v]) => {
-        const row = el("div", "stat-row");
+        const row = el("div", "macro-row");
         row.appendChild(el("span", "muted-note", k));
-        row.appendChild(el("span", "stat-val", v));
-        box.appendChild(row);
+        row.appendChild(el("strong", "mono-micro", v));
+        card.appendChild(row);
       });
-      els.macroComparison.appendChild(box);
+      els.macroComparison.appendChild(card);
     });
   }
 
-  function renderWhatIfIdle() {
-    clearNode(els.whatIfOutput);
-    els.whatIfOutput.textContent = "Click 'Simulate Top 2' to project role-pool depletion across the next two draft slots.";
-  }
+  function renderAll(bundle) {
+    state.bundle = bundle;
+    const { session, council, audit_chain } = bundle;
+    els.auditChainBadge.textContent = `SHA-256: ${audit_chain.valid ? "OK" : "TAMPER"} (${audit_chain.entries})`;
+    els.auditChainBadge.className = `hex-badge ${audit_chain.valid ? "badge-success" : "badge-danger"}`;
 
-  function renderAll() {
-    if (!state.bundle) return;
-    renderDraftBoard(state.bundle.session);
-    renderFearlessVault(state.bundle.session);
-    renderEquityAndSideAdvisor(state.bundle.council);
+    renderStageAndBoard(session, council);
+    renderPruningAndQuickRecs(council);
     renderChampionGrid();
-    renderCouncil(state.bundle.council, state.bundle.audit_chain);
-    renderMacroComparison(state.bundle.council.macro_matchup);
+    renderCouncilTab(council);
+    renderRostersAndVaultTab(session, council);
+    renderCompTab(council);
+    renderWhatIfAndMacroTab(council);
   }
 
-  async function createSession(presetGame2) {
+  async function createSession(opts) {
     hideError();
-    els.provenanceCard.classList.add("hidden");
     try {
       const bundle = await apiJson("/api/sessions", {
         method: "POST",
         body: JSON.stringify({
           blue_team: els.blueTeamSelect.value || "Cloud9 Kia",
           red_team: els.redTeamSelect.value || "Team Liquid",
-          format_bo: Number(els.formatSelect.value || "5"),
+          format_bo: Number(els.formatSelect.value || 5),
           mode: els.modeSelect.value || "HARD_FEARLESS",
-          preset_game2_demo: Boolean(presetGame2),
+          preset_game2_demo: Boolean(opts && opts.presetGame2),
+          preset_mid_draft_7picks: Boolean(opts && opts.presetMidDraft),
         }),
       });
-      state.bundle = bundle;
-      renderWhatIfIdle();
-      renderAll();
+      els.provenanceCard.classList.add("hidden");
+      clearNode(els.whatIfOutput);
+      els.whatIfOutput.textContent = "Click 'Simulate Top 2' to project role-pool depletion across upcoming turns.";
+      resetTimer();
+      renderAll(bundle);
     } catch (err) {
       showError(err.message);
     }
   }
 
-  async function applyChampion(champion) {
+  async function submitAction(champion, roleHint) {
     if (!state.bundle) return;
     hideError();
     try {
-      const sid = encodeURIComponent(state.bundle.session.session_id);
-      state.bundle = await apiJson(`/api/sessions/${sid}/action`, {
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/action`, {
         method: "POST",
-        body: JSON.stringify({ champion }),
+        body: JSON.stringify({ champion, role_hint: roleHint || null }),
       });
-      renderAll();
+      resetTimer();
+      renderAll(bundle);
+      maybeAutoEnemyStep(bundle);
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function maybeAutoEnemyStep(bundle) {
+    if (!els.autoEnemyToggle.checked || state.autoEnemyBusy) return;
+    const ns = bundle.session.next_slot;
+    if (!ns || bundle.session.is_series_over || ns.side !== "RED") return;
+    state.autoEnemyBusy = true;
+    try {
+      await new Promise((r) => setTimeout(r, 320));
+      const nextBundle = await apiJson(`/api/sessions/${encodeURIComponent(bundle.session.session_id)}/auto-step`, {
+        method: "POST",
+        body: "{}",
+      });
+      resetTimer();
+      renderAll(nextBundle);
+      state.autoEnemyBusy = false;
+      maybeAutoEnemyStep(nextBundle);
+    } catch (err) {
+      state.autoEnemyBusy = false;
+      showError(err.message);
+    }
+  }
+
+  async function runAutoStep() {
+    if (!state.bundle) return;
+    hideError();
+    try {
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/auto-step`, {
+        method: "POST",
+        body: "{}",
+      });
+      resetTimer();
+      renderAll(bundle);
     } catch (err) {
       showError(err.message);
     }
@@ -541,9 +786,10 @@
     if (!state.bundle) return;
     hideError();
     try {
-      const sid = encodeURIComponent(state.bundle.session.session_id);
-      state.bundle = await apiJson(`/api/sessions/${sid}/undo`, { method: "POST", body: "{}" });
-      renderAll();
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/undo`, { method: "POST", body: "{}" });
+      resetTimer();
+      renderAll(bundle);
     } catch (err) {
       showError(err.message);
     }
@@ -553,46 +799,86 @@
     if (!state.bundle) return;
     hideError();
     try {
-      const sid = encodeURIComponent(state.bundle.session.session_id);
-      const swapSides = Boolean(els.swapSidesCheckbox && els.swapSidesCheckbox.checked);
-      state.bundle = await apiJson(`/api/sessions/${sid}/complete-game`, {
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/complete-game`, {
         method: "POST",
-        body: JSON.stringify({ winner_side: winnerSide, swap_sides: swapSides }),
+        body: JSON.stringify({ winner_side: winnerSide, swap_sides: els.swapSidesCheckbox.checked }),
       });
-      renderWhatIfIdle();
-      renderAll();
+      resetTimer();
+      renderAll(bundle);
     } catch (err) {
       showError(err.message);
     }
   }
 
-  async function runWhatIf() {
+  async function saveActiveRosters() {
     if (!state.bundle) return;
-    const recs = state.bundle.council.recommendations || [];
-    if (!recs.length) {
-      showError("No open draft slots to simulate.");
-      return;
+    hideError();
+    const collect = (container) =>
+      Array.from(container.querySelectorAll(".roster-row")).map((row) => ({
+        role: row.dataset.role,
+        player_name: row.querySelector(".roster-name-inp").value.trim(),
+        comfort_pool: row.querySelector(".roster-pool-inp").value,
+      }));
+    try {
+      const sid = state.bundle.session.session_id;
+      const bundle = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/roster`, {
+        method: "POST",
+        body: JSON.stringify({
+          blue_roster: collect(els.blueRosterEditor),
+          red_roster: collect(els.redRosterEditor),
+        }),
+      });
+      renderAll(bundle);
+    } catch (err) {
+      showError(err.message);
     }
+  }
+
+  async function inspectGridGame(seriesId, gameNum) {
     hideError();
     try {
-      const sid = encodeURIComponent(state.bundle.session.session_id);
-      const picks = recs.slice(0, 2).map((r) => r.champion);
-      const res = await apiJson(`/api/sessions/${sid}/what-if`, {
-        method: "POST",
-        body: JSON.stringify({ champions: picks }),
+      const data = await apiJson(`/api/series/${encodeURIComponent(seriesId)}/games/${gameNum}`);
+      const g = data.game;
+      clearNode(els.provenanceBody);
+      els.provenanceBody.appendChild(el("div", "mono-gold", `${data.series_id} · Game ${g.game_number} · ${data.tournament_name} (Patch ${g.patch} · ${g.duration_min}m)`));
+      [
+        { label: "BLUE", cls: "blue-text", t: g.blue },
+        { label: "RED", cls: "red-text", t: g.red },
+      ].forEach(({ label, cls, t }) => {
+        const box = el("div", "curve-box");
+        box.appendChild(el("strong", cls, `${label}: ${t.team_name} (${t.won ? "WIN" : "LOSS"}) · K/D ${t.kills}/${t.deaths}`));
+        box.appendChild(el("div", "mono-micro", `GD@15: ${t.gold_diff_15 >= 0 ? "+" : ""}${t.gold_diff_15} · Grubs: ${t.voidgrubs} · Drakes: ${t.dragons} · Feats: ${t.secured_feats_of_strength ? "YES" : "NO"}`));
+        box.appendChild(el("div", "", `Picks: ${(t.picks || []).join(", ")}`));
+        box.appendChild(el("div", "mono-micro", `Bans: ${(t.bans || []).join(", ")}`));
+        els.provenanceBody.appendChild(box);
       });
-      const sim = res.simulation;
-      clearNode(els.whatIfOutput);
+      switchTab("council");
+      els.provenanceCard.classList.remove("hidden");
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function runWhatIfTop2() {
+    if (!state.bundle) return;
+    const recs = (state.bundle.council.recommendations || []).slice(0, 2).map((r) => r.champion);
+    if (!recs.length) return;
+    hideError();
+    try {
+      const sid = state.bundle.session.session_id;
+      const data = await apiJson(`/api/sessions/${encodeURIComponent(sid)}/what-if`, {
+        method: "POST",
+        body: JSON.stringify({ champions: recs }),
+      });
+      const sim = data.simulation;
       const steps = sim.applied_steps.map((s) => `#${s.order} ${s.side} ${s.action_type}: ${s.champion}`).join(" -> ");
-      els.whatIfOutput.appendChild(el("div", "", `Simulated: ${steps}`));
-      const bDelta = Object.entries(sim.remaining_blue_by_role)
-        .map(([r, cnt]) => `${r}:${cnt} (${sim.blue_pool_delta[r]})`)
-        .join(" | ");
-      els.whatIfOutput.appendChild(el("div", "", `Blue Legal Pool: ${bDelta}`));
-      const rDelta = Object.entries(sim.remaining_red_by_role)
-        .map(([r, cnt]) => `${r}:${cnt} (${sim.red_pool_delta[r]})`)
-        .join(" | ");
-      els.whatIfOutput.appendChild(el("div", "", `Red Legal Pool:  ${rDelta}`));
+      const bFmt = ROLES.map((r) => `${r}:${sim.remaining_blue_by_role[r]} (${sim.blue_pool_delta[r]})`).join(" | ");
+      const rFmt = ROLES.map((r) => `${r}:${sim.remaining_red_by_role[r]} (${sim.red_pool_delta[r]})`).join(" | ");
+      clearNode(els.whatIfOutput);
+      els.whatIfOutput.appendChild(el("div", "mono-gold", `Simulated: ${steps}`));
+      els.whatIfOutput.appendChild(el("div", "mono-micro", `Blue Legal Pool: ${bFmt}`));
+      els.whatIfOutput.appendChild(el("div", "mono-micro", `Red Legal Pool: ${rFmt}`));
     } catch (err) {
       showError(err.message);
     }
@@ -600,64 +886,97 @@
 
   function exportBriefing() {
     if (!state.bundle) return;
-    const sid = encodeURIComponent(state.bundle.session.session_id);
-    window.location.assign(`/api/sessions/${sid}/briefing.md`);
+    const sid = state.bundle.session.session_id;
+    window.location.href = `/api/sessions/${encodeURIComponent(sid)}/briefing.md`;
+  }
+
+  function exportJsonSnapshot() {
+    if (!state.bundle) return;
+    const raw = JSON.stringify(state.bundle.session, null, 2);
+    const blob = new Blob([raw], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `skydraft_${state.bundle.session.session_id}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function refreshGrid() {
     hideError();
-    els.refreshGridBtn.disabled = true;
     try {
-      const res = await apiJson("/api/grid/refresh", {
-        method: "POST",
-        body: JSON.stringify({ prefer_live: true }),
-      });
+      const res = await apiJson("/api/grid/refresh", { method: "POST", body: JSON.stringify({ prefer_live: true }) });
       state.meta.data_source = res.data_source;
       state.meta.dataset_window = res.dataset_window;
       state.meta.series_count = res.series_count;
       renderTelemetryMeta(state.meta);
       if (state.bundle) {
-        const sid = encodeURIComponent(state.bundle.session.session_id);
-        state.bundle = await apiJson(`/api/sessions/${sid}`, { method: "GET" });
-        renderAll();
+        const refreshed = await apiJson(`/api/sessions/${encodeURIComponent(state.bundle.session.session_id)}`);
+        renderAll(refreshed);
       }
     } catch (err) {
       showError(err.message);
-    } finally {
-      els.refreshGridBtn.disabled = false;
     }
   }
 
-  function wireEvents() {
+  function bindEvents() {
     els.dismissErrorBtn.addEventListener("click", hideError);
-    els.closeProvenanceBtn.addEventListener("click", () => els.provenanceCard.classList.add("hidden"));
-    els.newSeriesBtn.addEventListener("click", () => createSession(false));
-    els.demoGame2Btn.addEventListener("click", () => createSession(true));
+    els.newSeriesBtn.addEventListener("click", () => createSession({}));
+    els.demoGame2Btn.addEventListener("click", () => createSession({ presetGame2: true }));
+    els.demoMidDraftBtn.addEventListener("click", () => createSession({ presetMidDraft: true }));
+    els.applyTopRecBtn.addEventListener("click", () => {
+      const top = state.bundle && state.bundle.council.recommendations && state.bundle.council.recommendations[0];
+      if (top) submitAction(top.champion, top.target_role);
+    });
+    els.autoStepBtn.addEventListener("click", runAutoStep);
     els.undoBtn.addEventListener("click", undoAction);
     els.blueWinBtn.addEventListener("click", () => completeGame("BLUE"));
     els.redWinBtn.addEventListener("click", () => completeGame("RED"));
-    els.runWhatIfBtn.addEventListener("click", runWhatIf);
+    els.saveRostersBtn.addEventListener("click", saveActiveRosters);
+    els.closeProvenanceBtn.addEventListener("click", () => els.provenanceCard.classList.add("hidden"));
+    els.runWhatIfBtn.addEventListener("click", runWhatIfTop2);
     els.exportBriefingBtn.addEventListener("click", exportBriefing);
+    els.exportJsonBtn.addEventListener("click", exportJsonSnapshot);
     els.refreshGridBtn.addEventListener("click", refreshGrid);
-    els.applyTopRecBtn.addEventListener("click", () => {
-      const top = state.bundle && state.bundle.council.recommendations && state.bundle.council.recommendations[0];
-      if (top) applyChampion(top.champion);
-    });
+    els.timerToggleBtn.addEventListener("click", toggleTimer);
+    els.timerResetBtn.addEventListener("click", resetTimer);
+
     els.champSearchInput.addEventListener("input", (e) => {
-      state.searchQuery = e.target.value || "";
+      state.searchQuery = e.target.value;
       renderChampionGrid();
+    });
+
+    document.querySelectorAll(".deck-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName : "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        els.champSearchInput.focus();
+      } else if (e.key === "Enter" && !typing) {
+        if (!els.applyTopRecBtn.disabled) els.applyTopRecBtn.click();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !typing) {
+        e.preventDefault();
+        if (!els.undoBtn.disabled) undoAction();
+      }
     });
   }
 
   async function boot() {
-    wireEvents();
-    renderRoleFilters();
-    renderWhatIfIdle();
+    bindEvents();
+    renderTimer();
     try {
-      state.meta = await apiJson("/api/meta", { method: "GET" });
-      renderTelemetryMeta(state.meta);
-      populateTeamSelectors(state.meta.teams);
-      await createSession(true);
+      const meta = await apiJson("/api/meta");
+      state.meta = meta;
+      meta.champions.forEach((c) => state.champMap.set(c.name, c));
+      renderTelemetryMeta(meta);
+      populateTeamSelectors(meta.teams);
+      renderRoleFilters();
+      // Start with Game 2 Fearless Demo loaded (10 champions locked in Vault)
+      await createSession({ presetGame2: true });
     } catch (err) {
       showError(`Failed to boot War Room: ${err.message}`);
     }

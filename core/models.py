@@ -107,6 +107,22 @@ class CompletedGameSnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class ActivePlayerSlot:
+    """Active match participant bound to one of the 5 team roles for live draft conditioning."""
+
+    role: Role
+    player_name: str
+    comfort_pool: tuple[str, ...] = ()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "role": self.role,
+            "player_name": self.player_name,
+            "comfort_pool": list(self.comfort_pool),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class PlayerPickRecord:
     """Player-level champion appearance inside a GRID game state."""
 
@@ -353,6 +369,10 @@ class CouncilReport:
     verifier_passed: bool
     rejected_hallucinations: int
     generated_ms: float
+    ten_player_analysis: dict[str, Any] = field(default_factory=dict)
+    comp_diagnostics: dict[str, Any] = field(default_factory=dict)
+    search_space_funnel: dict[str, Any] = field(default_factory=dict)
+    win_probability_breakdown: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -374,6 +394,10 @@ class CouncilReport:
             "side_selection_advice": self.side_selection_advice,
             "live_winrate_impact": self.live_winrate_impact,
             "fearless_shift_insights": self.fearless_shift_insights,
+            "ten_player_analysis": self.ten_player_analysis,
+            "comp_diagnostics": self.comp_diagnostics,
+            "search_space_funnel": self.search_space_funnel,
+            "win_probability_breakdown": self.win_probability_breakdown,
             "verifier_passed": self.verifier_passed,
             "rejected_hallucinations": self.rejected_hallucinations,
             "generated_ms": round(self.generated_ms, 2),

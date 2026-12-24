@@ -60,17 +60,29 @@ def main() -> int:
                     # Interactive verification on desktop
                     provenance_opened = False
                     whatif_ran = False
+                    mid_draft_ok = False
                     if label == "desktop":
                         page.click("#applyTopRecBtn")
-                        page.wait_for_timeout(250)
+                        page.wait_for_timeout(300)
                         cit_btn = page.locator(".citation-btn").first
                         if cit_btn.count() > 0:
                             cit_btn.click()
                             page.wait_for_selector("#provenanceCard:not(.hidden)", timeout=5000)
                             provenance_opened = True
+                        # Open Tab 4 for What-If Simulator
+                        page.click('button.deck-tab[data-tab="whatif"]')
+                        page.wait_for_timeout(200)
                         page.click("#runWhatIfBtn")
-                        page.wait_for_timeout(250)
+                        page.wait_for_timeout(300)
                         whatif_ran = "Simulated:" in (page.locator("#whatIfOutput").text_content() or "")
+                        # Verify 3v4 Mid-Draft (7/10) preset + Comp Radar tab
+                        page.click("#demoMidDraftBtn")
+                        page.wait_for_timeout(450)
+                        turn_txt = page.locator("#activeTurnLabel").text_content() or ""
+                        page.click('button.deck-tab[data-tab="comp"]')
+                        page.wait_for_timeout(200)
+                        has_radar = page.locator("#compRadarContainer svg").count() == 1
+                        mid_draft_ok = ("7/10 LOCKED" in turn_txt) and has_radar
 
                     overflow_px = int(
                         page.evaluate("Math.max(0, document.documentElement.scrollWidth - window.innerWidth)")
@@ -85,7 +97,7 @@ def main() -> int:
                         and not http_errors
                         and "10 Locked" in lockout_text
                     )
-                    if label == "desktop" and (not provenance_opened or not whatif_ran):
+                    if label == "desktop" and (not provenance_opened or not whatif_ran or not mid_draft_ok):
                         vp_ok = False
                     if not vp_ok:
                         failed = True

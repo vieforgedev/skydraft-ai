@@ -105,6 +105,29 @@ def champions_for_role(role: Role) -> tuple[ChampionSpec, ...]:
     return tuple(spec for spec in CHAMPION_CATALOG if role in spec.roles)
 
 
+DDRAGON_VERSION = "16.24.1"
+
+_DDRAGON_KEY_OVERRIDES: dict[str, str] = {
+    "K'Sante": "KSante",
+    "Kai'Sa": "Kaisa",
+    "Lee Sin": "LeeSin",
+    "Jarvan IV": "JarvanIV",
+    "Xin Zhao": "XinZhao",
+    "Tahm Kench": "TahmKench",
+    "Renata Glasc": "Renata",
+    "LeBlanc": "Leblanc",
+    "Wukong": "MonkeyKing",
+}
+
+
+def ddragon_champion_key(name: str) -> str:
+    """Return official Riot Data Dragon champion image key for runtime CDN portrait loading."""
+    canonical = canonical_champion_name(name)
+    if canonical in _DDRAGON_KEY_OVERRIDES:
+        return _DDRAGON_KEY_OVERRIDES[canonical]
+    return "".join(ch for ch in canonical if ch.isalnum())
+
+
 def is_flex_champion(name: str) -> bool:
     """Return True if the champion is viable across 2 or more pro roles."""
     spec = resolve_champion(name)
