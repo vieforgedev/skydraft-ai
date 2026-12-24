@@ -1,6 +1,9 @@
 # AI-Powered Workflow Story — Solving the Reviewer Bottleneck with JetBrains
 
 > Opt-in submission for the **Best AI-Powered Workflow Story** bonus award (**Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**).
+>
+> - **Verified IDE:** JetBrains **PyCharm `2026.3.2`** (`build 263.9005.85`) with bundled **JetBrains Air** (`air-plugin`) & shared `.run/` targets.
+> - **Live HTTPS Demo:** https://skydraft-ai.onrender.com | **Demo Video:** https://youtu.be/9M1hXwO-xdE
 
 ## The Problem: Agents Write Faster Than Humans Can Review
 Most hackathon AI demos follow a fragile pattern: paste a huge prompt into a chat window, dump 4,000 lines of unverified code, and hope the live demo does not crash. In competitive esports analytics, that failure mode is fatal—a single hallucinated win rate, an illegal Fearless Draft pick, or a silent `/remake` game corrupting stats immediately destroys coach trust.
